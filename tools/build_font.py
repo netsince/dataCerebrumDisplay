@@ -58,7 +58,7 @@ DESCENDER = 200       # 字体坐标下的下伸（正值，写出时为负）
 # fnSPPL 1.0 §3.3.2(c) 要求：字体这类没有界面的产物，许可证全文与版权声明要随包提供，
 # 并在字体元数据里给出可获取全文的 URL。这里就写进 name 表 ID 0 / 13 / 14。
 LICENSE_NAME = "font.netSince.com Project Public License (fnSPPL) Version 1"
-LICENSE_URL = "https://font.netsince.com/license/fnSPPL-1.0"
+LICENSE_URL = "https://licenses.netsince.com/fnSPPL-1.0"
 COPYRIGHT = "Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com"
 
 # 固定时间戳（2026-01-01T00:00:00Z）：让同一份源码每次构建出来的字体逐字节一致，

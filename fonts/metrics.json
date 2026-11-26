@@ -6,12 +6,12 @@
   },
   "license": {
     "name": "font.netSince.com Project Public License (fnSPPL) Version 1",
-    "url": "https://font.netsince.com/license/fnSPPL-1.0",
+    "url": "https://licenses.netsince.com/fnSPPL-1.0",
     "copyright": "Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com",
     "embedded": {
       "name_id_0": "Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com",
       "name_id_13": "auto",
-      "name_id_14": "https://font.netsince.com/license/fnSPPL-1.0"
+      "name_id_14": "https://licenses.netsince.com/fnSPPL-1.0"
     }
   },
   "font": {
@@ -36,8 +36,8 @@
       32,
       126
     ],
-    "ttf_bytes": 26904,
-    "woff2_bytes": 7684
+    "ttf_bytes": 26880,
+    "woff2_bytes": 7516
   },
   "kerning": {
     "enabled": true,

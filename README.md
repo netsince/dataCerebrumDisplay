@@ -174,7 +174,7 @@ The same artifact was loaded through four independent stacks:
 Licensed under the **font.netSince.com Project Public License (fnSPPL) Version 1**.
 Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com.
 
-- Full text: [`LICENSE`](LICENSE) and <https://font.netsince.com/license/fnSPPL-1.0>
+- Full text: [`LICENSE`](LICENSE) and <https://licenses.netsince.com/fnSPPL-1.0>
 - Attribution: [`NOTICE`](NOTICE)
 - `dataCerebrum Display` is a **Reserved Font Name** (fnSPPL §3.7(d)): modified
   versions must pick a clearly different name.

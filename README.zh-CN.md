@@ -161,7 +161,7 @@ python tools/build_font.py --spacing mono --mono-cell 680  # 等宽
 采用 **font.netSince.com Project Public License (fnSPPL) Version 1**。
 版权所有 (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com。
 
-- 全文：[`LICENSE`](LICENSE) 与 <https://font.netsince.com/license/fnSPPL-1.0>
+- 全文：[`LICENSE`](LICENSE) 与 <https://licenses.netsince.com/fnSPPL-1.0>
 - 归属声明：[`NOTICE`](NOTICE)
 - `dataCerebrum Display` 是 **Reserved Font Name**（§3.7(d)）：修改版必须换一个明确
   不同的名字。
