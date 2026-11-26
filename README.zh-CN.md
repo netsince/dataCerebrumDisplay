@@ -18,6 +18,10 @@
 
 ![样张](docs/specimen.png)
 
+目前只覆盖 Basic Latin。接下来加哪些区块（排版标点、货币、Latin-1 字母、等宽终端字符集）
+以及逐码位的清单都在 [TODO.md](TODO.md)；当前二进制里到底有什么，跑
+`python tools/coverage.py` 看。
+
 ## 安装与使用
 
 **桌面**：双击 `fonts/dataCerebrumDisplay-Regular.ttf` 安装，之后在任意软件里选
@@ -47,11 +51,13 @@ tools/verify_font.py             结构 / 几何 / 字距校验
 tools/specimen.py                生成 docs/specimen.png 与 docs/specimen.html
 tools/probe_browser.py           证明浏览器真的应用了 kerning
 tools/svgfont.py                 共享几何层：SVG 解析、矩阵、轮廓
+tools/coverage.py                按区块报告当前覆盖（字体里到底有什么）
 fonts/                           构建产物（已提交，见「可重复构建」）
 docs/                            样张、对照图、校验报告
 docs/reference/<表名>.png        每张数据表的浏览器渲染（校验基准）
 build_all.ps1                    Windows 一条命令跑全流程
 Makefile                         非浏览器步骤的可移植等价物
+TODO.md                          字符集路线图：加哪些区块、哪些码位、下一步是什么
 ```
 
 ## 重新生成与校验

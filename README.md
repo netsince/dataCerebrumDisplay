@@ -17,6 +17,11 @@ SPACING     proportional, optical side bearings + computed kerning
 
 ![Specimen](docs/specimen.png)
 
+Today the font covers Basic Latin only. Which blocks come next — typographic
+punctuation, currency, Latin-1 letters, the monospaced terminal set — and the
+codepoint-by-codepoint checklist live in [TODO.md](TODO.md). `python
+tools/coverage.py` reports what the current binaries actually contain.
+
 ## Install / use
 
 **Desktop** — double-click `fonts/dataCerebrumDisplay-Regular.ttf`, install, then
@@ -46,11 +51,13 @@ tools/verify_font.py             structural / geometric / kerning verification
 tools/specimen.py                renders docs/specimen.png and docs/specimen.html
 tools/probe_browser.py           proves the browser actually applies the kerning
 tools/svgfont.py                 shared geometry: SVG parsing, matrices, outlines
+tools/coverage.py                per-block coverage report (what is in the font today)
 fonts/                           build output (committed, see "Reproducible builds")
 docs/                            specimen, comparison figures, verification report
 docs/reference/<sheet>.png       browser render of each data sheet (verification oracle)
 build_all.ps1                    one-shot Windows pipeline (build -> reference -> verify -> probe -> specimen)
 Makefile                         portable equivalent of the non-browser steps
+TODO.md                          charset roadmap: which blocks, which codepoints, what is next
 ```
 
 ## Rebuild and verify

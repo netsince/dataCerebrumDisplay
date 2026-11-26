@@ -18,6 +18,9 @@ the browser kerning probe).
 
 ## Where things live
 
+What is planned (and which codepoints are still missing) is in [TODO.md](TODO.md);
+`python tools/coverage.py` says what the current binaries actually cover.
+
 | you want to change | edit | then |
 | --- | --- | --- |
 | glyph outlines | `sources/glyphs/*.svg` (data sheets) | `make fonts` |
