@@ -2,7 +2,7 @@
   "generated_by": "dc-display-font/tools/build_font.py",
   "sources": [
     {
-      "path": "G:/shorturl/dc-display-font/sources/glyphs/basic-latin.svg",
+      "path": "sources/glyphs/basic-latin.svg",
       "glyphs": 94,
       "sha256": "6ea835050247ba15bf2dd393e9fdef2db1077cdce9bfc4c49ced1145b612fd0b"
     }

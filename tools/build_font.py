@@ -220,6 +220,15 @@ def font_checksum(path):
     return h.hexdigest()
 
 
+def repo_path(path, root):
+    """Manifest 里只记仓库内的相对路径（正斜杠），否则换台机器构建结果就不一致。"""
+    path, root = Path(path), Path(root)
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="SVG glyph sheets -> TrueType font")
     root = Path(__file__).resolve().parent.parent
@@ -418,7 +427,7 @@ def main(argv=None):
     manifest = {
         "generated_by": "dc-display-font/tools/build_font.py",
         "sources": [
-            {"path": str(path).replace(str(root) + "/", "").replace("\\", "/"),
+            {"path": repo_path(path, root),
              "glyphs": count,
              "sha256": font_checksum(path)}
             for path, count in sheets
