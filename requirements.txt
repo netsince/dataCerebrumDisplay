@@ -1,0 +1,9 @@
+# Build and verification dependencies (Python 3.10+).
+#
+# The font itself has no runtime dependencies — these are only needed to
+# rebuild it from sources/font.svg and to run the verification suite.
+fonttools>=4.60      # SVG path parsing, font assembly, feaLib (GPOS)
+brotli>=1.1.0        # WOFF2 compression
+numpy>=1.26          # rasterizer / geometry helpers
+scipy>=1.11          # KD-tree for outline distance and kerning
+pillow>=10.0         # rendering specimens, FreeType-based checks

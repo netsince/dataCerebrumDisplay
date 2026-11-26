@@ -1,0 +1,71 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build the font from sources/font.svg
+        run: python tools/build_font.py
+
+      - name: Committed artifacts must match a fresh build
+        # build_font.py pins SOURCE_DATE_EPOCH, so this diff is meaningful:
+        # it fails when fonts/ was hand-edited or the generator drifted.
+        run: git diff --exit-code --stat -- fonts/
+
+      - name: Verify (structure, geometry, kerning)
+        run: python tools/verify_font.py
+
+      - name: Render the specimen
+        run: python tools/specimen.py
+
+      - name: Upload verification output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-report
+          path: docs/verify-report.txt
+          if-no-files-found: warn
+
+  # The reference render and the browser kerning probe need a real browser.
+  # They run on the maintainer's machine via build_all.ps1; this job only
+  # re-checks the committed reference so the suite stays honest in CI.
+  reference:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reference render must exist and be a PNG
+        run: |
+          python - <<'PY'
+          import sys, pathlib
+          p = pathlib.Path("docs/reference-sheet.png")
+          if not p.exists():
+              sys.exit("docs/reference-sheet.png is missing; C1b/C2 cannot run")
+          head = p.read_bytes()[:8]
+          if head != b"\x89PNG\r\n\x1a\n":
+              sys.exit("docs/reference-sheet.png is not a PNG")
+          print(f"reference render ok: {p.stat().st_size} bytes")
+          PY
+      - name: Full verification against the committed reference
+        run: python tools/verify_font.py

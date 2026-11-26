@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# scratch dirs used by tools/probe_browser.py
+_probe/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# NOTE: fonts/ and docs/ are intentionally tracked.
+# - fonts/ holds the release artifacts; CI rebuilds them and runs
+#   `git diff --exit-code fonts/` to prove they match sources/font.svg.
+# - docs/ holds the specimen, comparison figures and verification report,
+#   which double as the visual review material for pull requests.

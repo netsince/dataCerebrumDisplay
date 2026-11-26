@@ -1,0 +1,27 @@
+# Normalise text, protect binaries.
+* text=auto eol=lf
+
+*.py   text eol=lf
+*.pyi  text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.svg  text eol=lf
+*.yml  text eol=lf
+*.toml text eol=lf
+Makefile    text eol=lf
+LICENSE     text eol=lf
+NOTICE      text eol=lf
+.gitignore  text eol=lf
+
+# PowerShell scripts stay CRLF so Windows users do not get mangled line endings.
+*.ps1  text eol=crlf
+
+# Font binaries and images
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
+*.png    binary
+
+# Keep diffs readable for the figures but never rename/convert them.
+*.png diff=astextplain
