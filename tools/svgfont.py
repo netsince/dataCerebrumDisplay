@@ -266,15 +266,31 @@ def localname(tag):
     return tag.rsplit("}", 1)[-1]
 
 
-def collect_shapes(el, m, out):
-    """把一棵 SVG 子树摊平成 [(contours, evenodd)]，坐标为调用方给的空间。"""
+def collect_shapes(el, m, out, resolver=None, depth=0):
+    """把一棵 SVG 子树摊平成 [(contours, evenodd)]，坐标为调用方给的空间。
+
+    resolver 是 {id: element}，用于解析 <use href="#...">——设计稿常把基础字母和
+    附加符号放进 <defs>，再用 <use> 拼出带变音符号的字母。
+    """
     tag = localname(el.tag)
     m2 = mat_mul(m, parse_transform(el.get("transform")))
-    if tag in ("g", "a", "switch"):
+    if tag in ("g", "a", "switch", "symbol"):
         for child in el:
-            collect_shapes(child, m2, out)
+            collect_shapes(child, m2, out, resolver, depth)
         return
-    if tag in ("text", "line", "title", "desc", "style", "defs"):
+    if tag == "use":
+        if resolver is None or depth > 16:
+            raise ValueError("无法解析 <use>：缺少 defs 或引用过深")
+        href = (el.get("href") or el.get("{http://www.w3.org/1999/xlink}href") or "").strip()
+        target = resolver.get(href.lstrip("#"))
+        if target is None:
+            raise ValueError("<use> 引用了不存在的 id：%r" % href)
+        x = float(el.get("x") or 0.0)
+        y = float(el.get("y") or 0.0)
+        # SVG 语义：被引用内容先按 x/y 平移，再受 use 自身 transform 影响
+        collect_shapes(target, mat_mul(m2, (1.0, 0.0, 0.0, 1.0, x, y)), out, resolver, depth + 1)
+        return
+    if tag in ("text", "line", "title", "desc", "style", "defs", "metadata"):
         return  # 字面无贡献（线只有描边，本字体只取填充）
     odd = (el.get("fill-rule") or "").strip() == "evenodd"
     if el.get("fill", "").strip().lower() == "none":
@@ -353,6 +369,7 @@ def load_sheet(svg_path, sheet_id=None):
 
     glyphs = []
     seen = set()
+    resolver = {el.get("id"): el for el in root.iter() if el.get("id")}
     for el in scope.iter():
         if localname(el.tag) != "g":
             continue
@@ -365,7 +382,7 @@ def load_sheet(svg_path, sheet_id=None):
         seen.add(cp)
         shapes = []
         for sub in el:
-            collect_shapes(sub, IDENTITY, shapes)
+            collect_shapes(sub, IDENTITY, shapes, resolver)
         glyphs.append(SheetGlyph(cp, shapes, el.get("transform") or "", str(svg_path)))
     glyphs.sort(key=lambda g: g.codepoint)
     return glyphs

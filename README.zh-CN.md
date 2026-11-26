@@ -9,7 +9,7 @@
 把它们编译成可安装、可上网页、可喂给字幕软件的轮廓字体。
 
 ```text
-字符集      U+0020 .. U+007E     95 个码位
+字符集      U+0020 .. U+205E     262 个码位
 字族        dataCerebrum Display（Regular）
 格式        TrueType (.ttf)、WOFF2 (.woff2)
 每 em 单位  1000   cap 680   x-height 480
@@ -18,9 +18,10 @@
 
 ![样张](docs/specimen.png)
 
-目前只覆盖 Basic Latin。接下来加哪些区块（排版标点、货币、Latin-1 字母、等宽终端字符集）
-以及逐码位的清单都在 [TODO.md](TODO.md)；当前二进制里到底有什么，跑
-`python tools/coverage.py` 看。
+目前覆盖 Basic Latin、Latin-1 Supplement 与 General Punctuation——262 个码位，
+包含带重音字母、排版引号与破折号、货币符号和常用技术标记。接下来要加哪些区块
+（Latin Extended-A、等宽终端字符集）以及逐码位清单都在 [TODO.md](TODO.md)；
+当前二进制里到底有什么，跑 `python tools/coverage.py` 看。
 
 ## 安装与使用
 
@@ -44,7 +45,7 @@
 
 ```text
 sources/glyphs/*.svg             构建输入：字形数据表，一个区块一个文件
-sources/design-sheet.svg         原始设计样张（仅供参照，不参与构建）
+sources/design-sheets/*.svg      原始设计样张（仅供参照，不参与构建）
 tools/import_sheet.py            样张 → 数据表
 tools/build_font.py              数据表 → TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             结构 / 几何 / 字距校验
@@ -124,9 +125,12 @@ Windows 上用 `./build_all.ps1`：它会额外用无头 Edge 重画
 - **光学边距**：在字形每一侧取一条细带，看里面多少面积是墨。直边满额 80、圆弧约 68、
   斜边约 47；两侧独立（`L` 是 80/49）。
 - **kerning**：按好边距之后，**最近墨距**仍大于「左边距+右边距」，多出来的空白来自
-  边缘后退。`kern = −0.30 × 多余量`，向下取 5、单对最多 −60，小于 10 的不进表。
+  边缘后退。`kern = −0.30 × 多余量`，向下取 5、单对最多 −60。只对「排印相邻」的
+字符生成（字母，加上会挨着字母的标点），小于 15 单位（1.5% em，肉眼不可辨）的不进表。
+这样表里是几千对而不是几万对。
   `HH`/`nn`/`oo` 本来就没多余空白，保持 0。
-- **两张表**：传统 `kern`（老桌面软件）与 `GPOS` `kern`（现代引擎）。Chromium 忽略
+- **两张表**：传统 `kern`（老桌面软件）与 `GPOS` `kern`（现代引擎）。字对多到会撑爆
+  传统表的 16 位长度字段时，自动只写 `GPOS`。Chromium 忽略
   老表，所以两张都写、并逐对校验一致；`probe_browser.py` 在 Edge 里量同一串文字的
   DOM 宽度，证明它真的生效。
 
@@ -184,7 +188,7 @@ python tools/build_font.py --spacing mono --mono-cell 680  # 等宽
 ## 已知取舍
 
 - **只有 ASCII**：`U+0020`–`U+007E`，没有 `·` `—` `“”`；范围外会落到系统回退字体。
-- **kerning 逐对写**（约 1800 对，`GPOS` PairPos format 1），没有做类压缩，
+- **kerning 逐对写**（约 2000 对，`GPOS` PairPos format 1），没有做类压缩，
   二进制比无 kern 版本大；不做 RTL、竖排、上下文定位。
 - **光学边距是量出来的**，不是眼睛调的：一致、可复现，但替代不了专业字体设计师的
   逐字判断——`docs/spacing-variants.png` 就是留给人工复核的。

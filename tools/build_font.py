@@ -33,6 +33,7 @@ from fontTools.misc.roundTools import otRound
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 import numpy as np
+import unicodedata
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import svgfont as G  # noqa: E402
@@ -74,7 +75,25 @@ BUILD_EPOCH = 1767225600
 KERN_FACTOR = 0.30   # 收回「额外空白」的比例
 KERN_MAX = 60        # 单对最多收紧多少（字体单位）
 KERN_STEP = 5        # 取整粒度
-KERN_IGNORE = 10     # 小于这个幅度的调整不值得进表
+KERN_IGNORE = 15     # 低于 1.5% em 的调整肉眼不可辨，不进表
+
+# 只有「排印中真会相邻」的字符才做 kern：字母，加上少数会和字母挨着的标点。
+# 否则 ´ ⁄ ′ ″ ‾ 这类符号会对全表生成几千个无意义的字对。
+KERN_TEXT_PUNCT = set(".,:;!?'\"()[]{}/-–—…‘’“”«»‹›")
+
+# 传统 kern 表（format 0）的长度字段只有 16 位，装不下就得放弃它，只留 GPOS。
+LEGACY_KERN_BUDGET = 60000
+
+
+def kernable(ch):
+    return unicodedata.category(ch).startswith("L") or ch in KERN_TEXT_PUNCT
+
+
+def kern_pair_ok(left, right):
+    """至少一侧是字母（标点对不排 kerning），且两侧都在 kern 范围内。"""
+    return (kernable(left) and kernable(right)
+            and (unicodedata.category(left).startswith("L")
+                 or unicodedata.category(right).startswith("L")))
 
 
 def compute_kerning(entries, metrics, scale):
@@ -97,7 +116,7 @@ def compute_kerning(entries, metrics, scale):
         row_l = metrics[ord(left)]
         shift = np.array([row_l["advance"], 0.0])
         for right in trees:
-            if left == right:
+            if left == right or not kern_pair_ok(left, right):
                 continue
             nominal = row_l["rsb"] + metrics[ord(right)]["lsb"]
             # 右字形摆在 adv 处：等价于把左字形的点左移 adv 后去查右字形的点云
@@ -138,6 +157,12 @@ def add_gpos_kerning(font, kern_chars):
         lines.append("    pos %s %s %d;" % (glyph_name(ord(left)), glyph_name(ord(right)), value))
     lines.append("} kern;")
     addOpenTypeFeaturesFromString(font, "\n".join(lines))
+
+
+# 码位别名：这些码位没有自己的轮廓，直接复用已有字形（cmap 一对多）。
+ALIASES = {
+    0x00A0: 0x0020,   # NO-BREAK SPACE → 空格
+}
 
 
 def glyph_name(cp):
@@ -319,6 +344,14 @@ def main(argv=None):
     # cmap：空格 + 字形表里的全部码位
     cmap = {0x20: space_name}
     cmap.update({g.codepoint: glyph_name(g.codepoint) for g in entries})
+    for src, dst in ALIASES.items():
+        if src in cmap:
+            raise SystemExit("U+%04X 已有轮廓，不能同时做别名" % src)
+        if dst not in cmap:
+            raise SystemExit("别名目标 U+%04X 不存在" % dst)
+        cmap[src] = cmap[dst]
+    if ALIASES:
+        print("aliases: " + ", ".join("U+%04X→U+%04X" % kv for kv in sorted(ALIASES.items())))
 
     # 许可证文本（写进 name ID 13）。
     # 注意：name 表字符串存储的偏移是 uint16，Windows 记录用 UTF-16、再配一份 Mac 记录，
@@ -358,7 +391,9 @@ def main(argv=None):
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics({n: (advances[n], getattr(glyphs[n], "xMin", 0)) for n in order})
-    fb.setupHorizontalHeader(ascent=ASCENDER, descent=-DESCENDER, lineGap=0)
+    fb.setupHorizontalHeader(ascent=otRound(ascender_ink) if ascender_ink > ASCENDER else ASCENDER,
+                             descent=-(otRound(-descender_ink) if -descender_ink > DESCENDER else DESCENDER),
+                             lineGap=0)
     fb.setupNameTable({
         "familyName": FAMILY,
         "styleName": STYLE,
@@ -408,13 +443,21 @@ def main(argv=None):
     fb.setupMaxp()
 
     kern_chars = {}
+    legacy_kern = False
     if args.kern == "on" and args.spacing == "proportional":
         kern_chars = compute_kerning(entries, metrics, scale)
         kern_by_name = {(glyph_name(ord(l)), glyph_name(ord(r))): v
                         for (l, r), v in kern_chars.items()}
-        fb.font["kern"] = build_kern_table(kern_by_name)
         add_gpos_kerning(fb.font, kern_chars)
         fb.font["OS/2"].usMaxContext = 2
+        # 传统 kern 表可选：装不下就只留 GPOS（现代引擎都读 GPOS）
+        budget = len(kern_by_name) * 12 + 1024
+        if budget <= LEGACY_KERN_BUDGET:
+            fb.font["kern"] = build_kern_table(kern_by_name)
+            legacy_kern = True
+        else:
+            print(f"legacy kern: 跳过（{len(kern_by_name)} 对，估计 {budget} 字节 > "
+                  f"{LEGACY_KERN_BUDGET} 上限）；只写 GPOS")
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -432,8 +475,9 @@ def main(argv=None):
              "sha256": font_checksum(path)}
             for path, count in sheets
         ],
-        "coverage": {"codepoints": len(entries) + 1,
+        "coverage": {"codepoints": len(cmap),
                      "first": min(cmap), "last": max(cmap)},
+        "aliases": {"%04X" % src: cmap[dst] for src, dst in sorted(ALIASES.items())},
         "license": {
             "name": LICENSE_NAME,
             "url": args.license_url,
@@ -466,6 +510,7 @@ def main(argv=None):
         "kerning": {
             "enabled": bool(kern_chars),
             "note": "光学边距之上再加的关键字对（手工定值，按实测墨迹间隙校准）",
+            "legacy_kern_table": legacy_kern,
             "pairs": {"%s%s" % (l, r): v for (l, r), v in kern_chars.items()},
         },
         "glyphs": {

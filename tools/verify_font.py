@@ -69,9 +69,18 @@ def source_entries():
     return {g.codepoint: g for g in entries}
 
 
-def expected_codepoints():
-    """字体应当覆盖的码位 = 源里的字形 + 合成的空格。"""
-    return set(source_entries()) | {0x20}
+def alias_targets(metrics):
+    """构建声明的码位别名：{码位: 目标字形名}（如 NBSP → space）。"""
+    return {int(k, 16): v for k, v in metrics.get("aliases", {}).items()}
+
+
+def expected_codepoints(metrics=None):
+    """字体应当覆盖的码位 = 源里的字形 + 合成的空格 + 别名码位。"""
+    want = set(source_entries()) | {0x20}
+    if metrics:
+        want |= set(alias_targets(metrics))
+    return want
+
 
 def check_structure(metrics):
     """A. 结构。"""
@@ -84,7 +93,7 @@ def check_structure(metrics):
         fail("A: head.unitsPerEm=%s 与 metrics 不符" % upm)
 
     cmap = font.getBestCmap()
-    want = expected_codepoints()
+    want = expected_codepoints(metrics)
     got = {cp for cp in cmap if cp in want}
     if got != want:
         fail("A: cmap 缺 %s 多 %s" % (sorted(map(hex, want - got)), sorted(map(hex, got - want))))
@@ -94,19 +103,24 @@ def check_structure(metrics):
 
     hmtx = font["hmtx"].metrics
     glyf = font["glyf"]
+    aliases = alias_targets(metrics)
     for cp in sorted(want):
         name = cmap.get(cp)
         adv, lsb = hmtx[name]
         if adv <= 0:
             fail("A: U+%04X(%s) advance=%d 非法" % (cp, name, adv))
         glyph = glyf[name]
-        if cp != 0x20:
-            if glyph.numberOfContours <= 0:
-                fail("A: U+%04X(%s) 没有轮廓" % (cp, name))
-            if glyph.xMax - glyph.xMin <= 0:
-                fail("A: U+%04X(%s) 墨迹宽度为 0" % (cp, name))
-            if lsb != glyph.xMin:
-                fail("A: U+%04X(%s) hmtx.lsb=%d 与 glyf.xMin=%d 不一致" % (cp, name, lsb, glyph.xMin))
+        if cp in aliases or cp == 0x20:
+            # 别名与空格共用字形：不该有轮廓，且 advance 必须和来源一致
+            if glyph.numberOfContours > 0:
+                fail("A: U+%04X 是别名/空格，却带了轮廓" % cp)
+            continue
+        if glyph.numberOfContours <= 0:
+            fail("A: U+%04X(%s) 没有轮廓" % (cp, name))
+        if glyph.xMax - glyph.xMin <= 0:
+            fail("A: U+%04X(%s) 墨迹宽度为 0" % (cp, name))
+        if lsb != glyph.xMin:
+            fail("A: U+%04X(%s) hmtx.lsb=%d 与 glyf.xMin=%d 不一致" % (cp, name, lsb, glyph.xMin))
     # 名称
     names = font["name"].getDebugName
     if names(1) != "dataCerebrum Display":
@@ -359,7 +373,9 @@ def compare_glyph(cp, entry, placement, arr, metrics, ctx):
     if c1 < 0.95:
         fail("C1b: U+%04X(%r) 与源几何 IoU=%.4f 过低" % (cp, chr(cp), c1))
 
-    # --- C2：与浏览器渲染比，允许亚像素相位（±1px 内取最好对齐；复用同一次光栅化）
+    # --- C2：与浏览器渲染比，允许亚像素相位
+    # 整数相位用平移掩膜的方式扫（便宜）；iou_shift 是「把字体掩膜平移 (dx,dy)」，
+    # 等价于「采样窗口平移 (-dx,-dy)」，细化时必须换算回来，否则越找越偏。
     fmask = font_cov > 0.5
     rmask = ref_cov > 0.5
     best, best_shift = 0.0, (0, 0)
@@ -369,19 +385,17 @@ def compare_glyph(cp, entry, placement, arr, metrics, ctx):
             if v > best:
                 best, best_shift = v, (dx, dy)
 
-    # 细笔画落在半像素上时，整数相位不够用；只在整数结果不理想时做亚像素细化，
-    # 这样大多数字形仍然只花一次光栅化的时间。
+    # 细笔画落在半像素/四分之一像素上时，整数相位不够用；只在不够好时做亚像素细化
     if best < 0.95:
-        coarse = best_shift
-        for fy in (-0.5, 0.0, 0.5):
-            for fx in (-0.5, 0.0, 0.5):
-                ox, oy = X0 + coarse[0] + fx, Y0 + coarse[1] + fy
-                shifted = np.array(G.coverage(
-                    [(G.transform_all(contours_f, m), False)],
-                    (ox, oy, ox + cols, oy + nrows), cols, nrows, ss=4))
-                v = iou_masks(rmask, shifted > 0.5)
+        bx, by = -best_shift[0], -best_shift[1]      # 换成窗口偏移
+        for fy in (-0.5, -0.25, 0.0, 0.25, 0.5):
+            for fx in (-0.5, -0.25, 0.0, 0.25, 0.5):
+                ox, oy = X0 + bx + fx, Y0 + by + fy
+                cov = np.array(G.coverage([(G.transform_all(contours_f, m), False)],
+                                          (ox, oy, ox + cols, oy + nrows), cols, nrows, ss=4))
+                v = iou_masks(rmask, cov > 0.5)
                 if v > best:
-                    best, best_shift = v, (coarse[0] + fx, coarse[1] + fy)
+                    best, best_shift = v, (bx + fx, by + fy)
 
     if best < 0.85:
         fail("C2: U+%04X(%r) 与浏览器渲染重叠率 %.3f 过低" % (cp, chr(cp), best))

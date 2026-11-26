@@ -36,7 +36,7 @@ MARGIN = 24
 
 
 def extract(source, container=None):
-    """返回 [(codepoint, element)]，按码位排序；element 是字形分组的深拷贝。"""
+    """返回 ([(codepoint, element)], defs)。元素是深拷贝；defs 用于 <use> 引用。"""
     root = ET.parse(source).getroot()
     scope = root
     if container:
@@ -59,11 +59,17 @@ def extract(source, container=None):
         found[cp] = el
     if not found:
         raise SystemExit("没有找到任何 <g id=\"uXXXX\">：%s" % source)
-    return sorted(found.items())
+
+    defs = next((el for el in root.iter() if G.localname(el.tag) == "defs"), None)
+    return sorted(found.items()), defs
 
 
-def build_sheet(items, title, columns):
-    """把字形分组按网格重新摆一遍，写出一张只含数据的最小 SVG。"""
+def build_sheet(items, title, columns, defs=None):
+    """把字形分组按网格重新摆一遍，写出一张只含数据的最小 SVG。
+
+    defs 原样带过来：设计稿里基础字母/附加符号放在 <defs>，字形用 <use> 引用它们，
+    搬走 <use> 而丢了 defs 会直接烂掉。
+    """
     ET.register_namespace("", SVG_NS)
     rows = (len(items) + columns - 1) // columns
     width = MARGIN * 2 + columns * CELL_W
@@ -77,7 +83,9 @@ def build_sheet(items, title, columns):
     root.append(ET.Comment(
         " 数据表：只放字形，构建时只读 <g id=\"uXXXX\">。容器与分组上的 transform 只是"
         "排版位置，不参与设计坐标；设计坐标约定为 y 向下、基线 y=40、大写高 6..40。"
-        f" 当前 {len(items)} 个字形。 "))
+        f" 当前 {len(items)} 个字形。 <defs> 里的部件供 <use> 引用。 "))
+    if defs is not None:
+        root.append(defs)
 
     container = ET.SubElement(root, "{%s}g" % SVG_NS, {"id": "glyphs", "fill": "#000000"})
     for idx, (cp, el) in enumerate(items):
@@ -96,14 +104,14 @@ def build_sheet(items, title, columns):
 def main(argv=None):
     here = Path(__file__).resolve().parent.parent
     ap = argparse.ArgumentParser(description="样张式字形表 -> 纯数据表")
-    ap.add_argument("source", nargs="?", default=str(here / "sources" / "design-sheet.svg"))
+    ap.add_argument("source", nargs="?", default=str(here / "sources" / "design-sheets" / "basic-latin.svg"))
     ap.add_argument("output", nargs="?", default=str(here / "sources" / "glyphs" / "basic-latin.svg"))
     ap.add_argument("--container", default="ascii-glyphs", help="样张里装字形的容器 id（留空=全文档扫描）")
     ap.add_argument("--columns", type=int, default=16, help="数据表每行放几个字形")
     args = ap.parse_args(argv)
 
-    items = extract(args.source, args.container or None)
-    tree, width, height = build_sheet(items, Path(args.output).name, args.columns)
+    items, defs = extract(args.source, args.container or None)
+    tree, width, height = build_sheet(items, Path(args.output).name, args.columns, defs)
 
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)

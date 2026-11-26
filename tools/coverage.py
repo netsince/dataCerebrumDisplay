@@ -22,15 +22,15 @@ METRICS = ROOT / "fonts" / "metrics.json"
 # 关心的区块（按码位升序）。没列进来的区块会归到「其他」。
 BLOCKS = [
     ("Basic Latin", 0x0020, 0x007E, "已交付"),
-    ("Latin-1 Supplement", 0x00A0, 0x00FF, "T1 + T2"),
-    ("Latin Extended-A", 0x0100, 0x017F, "T2"),
-    ("General Punctuation", 0x2000, 0x206F, "T1"),
-    ("Currency Symbols", 0x20A0, 0x20CF, "T1"),
-    ("Letterlike Symbols", 0x2100, 0x214F, "T1"),
-    ("Arrows", 0x2190, 0x21FF, "T3"),
-    ("Box Drawing", 0x2500, 0x257F, "T3"),
-    ("Block Elements", 0x2580, 0x259F, "T3"),
-    ("Geometric Shapes", 0x25A0, 0x25FF, "T3"),
+    ("Latin-1 Supplement", 0x00A0, 0x00FF, "已交付"),
+    ("Latin Extended-A", 0x0100, 0x017F, "下一步"),
+    ("General Punctuation", 0x2000, 0x206F, "已交付"),
+    ("Currency Symbols", 0x20A0, 0x20CF, "下一步"),
+    ("Letterlike Symbols", 0x2100, 0x214F, "下一步"),
+    ("Arrows", 0x2190, 0x21FF, "T3 等宽"),
+    ("Box Drawing", 0x2500, 0x257F, "T3 等宽"),
+    ("Block Elements", 0x2580, 0x259F, "T3 等宽"),
+    ("Geometric Shapes", 0x25A0, 0x25FF, "T3 等宽"),
 ]
 
 
@@ -40,6 +40,7 @@ def load_codepoints():
     m = json.loads(METRICS.read_text(encoding="utf-8"))
     cps = {int(k, 16) for k in m["glyphs"]}
     cps.add(0x20)          # 空格是合成的，metrics 里没有条目
+    cps |= {int(k, 16) for k in m.get("aliases", {})}   # 别名码位（如 NBSP → 空格）
     return cps, m
 
 

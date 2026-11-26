@@ -8,7 +8,7 @@ Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
 into the OS, load in a browser, or feed to a subtitle renderer.
 
 ```text
-CHARACTERS  U+0020 .. U+007E     95 code points
+CHARACTERS  U+0020 .. U+205E     262 code points
 FAMILY      dataCerebrum Display (Regular)
 FORMATS     TrueType (.ttf), WOFF2 (.woff2)
 UNITS/EM    1000   cap 680   x-height 480
@@ -17,10 +17,12 @@ SPACING     proportional, optical side bearings + computed kerning
 
 ![Specimen](docs/specimen.png)
 
-Today the font covers Basic Latin only. Which blocks come next — typographic
-punctuation, currency, Latin-1 letters, the monospaced terminal set — and the
-codepoint-by-codepoint checklist live in [TODO.md](TODO.md). `python
-tools/coverage.py` reports what the current binaries actually contain.
+Coverage today: Basic Latin, Latin-1 Supplement and General Punctuation — 262
+code points, including accented letters, typographic quotes and dashes, currency
+and the common technical marks. What comes next (Latin Extended-A, the
+monospaced terminal set) and the codepoint-by-codepoint checklist live in
+[TODO.md](TODO.md); `python tools/coverage.py` reports what the binaries
+actually contain.
 
 ## Install / use
 
@@ -44,7 +46,7 @@ A full specimen page lives at `docs/specimen.html`.
 
 ```text
 sources/glyphs/*.svg             build input: glyph data sheets, one block per file
-sources/design-sheet.svg         the original presentation sheet (reference only)
+sources/design-sheets/*.svg      the original presentation sheets (reference only)
 tools/import_sheet.py            presentation sheet -> data sheet
 tools/build_font.py              sheets -> TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             structural / geometric / kerning verification
@@ -135,11 +137,15 @@ inside words like `minimum`.
   independent (`L` is 80/49).
 - **Kerning**: after bearings, the *nearest ink distance* is still larger than
   "left bearing + right bearing" — the extra white comes from edges receding.
-  `kern = −0.30 × (extra)`, rounded to 5 units, capped at −60 per pair; pairs below
-  10 are dropped. `HH`/`nn`/`oo` need nothing and get nothing.
+  `kern = −0.30 × (extra)`, rounded to 5 units, capped at −60 per pair. Only
+  typographic neighbours are considered (letters plus the punctuation that sits
+  next to them), and anything under 15 units — 1.5% of the em, imperceptible —
+  is dropped. `HH`/`nn`/`oo` need nothing and get nothing. That keeps the table at
+  a few thousand pairs instead of tens of thousands.
 - **Two tables**: legacy `kern` (old desktop software) and `GPOS` `kern` (modern
   engines). Chromium ignores the legacy table, so both are written and checked for
-  equality; `probe_browser.py` measures DOM width with and without kerning in Edge
+  equality; the legacy one is skipped automatically if the pairs would overflow its
+  16-bit length field (GPOS then carries all of them); `probe_browser.py` measures DOM width with and without kerning in Edge
   to prove it lands.
 
 Other spacing models are one flag away:
@@ -200,7 +206,7 @@ The same artifact was loaded through four independent stacks:
 
 - **ASCII only.** No `·`, `—`, `“”`. Anything outside `U+0020`–`U+007E` falls back
   to a system font.
-- **Kerning is written pair by pair** (~1800 pairs, `GPOS` PairPos format 1), not
+- **Kerning is written pair by pair** (~2000 pairs, `GPOS` PairPos format 1), not
   class-based; the binaries are larger than a kern-less build. No RTL, vertical or
   contextual positioning.
 - **Optical bearings are measured, not eyed.** They are consistent and geometric,
