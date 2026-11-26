@@ -181,8 +181,11 @@ Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com.
 - Practical obligations worth knowing before you ship:
   - Source form distributes under fnSPPL and must stay buildable (§3.2).
   - Font binaries must make the license text and copyright notice reachable to end
-    users without network access (§3.3.2) — that is why the font embeds the full
-    text in `name` ID 13, the URL in ID 14, and ships `LICENSE` next to it.
+    users without network access (§3.3.2). The font therefore carries the copyright
+    notice and the license location in `name` ID 13, the URL in ID 14, and every
+    release ships `LICENSE` — a full 23 KB license text does not fit in the name
+    table's 16-bit string offsets (it overflows at ~70 KB of encoded records), so
+    §3.3.2(c)'s "plainly named file in the same archive" is what satisfies the rest.
   - Serving the font as a web font counts as Distribution (§3.9), so the same
     notice duty applies to the site doing it.
   - Any change to any file makes your work a Modified Version, and a public release
