@@ -244,7 +244,7 @@ dozen liquor jugs.</div>
 </body></html>
 """
     out = OUT_DIR / "specimen.html"
-    out.write_text(doc, encoding="utf-8")
+    out.write_text(doc, encoding="utf-8", newline="\n")
     return out
 
 
