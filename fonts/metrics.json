@@ -1,8 +1,16 @@
 {
   "generated_by": "dc-display-font/tools/build_font.py",
-  "source": {
-    "path": "font.svg",
-    "sha256": "422014da730773a8b4f87904acb8daaf153f8c7dd86328c6012efdcda585bc84"
+  "sources": [
+    {
+      "path": "G:/shorturl/dc-display-font/sources/glyphs/basic-latin.svg",
+      "glyphs": 94,
+      "sha256": "6ea835050247ba15bf2dd393e9fdef2db1077cdce9bfc4c49ced1145b612fd0b"
+    }
+  ],
+  "coverage": {
+    "codepoints": 95,
+    "first": 32,
+    "last": 126
   },
   "license": {
     "name": "font.netSince.com Project Public License (fnSPPL) Version 1",

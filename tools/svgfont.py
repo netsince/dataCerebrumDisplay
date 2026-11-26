@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 import re
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import numpy as np
@@ -307,6 +308,12 @@ def collect_shapes(el, m, out):
 
 
 # ----------------------------------------------------------------- 字形表读取
+#
+# 一张「字形表」就是若干个 <g id="uXXXX"> 分组：
+#   * 分组自身的 transform 是版面摆放，不属于字形设计，因此矩阵从分组**内部**开始累积，
+#     拿到的就是作者画图时的设计坐标（y 向下、基线 y=40、大写高 6..40）。
+#   * 除分组以外的任何东西（表格线、行标签、标题、品牌图）都不参与构建。
+# 于是「数据表」和「样张」可以是两种文件：数据表极简、便于加字；样张可以随便排版。
 
 GLYPH_ID = re.compile(r"^u([0-9A-Fa-f]{4})$")
 
@@ -314,52 +321,101 @@ GLYPH_ID = re.compile(r"^u([0-9A-Fa-f]{4})$")
 class SheetGlyph:
     """字形表里的一个格子。shapes 的坐标 = 该字形自己的设计坐标（未受版面摆放影响）。"""
 
-    __slots__ = ("codepoint", "shapes", "placement")
+    __slots__ = ("codepoint", "shapes", "placement", "sheet")
 
-    def __init__(self, codepoint, shapes, placement):
+    def __init__(self, codepoint, shapes, placement, sheet=""):
         self.codepoint = codepoint
         self.shapes = shapes          # [(contours, evenodd)]
         self.placement = placement    # 字形页里的 translate/scale，仅用于说明
+        self.sheet = sheet            # 来自哪张表（多表合并时用于报错定位）
 
     def contours(self):
         return [c for cs, _ in self.shapes for c in cs]
 
 
-def load_sheet(svg_path, sheet_id="ascii-glyphs"):
-    """读入字形表，按 id="u00XX" 收集字形。
-
-    字形分组自身的 transform（translate + scale）是版面上的摆放，不属于字形设计，
-    因此从分组**内部**开始累积矩阵——这样得到的就是作者画图时用的设计坐标。
-    """
-    root = ET.parse(svg_path).getroot()
-    sheet = None
+def find_container(root, sheet_id):
     for el in root.iter():
         if localname(el.tag) == "g" and el.get("id") == sheet_id:
-            sheet = el
-            break
-    if sheet is None:
-        raise ValueError("no <g id=%r> in %s" % (sheet_id, svg_path))
-    if sheet.get("transform"):
-        raise ValueError("sheet group carries a transform; offset assumption broken")
+            return el
+    return None
+
+
+def load_sheet(svg_path, sheet_id=None):
+    """读一张字形表。sheet_id 给定时只取该容器内的字形，否则全文档扫描。"""
+    root = ET.parse(svg_path).getroot()
+    scope = root
+    if sheet_id:
+        scope = find_container(root, sheet_id)
+        if scope is None:
+            raise ValueError("no <g id=%r> in %s" % (sheet_id, svg_path))
+        if scope.get("transform"):
+            raise ValueError("sheet group carries a transform; offset assumption broken")
 
     glyphs = []
-    seen = {}
-    for child in sheet:
-        if localname(child.tag) != "g":
+    seen = set()
+    for el in scope.iter():
+        if localname(el.tag) != "g":
             continue
-        m = GLYPH_ID.match(child.get("id") or "")
+        m = GLYPH_ID.match(el.get("id") or "")
         if not m:
             continue
         cp = int(m.group(1), 16)
         if cp in seen:
-            raise ValueError("duplicate glyph 0x%04X" % cp)
-        seen[cp] = True
+            raise ValueError("%s: duplicate glyph U+%04X" % (svg_path, cp))
+        seen.add(cp)
         shapes = []
-        for sub in child:
+        for sub in el:
             collect_shapes(sub, IDENTITY, shapes)
-        glyphs.append(SheetGlyph(cp, shapes, child.get("transform") or ""))
+        glyphs.append(SheetGlyph(cp, shapes, el.get("transform") or "", str(svg_path)))
     glyphs.sort(key=lambda g: g.codepoint)
     return glyphs
+
+
+def resolve_sheets(sources):
+    """文件 / 目录 / 路径列表 → 排好序的路径列表。"""
+    if isinstance(sources, (str, Path)):
+        sources = [sources]
+    paths = []
+    for src in sources:
+        src = Path(src)
+        if src.is_dir():
+            found = sorted(p for p in src.glob("*.svg") if p.is_file())
+            if not found:
+                raise ValueError("no .svg files in %s" % src)
+            paths.extend(found)
+        elif src.is_file():
+            paths.append(src)
+        else:
+            raise ValueError("sheet not found: %s" % src)
+    # 去重但保持顺序
+    seen, ordered = set(), []
+    for p in paths:
+        rp = p.resolve()
+        if rp not in seen:
+            seen.add(rp)
+            ordered.append(p)
+    return ordered
+
+
+def load_sheets(sources, sheet_id=None):
+    """读多张表并合并。返回 (glyphs, [(path, count), ...])。
+
+    跨表重复的码位直接报错——加字时最怕的就是两张表都写了同一个码位。
+    """
+    paths = resolve_sheets(sources)
+    merged = {}
+    per_sheet = []
+    for path in paths:
+        glyphs = load_sheet(path, sheet_id)
+        per_sheet.append((path, len(glyphs)))
+        for g in glyphs:
+            if g.codepoint in merged:
+                raise ValueError("U+%04X 同时出现在 %s 和 %s"
+                                 % (g.codepoint, merged[g.codepoint].sheet, g.sheet))
+            merged[g.codepoint] = g
+    if not merged:
+        raise ValueError("no glyphs found in %s" % ", ".join(str(p) for p in paths))
+    return [merged[cp] for cp in sorted(merged)], per_sheet
 
 
 def bounds(contours):

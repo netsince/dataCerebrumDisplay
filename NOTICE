@@ -12,7 +12,7 @@ Attribution
   Glyph designs ............ dataCerebrum
   Build pipeline / tooling . netSince.com
   Reference renderer ....... Microsoft Edge (headless), used only to produce
-                             docs/reference-sheet.png for verification
+                             docs/reference/*.png for verification
 
 Reserved Font Name
 ------------------

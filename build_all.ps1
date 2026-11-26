@@ -1,12 +1,12 @@
 ﻿#!/usr/bin/env pwsh
-# build_all.ps1 — 从 sources/font.svg 一条命令重跑全部产物，并且**必须**校验通过。
+# build_all.ps1 — 从 sources/glyphs/*.svg 一条命令重跑全部产物，并且**必须**校验通过。
 #
-#   ./build_all.ps1                     # 用现有的 sources/font.svg
-#   ./build_all.ps1 -Svg D:\x\font.svg  # 顺便把新的 SVG 同步进 sources/
-#   ./build_all.ps1 -SkipVerify         # 只编译（不推荐：等于放弃证明）
+#   ./build_all.ps1                        # 用现有的数据表
+#   ./build_all.ps1 -DesignSheet D:\x.svg  # 换掉设计样张（不自动重抽数据表）
+#   ./build_all.ps1 -SkipVerify            # 只编译（不推荐：等于放弃证明）
 
 param(
-    [string]$Svg,
+    [string]$DesignSheet,
     [switch]$SkipVerify
 )
 
@@ -14,14 +14,14 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Push-Location $here
 try {
-    if ($Svg) {
-        if (-not (Test-Path -LiteralPath $Svg)) { throw "找不到 SVG: $Svg" }
-        New-Item -ItemType Directory -Force sources | Out-Null
-        Copy-Item -LiteralPath $Svg -Destination (Join-Path $here 'sources\font.svg') -Force
-        Write-Host "sources/font.svg <- $Svg"
+    if ($DesignSheet) {
+        if (-not (Test-Path -LiteralPath $DesignSheet)) { throw "找不到 SVG: $DesignSheet" }
+        Copy-Item -LiteralPath $DesignSheet -Destination (Join-Path $here 'sources\design-sheet.svg') -Force
+        Write-Host "sources/design-sheet.svg <- $DesignSheet"
+        Write-Host "提示：要据它重抽数据表，跑 python tools/import_sheet.py"
     }
-    if (-not (Test-Path sources\font.svg)) {
-        throw "缺少 sources/font.svg（用 -Svg 指定源文件）"
+    if (-not (Get-ChildItem sources\glyphs\*.svg -ErrorAction SilentlyContinue)) {
+        throw "sources/glyphs 里没有数据表（先跑 python tools/import_sheet.py）"
     }
 
     Write-Host "`n== 1/5 编译字体 ==" -ForegroundColor Cyan
@@ -36,22 +36,35 @@ try {
     ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
     if ($edge) {
-        $svgUrl = ([Uri](Resolve-Path sources\font.svg).Path).AbsoluteUri
-        # Edge 会往 stderr 打无关的日志；用 Start-Process 免得 $ErrorActionPreference 把它当致命错误
-        $edgeArgs = @(
-            '--headless=new', '--disable-gpu', '--hide-scrollbars',
-            '--force-device-scale-factor=2', '--window-size=1152,600',
-            "--user-data-dir=$env:TEMP\dc-display-edgeshot",
-            "--screenshot=$here\docs\reference-sheet.png", $svgUrl
-        )
-        $log = Join-Path $env:TEMP 'dc-display-edge-shot.log'
-        $proc = Start-Process -FilePath $edge -ArgumentList $edgeArgs -NoNewWindow -Wait -PassThru `
-                              -RedirectStandardError $log -RedirectStandardOutput "$log.out"
-        if (Test-Path docs\reference-sheet.png) {
-            Write-Host "docs/reference-sheet.png 已更新（$((Get-Item docs\reference-sheet.png).Length) 字节）"
-        }
-        else {
-            Write-Warning "截图失败（退出码 $($proc.ExitCode)），B/C 校验会被跳过：$log"
+        # 每张数据表各截一张参考图：校验拿它当独立裁判，所以必须渲染「构建真正读的那些文件」
+        New-Item -ItemType Directory -Force docs\reference | Out-Null
+        $sheets = Get-ChildItem sources\glyphs\*.svg | Sort-Object Name
+        if (-not $sheets) { throw "sources/glyphs 里没有 .svg" }
+        foreach ($s in $sheets) {
+            $text = [IO.File]::ReadAllText($s.FullName, [Text.Encoding]::UTF8)
+            $m = [regex]::Match($text, 'viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"')
+            $w = if ($m.Success) { [int][double]$m.Groups[1].Value } else { 1152 }
+            $h = if ($m.Success) { [int][double]$m.Groups[2].Value } else { 600 }
+
+            $out = Join-Path $here ('docs\reference\' + $s.BaseName + '.png')
+            # Edge 会往 stderr 打无关的日志；用 Start-Process 免得 $ErrorActionPreference 把它当致命错误
+            $edgeArgs = @(
+                '--headless=new', '--disable-gpu', '--hide-scrollbars',
+                '--force-device-scale-factor=2', "--window-size=$w,$h",
+                "--user-data-dir=$env:TEMP\dc-display-edgeshot",
+                "--screenshot=$out", ([Uri]$s.FullName).AbsoluteUri
+            )
+            $log = Join-Path $env:TEMP ('dc-display-edge-' + $s.BaseName + '.log')
+            $proc = Start-Process -FilePath $edge -ArgumentList $edgeArgs -NoNewWindow -Wait -PassThru `
+                                  -RedirectStandardError $log -RedirectStandardOutput "$log.out"
+            if (Test-Path $out) {
+                $msg = "docs/reference/{0}.png 已更新（{1}x{2} → {3:N0} 字节）" -f `
+                       $s.BaseName, $w, $h, (Get-Item $out).Length
+                Write-Host $msg
+            }
+            else {
+                Write-Warning "截图失败（$($s.Name)，退出码 $($proc.ExitCode)）：$log"
+            }
         }
     }
     else {

@@ -3,7 +3,7 @@
 A geometric ASCII display typeface, built from a single SVG glyph sheet into a
 real TrueType font (TTF + WOFF2). Covers `U+0020`–`U+007E`.
 
-Not ASCII art. The `sources/font.svg` sheet holds 94 vector glyphs, and
+Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
 `tools/build_font.py` compiles them into outline font binaries you can install
 into the OS, load in a browser, or feed to a subtitle renderer.
 
@@ -38,14 +38,17 @@ A full specimen page lives at `docs/specimen.html`.
 ## Repository layout
 
 ```text
-sources/font.svg                 the only input: 94 vector glyphs, U+0021..U+007E
-tools/build_font.py              SVG -> TTF + WOFF2 + fonts/metrics.json
+sources/glyphs/*.svg             build input: glyph data sheets, one block per file
+sources/design-sheet.svg         the original presentation sheet (reference only)
+tools/import_sheet.py            presentation sheet -> data sheet
+tools/build_font.py              sheets -> TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             structural / geometric / kerning verification
 tools/specimen.py                renders docs/specimen.png and docs/specimen.html
 tools/probe_browser.py           proves the browser actually applies the kerning
 tools/svgfont.py                 shared geometry: SVG parsing, matrices, outlines
 fonts/                           build output (committed, see "Reproducible builds")
 docs/                            specimen, comparison figures, verification report
+docs/reference/<sheet>.png       browser render of each data sheet (verification oracle)
 build_all.ps1                    one-shot Windows pipeline (build -> reference -> verify -> probe -> specimen)
 Makefile                         portable equivalent of the non-browser steps
 ```
@@ -61,9 +64,39 @@ make specimen   # python tools/specimen.py
 make all        # all three
 ```
 
-On Windows, `./build_all.ps1` also regenerates `docs/reference-sheet.png` with
+On Windows, `./build_all.ps1` also regenerates `docs/reference/*.png` with
 headless Edge and runs the browser probe; it fails the whole run if any check
 fails. `./build_all.ps1 -Svg path/to/new.svg` swaps the design source first.
+
+## Adding a glyph
+
+Glyph geometry lives in *data sheets* under `sources/glyphs/` — one file per Unicode
+block, so diffs stay small. Sheets are merged at build time, and a codepoint that
+appears in two sheets is a hard error.
+
+1. Append a group to a sheet (or drop in a new `sources/glyphs/*.svg`):
+
+   ```svg
+   <g id="u2014" transform="translate(24, 24)">
+     <path d="M 2,16.5 L 26,16.5 L 26,22.5 L 2,22.5 Z" />
+   </g>
+   ```
+
+   Design coordinates: y grows downwards, baseline is `y=40`, cap height `6..40`.
+   The group's `transform` is only where the glyph sits on the sheet and is ignored
+   when building; anything outside a `uXXXX` group (grid lines, labels, a title) is
+   ignored too.
+
+2. `make fonts` — coverage, `cmap`, advances, side bearings and kerning all follow the
+   sheets. No codepoint is listed anywhere in the code.
+3. `make verify` — the expected coverage is derived from the sheets, so a new glyph is
+   verified the moment it exists. The browser cross-check (C1b/C2) needs a reference
+   render: `./build_all.ps1` writes one per sheet into `docs/reference/`. Without one,
+   those two checks skip the glyph and say so in the report instead of silently passing.
+4. `make specimen` to refresh the figures.
+
+Starting from a presentation sheet? `python tools/import_sheet.py in.svg
+sources/glyphs/extra.svg` copies the geometry verbatim into a data sheet.
 
 ## How the conversion works
 
@@ -120,7 +153,7 @@ produce an unverified artifact.
 | check | what it proves | gate |
 | --- | --- | --- |
 | **S** rasterizer self-test | the verifier's own rasterizer is correct: known-area shapes, both fill rules | area within 1% |
-| **A** structure | tables present, `cmap` covers exactly `U+0020..U+007E`, every glyph has outlines, `hmtx.lsb == glyf.xMin` | exact |
+| **A** structure | tables present, `cmap` equals the codepoints found in `sources/glyphs` plus the synthesized space, every glyph has outlines, `hmtx.lsb == glyf.xMin` | exact |
 | **B** mapping | bounding box read back from the compiled binary equals design bbox × scale + that glyph's `lsb` | ±2 units |
 | **C1** outlines | glyph outlines vs the source SVG, converted back to font units — discrete Hausdorff distance | ≤2 units (0.2% of em) |
 | **C1b** coverage | same pixel grid coverage + ink area against the source geometry (catches filled counters, reversed contours) | IoU ≥0.95, area ≤2% |
@@ -197,5 +230,5 @@ not an oversight.
 
 ## Credits
 
-- Glyph designs: `dataCerebrum` (`sources/font.svg`)
+- Glyph designs: `dataCerebrum` (`sources/design-sheet.svg`)
 - Build pipeline and verification: netSince.com

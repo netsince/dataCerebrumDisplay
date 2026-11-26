@@ -84,6 +84,16 @@ def draw_paragraph(d, text, size, x, top, width, leading):
     return top
 
 
+def covered_codepoints(m):
+    """样张要展示的码位：空格 + metrics 里记录的字形，按码位排序。"""
+    return [0x20] + sorted(int(k, 16) for k in m["glyphs"])
+
+
+def coverage_label(m):
+    cps = covered_codepoints(m)
+    return "U+%04X..U+%04X" % (cps[0], cps[-1])
+
+
 def build_png(m):
     W = 1600
     img = Image.new("RGB", (W, 2400), BG)
@@ -94,7 +104,7 @@ def build_png(m):
     label = system_font(15)
 
     d.text((64, 52), family, font=load_font(46), fill=INK)
-    d.text((64, 112), f"{style} - TrueType + WOFF2 - U+0020..U+007E - "
+    d.text((64, 112), f"{style} - TrueType + WOFF2 - {coverage_label(m)} - "
                       f"{m['font']['glyph_count']} glyphs", font=meta, fill=DIM)
     d.line([(64, 152), (W - 64, 152)], fill=INK, width=2)
 
@@ -113,13 +123,14 @@ def build_png(m):
     glyph_font = load_font(38)
     code_font = system_font(11)
     per_row, cell_w, cell_h = 16, 92, 88
-    for idx in range(0x20, 0x7F):
-        col, row = (idx - 0x20) % per_row, (idx - 0x20) // per_row
+    cells = covered_codepoints(m)
+    for n, idx in enumerate(cells):
+        col, row = n % per_row, n // per_row
         cx, cy = 64 + col * cell_w, y + row * cell_h
         d.rectangle([cx, cy, cx + cell_w - 6, cy + cell_h - 6], outline=(242, 242, 242))
         d.text((cx + 30, cy + 6), " " if idx == 0x20 else chr(idx), font=glyph_font, fill=INK)
         d.text((cx + 30, cy + 60), "%02X" % idx, font=code_font, fill=DIM)
-    y += ((0x7E - 0x20) // per_row + 1) * cell_h + 16
+    y += ((len(cells) - 1) // per_row + 1) * cell_h + 16
 
     # 段落
     d.line([(64, y), (W - 64, y)], fill=LINE, width=1)
@@ -150,7 +161,7 @@ def build_png(m):
                f"space {f['space_advance']}   kern pairs {len(m['kerning']['pairs'])}")
     d.text((64, y), stats, font=meta, fill=DIM)
     d.text((64, y + 24), spacing, font=meta, fill=DIM)
-    note = "generated from font.svg by build_font.py"
+    note = "built from sources/glyphs by build_font.py"
     d.text((W - 64 - d.textlength(note, font=meta), y), note, font=meta, fill=DIM)
 
     img = img.crop((0, 0, W, y + 74))
@@ -163,7 +174,7 @@ def build_png(m):
 def build_html(m):
     f = m["font"]
     rows = []
-    for cp in range(0x20, 0x7F):
+    for cp in covered_codepoints(m):
         ch = "&nbsp;" if cp == 0x20 else html.escape(chr(cp))
         adv = m["glyphs"].get("%04X" % cp, {}).get("advance", f["space_advance"])
         rows.append("<tr><td class=cp>%02X</td><td class=ch>%s</td>"
@@ -202,7 +213,7 @@ code {{ background:#f6f6f6; padding:2px 5px; border-radius:3px; }}
 </style></head>
 <body>
 <h1>{html.escape(f['family'])}</h1>
-<p class="sub">{f['style']} · {f['glyph_count']} glyphs · U+0020–U+007E · TrueType {f['ttf_bytes']:,} B /
+<p class="sub">{f['style']} · {f['glyph_count']} glyphs · {coverage_label(m)} · TrueType {f['ttf_bytes']:,} B /
  WOFF2 {f['woff2_bytes']:,} B</p>
 <hr>
 <div class="samples">
@@ -215,7 +226,7 @@ code {{ background:#f6f6f6; padding:2px 5px; border-radius:3px; }}
 <p class="sub">CHARSET</p>
 <div class="grid">
 {''.join('<div class="cell"><div class="g">%s</div><div class="c">%02X</div></div>'
-         % ("&nbsp;" if cp == 0x20 else html.escape(chr(cp)), cp) for cp in range(0x20, 0x7F))}
+         % ("&nbsp;" if cp == 0x20 else html.escape(chr(cp)), cp) for cp in covered_codepoints(m))}
 </div>
 <hr>
 <p class="sub">TEXT</p>

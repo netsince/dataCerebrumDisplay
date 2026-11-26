@@ -15,6 +15,6 @@ desktop.ini
 
 # NOTE: fonts/ and docs/ are intentionally tracked.
 # - fonts/ holds the release artifacts; CI rebuilds them and runs
-#   `git diff --exit-code fonts/` to prove they match sources/font.svg.
+#   `git diff --exit-code fonts/` to prove they match sources/glyphs.
 # - docs/ holds the specimen, comparison figures and verification report,
 #   which double as the visual review material for pull requests.

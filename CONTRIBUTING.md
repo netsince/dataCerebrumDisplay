@@ -20,7 +20,8 @@ the browser kerning probe).
 
 | you want to change | edit | then |
 | --- | --- | --- |
-| glyph outlines | `sources/font.svg` | `make fonts` |
+| glyph outlines | `sources/glyphs/*.svg` (data sheets) | `make fonts` |
+| extracting glyphs from a presentation sheet | `tools/import_sheet.py` | `make import` |
 | the SVG → font mapping | `tools/build_font.py`, `tools/svgfont.py` | `make all` |
 | side bearings / kerning | `KERN_*`, `--bearings`, `--kern` in `tools/build_font.py` | `make all` |
 | what "verified" means | `tools/verify_font.py` | `make verify` |

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""build_font.py — 把矢量字形表 font.svg 编译成真正的 TrueType 字体。
+"""build_font.py — 把字形数据表编译成真正的 TrueType 字体。
 
-    python build_font.py                          # source/font.svg -> dist/*.ttf,*.woff2
+    python tools/build_font.py                     # sources/glyphs -> fonts/*.ttf,*.woff2
     python build_font.py --svg other.svg --upm 2048
 
 产物（全部由本脚本现场生成，不含手抄数字）：
@@ -221,11 +221,13 @@ def font_checksum(path):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="SVG glyph sheet -> TrueType font")
+    ap = argparse.ArgumentParser(description="SVG glyph sheets -> TrueType font")
     root = Path(__file__).resolve().parent.parent
-    ap.add_argument("--svg", default=str(root / "sources" / "font.svg"))
+    ap.add_argument("--svg", nargs="+", default=[str(root / "sources" / "glyphs")],
+                    help="字形表：文件、目录或若干个路径（目录则读其中所有 *.svg）")
     ap.add_argument("--out", default=str(root / "fonts"))
-    ap.add_argument("--sheet-id", default="ascii-glyphs")
+    ap.add_argument("--sheet-id", default=None,
+                    help="只读某个容器内的字形（默认全文档扫描 <g id=\"uXXXX\">）")
     ap.add_argument("--upm", type=int, default=UPM)
     ap.add_argument("--side-bearing", type=int, default=SIDE_BEARING,
                     help="边距基准；optical 模式下是直边的满额值")
@@ -248,8 +250,9 @@ def main(argv=None):
     os.environ.setdefault("SOURCE_DATE_EPOCH", str(BUILD_EPOCH))
 
     scale = args.upm / EM_UNITS
-    entries = G.load_sheet(args.svg, args.sheet_id)
-    print(f"source : {args.svg}")
+    entries, sheets = G.load_sheets(args.svg, args.sheet_id)
+    for path, count in sheets:
+        print(f"sheet  : {path}  ({count} glyphs)")
     print(f"glyphs : {len(entries)}  (U+{entries[0].codepoint:04X}..U+{entries[-1].codepoint:04X})")
     print(f"spacing: {args.spacing} / bearings {args.bearings} / base {args.side_bearing}")
 
@@ -414,7 +417,14 @@ def main(argv=None):
 
     manifest = {
         "generated_by": "dc-display-font/tools/build_font.py",
-        "source": {"path": Path(args.svg).name, "sha256": font_checksum(args.svg)},
+        "sources": [
+            {"path": str(path).replace(str(root) + "/", "").replace("\\", "/"),
+             "glyphs": count,
+             "sha256": font_checksum(path)}
+            for path, count in sheets
+        ],
+        "coverage": {"codepoints": len(entries) + 1,
+                     "first": min(cmap), "last": max(cmap)},
         "license": {
             "name": LICENSE_NAME,
             "url": args.license_url,

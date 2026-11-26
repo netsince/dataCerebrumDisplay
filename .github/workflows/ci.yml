@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Build the font from sources/font.svg
+      - name: Build the font from sources/glyphs
         run: python tools/build_font.py
 
       - name: Committed artifacts must match a fresh build
@@ -55,17 +55,17 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Reference render must exist and be a PNG
+      - name: Reference renders must exist and be PNGs
         run: |
           python - <<'PY'
           import sys, pathlib
-          p = pathlib.Path("docs/reference-sheet.png")
-          if not p.exists():
-              sys.exit("docs/reference-sheet.png is missing; C1b/C2 cannot run")
-          head = p.read_bytes()[:8]
-          if head != b"\x89PNG\r\n\x1a\n":
-              sys.exit("docs/reference-sheet.png is not a PNG")
-          print(f"reference render ok: {p.stat().st_size} bytes")
+          refs = sorted(pathlib.Path("docs/reference").glob("*.png"))
+          if not refs:
+              sys.exit("docs/reference/*.png is missing; C1b/C2 cannot run")
+          for p in refs:
+              if p.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+                  sys.exit(f"{p} is not a PNG")
+          print("reference renders ok:", ", ".join(p.name for p in refs))
           PY
       - name: Full verification against the committed reference
         run: python tools/verify_font.py

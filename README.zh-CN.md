@@ -5,7 +5,7 @@
 几何风格的 ASCII 显示字体，从一张 SVG 字形表编译成真正的 TrueType 字体
 （TTF + WOFF2），覆盖 `U+0020`–`U+007E`。
 
-这不是字符画。`sources/font.svg` 里是 94 个矢量字形，`tools/build_font.py`
+这不是字符画。`sources/glyphs/` 下的数据表里是矢量字形，`tools/build_font.py`
 把它们编译成可安装、可上网页、可喂给字幕软件的轮廓字体。
 
 ```text
@@ -39,14 +39,17 @@
 ## 目录
 
 ```text
-sources/font.svg                 唯一输入：94 个矢量字形（U+0021..U+007E）
-tools/build_font.py              SVG → TTF + WOFF2 + fonts/metrics.json
+sources/glyphs/*.svg             构建输入：字形数据表，一个区块一个文件
+sources/design-sheet.svg         原始设计样张（仅供参照，不参与构建）
+tools/import_sheet.py            样张 → 数据表
+tools/build_font.py              数据表 → TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             结构 / 几何 / 字距校验
 tools/specimen.py                生成 docs/specimen.png 与 docs/specimen.html
 tools/probe_browser.py           证明浏览器真的应用了 kerning
 tools/svgfont.py                 共享几何层：SVG 解析、矩阵、轮廓
 fonts/                           构建产物（已提交，见「可重复构建」）
-docs/                            样张、对照图、校验报告、参考渲染
+docs/                            样张、对照图、校验报告
+docs/reference/<表名>.png        每张数据表的浏览器渲染（校验基准）
 build_all.ps1                    Windows 一条命令跑全流程
 Makefile                         非浏览器步骤的可移植等价物
 ```
@@ -63,8 +66,34 @@ make all        # 三步全跑
 ```
 
 Windows 上用 `./build_all.ps1`：它会额外用无头 Edge 重画
-`docs/reference-sheet.png`、跑浏览器探针，任何一步不过就整体失败。
+`docs/reference/*.png`、跑浏览器探针，任何一步不过就整体失败。
 `./build_all.ps1 -Svg 新文件.svg` 会先替换设计源。
+
+## 加一个字形
+
+字形几何放在 `sources/glyphs/` 下的**数据表**里，一个 Unicode 区块一个文件（diff 小）。
+构建时多张表自动合并；同一个码位出现在两张表里会直接报错。
+
+1. 往对应表末尾追加一个分组（或新建 `sources/glyphs/*.svg`）：
+
+   ```svg
+   <g id="u2014" transform="translate(24, 24)">
+     <path d="M 2,16.5 L 26,16.5 L 26,22.5 L 2,22.5 Z" />
+   </g>
+   ```
+
+   设计坐标：y 向下，基线 `y=40`，大写高 `6..40`。分组上的 `transform` 只是它在这张
+   表里摆在哪，构建时会忽略；`uXXXX` 分组以外的内容（网格线、标签、标题）也一律忽略。
+
+2. `make fonts` —— 覆盖范围、`cmap`、advance、边距、kerning 全部跟着数据表走，
+   代码里没有任何写死的码位。
+3. `make verify` —— 期望覆盖范围从数据表推导，新字形一出现就自动纳入校验。浏览器交叉
+   校验（C1b/C2）需要参考图：`./build_all.ps1` 会为每张表生成一份到 `docs/reference/`。
+   没有参考图时这两项会**跳过并写明**，不会假装通过。
+4. `make specimen` 刷新样张。
+
+手上是样张而不是数据表？`python tools/import_sheet.py in.svg sources/glyphs/extra.svg`
+会把几何原样搬进一张数据表。
 
 ## 转换流程
 
@@ -113,7 +142,7 @@ python tools/build_font.py --spacing mono --mono-cell 680  # 等宽
 | 检查 | 在证明什么 | 门限 |
 | --- | --- | --- |
 | **S** 光栅器自检 | 校验脚本自己的光栅化是对的：已知面积的图形、两种填充规则 | 面积误差 ≤1% |
-| **A** 结构 | 表齐全、`cmap` 精确覆盖 `U+0020..U+007E`、每个字形有轮廓、`hmtx.lsb == glyf.xMin` | 全等 |
+| **A** 结构 | 表齐全、`cmap` 恰好等于 `sources/glyphs` 里的码位加上合成的空格、每个字形有轮廓、`hmtx.lsb == glyf.xMin` | 全等 |
 | **B** 映射 | 从编译产物读回的包围盒 == 设计包围盒 × scale + 该字形 `lsb` | ±2 单位 |
 | **C1** 轮廓 | 与源 SVG 的轮廓线（换算回字体单位）的离散 Hausdorff 距离 | ≤2 单位（em 的 0.2%） |
 | **C1b** 覆盖 | 同像素网格上的覆盖率与墨量，抓「孔被填死」「绕向反了」 | IoU ≥0.95、墨量差 ≤2% |
@@ -180,5 +209,5 @@ python tools/build_font.py --spacing mono --mono-cell 680  # 等宽
 
 ## 致谢
 
-- 字形设计：`dataCerebrum`（`sources/font.svg`）
+- 字形设计：`dataCerebrum`（`sources/design-sheet.svg`）
 - 构建流水线与校验：netSince.com

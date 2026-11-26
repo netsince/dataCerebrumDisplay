@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""verify_font.py — 证明生成的字体确实是那个 SVG，而不是「看起来差不多」。
+"""verify_font.py — 证明生成的字体确实来自 sources/glyphs 里的那些字形。
 
 四道检查，任何一道不过就以非零码退出：
 
-  A 结构     表齐全、cmap 覆盖 U+0020..U+007E、每个字形的 advance 与 lsb 合理
+  A 结构     表齐全、cmap 恰好等于源字形 + 空格、每个字形的 advance 与 lsb 合理
   B 尺寸     从编译产物（glyf 二进制）读出的墨迹包围盒 vs 从参考截图量出的像素包围盒
-  C 形状     逐字形 IoU：字体用 FreeType 渲染 vs 浏览器渲染的原 SVG（独立渲染器）
+  C 形状     逐字形 IoU：字体轮廓 vs 浏览器渲染的设计样张（独立渲染器）
   D 回归     重新从磁盘读回 .ttf 渲染整串文本，确认每个可见字符都有墨
 
 参考截图由 build_all.ps1 用 Edge headless 生成（ref/sheet.png），
@@ -40,8 +40,8 @@ FAMILY_STEM = "dataCerebrumDisplay-Regular"
 TTF = ROOT / "fonts" / (FAMILY_STEM + ".ttf")
 WOFF2 = ROOT / "fonts" / (FAMILY_STEM + ".woff2")
 METRICS = ROOT / "fonts" / "metrics.json"
-SVG = ROOT / "sources" / "font.svg"
-REF = ROOT / "docs" / "reference-sheet.png"
+SOURCES = ROOT / "sources" / "glyphs"   # 字形数据表目录（可多张）
+REF_DIR = ROOT / "docs" / "reference"   # docs/reference/<数据表名>.png
 
 DESIGN_SCALE_IN_SHEET = 0.9   # 字形页里每格的缩放（来自 g 的 transform）
 REF_DEVICE_SCALE = 2          # Edge 截图的 --force-device-scale-factor
@@ -63,6 +63,16 @@ def font_units_per_design(metrics):
     return metrics["font"]["design_scale"]
 
 
+def source_entries():
+    """从字形数据表读出的字形，按码位索引。校验的期望范围就来自这里，不再写死。"""
+    entries, _ = G.load_sheets(SOURCES)
+    return {g.codepoint: g for g in entries}
+
+
+def expected_codepoints():
+    """字体应当覆盖的码位 = 源里的字形 + 合成的空格。"""
+    return set(source_entries()) | {0x20}
+
 def check_structure(metrics):
     """A. 结构。"""
     font = TTFont(str(TTF))
@@ -74,7 +84,7 @@ def check_structure(metrics):
         fail("A: head.unitsPerEm=%s 与 metrics 不符" % upm)
 
     cmap = font.getBestCmap()
-    want = set(range(0x20, 0x7F))
+    want = expected_codepoints()
     got = {cp for cp in cmap if cp in want}
     if got != want:
         fail("A: cmap 缺 %s 多 %s" % (sorted(map(hex, want - got)), sorted(map(hex, got - want))))
@@ -116,13 +126,21 @@ def check_structure(metrics):
     font.close()
 
 
-def load_placements():
-    """从标记里读每个字形的版面摆放（原图坐标，1x）。"""
-    out = {}
-    for g in G.load_sheet(SVG):
-        m = G.parse_transform(g.placement)
-        out[g.codepoint] = m
-    return out
+def placement_of(glyph):
+    """字形在自己那张表里的版面摆放（截图坐标 = 摆放结果 × REF_DEVICE_SCALE）。"""
+    return G.parse_transform(glyph.placement)
+
+
+def sheet_stem(path):
+    return Path(path).stem
+
+
+def reference_image(stem, cache={}):
+    """某张数据表的参考渲染；没有就返回 None（该表跳过 C1b/C2）。"""
+    if stem not in cache:
+        path = REF_DIR / (stem + ".png")
+        cache[stem] = np.array(Image.open(path).convert("L")) if path.exists() else None
+    return cache[stem]
 
 
 def ref_window(box, placement, pad=4.0):
@@ -350,6 +368,21 @@ def compare_glyph(cp, entry, placement, arr, metrics, ctx):
             v = iou_shift(rmask, fmask, dx, dy)
             if v > best:
                 best, best_shift = v, (dx, dy)
+
+    # 细笔画落在半像素上时，整数相位不够用；只在整数结果不理想时做亚像素细化，
+    # 这样大多数字形仍然只花一次光栅化的时间。
+    if best < 0.95:
+        coarse = best_shift
+        for fy in (-0.5, 0.0, 0.5):
+            for fx in (-0.5, 0.0, 0.5):
+                ox, oy = X0 + coarse[0] + fx, Y0 + coarse[1] + fy
+                shifted = np.array(G.coverage(
+                    [(G.transform_all(contours_f, m), False)],
+                    (ox, oy, ox + cols, oy + nrows), cols, nrows, ss=4))
+                v = iou_masks(rmask, shifted > 0.5)
+                if v > best:
+                    best, best_shift = v, (coarse[0] + fx, coarse[1] + fy)
+
     if best < 0.85:
         fail("C2: U+%04X(%r) 与浏览器渲染重叠率 %.3f 过低" % (cp, chr(cp), best))
 
@@ -367,43 +400,53 @@ def compare_glyph(cp, entry, placement, arr, metrics, ctx):
 
 
 def check_sizes_and_shapes(metrics):
-    """B/C：把编译产物与「源 SVG」「浏览器渲染」分别对齐。"""
-    if not REF.exists():
-        notes.append("B/C 跳过：没有参考截图 %s" % REF)
+    """B/C：把编译产物与「源字形」「浏览器渲染的设计样张」分别对齐。"""
+    if not REF_DIR.exists():
+        notes.append("B/C 跳过：没有参考图目录 %s" % REF_DIR)
         return None
-    sheet = Image.open(REF).convert("L")
-    arr, n_line_rows, n_line_cols = clean_sheet(np.array(sheet))
-    notes.append("参考截图 %dx%d，剔除表格线 %d 行 / %d 列"
-                 % (sheet.width, sheet.height, n_line_rows, n_line_cols))
 
     font = TTFont(str(TTF))
     ctx = (font.getGlyphSet(), font.getBestCmap(), font["hmtx"].metrics)
-    placements = load_placements()
-    entries = {g.codepoint: g for g in G.load_sheet(SVG)}
+    entries = source_entries()
 
-    rows = []
+    rows, skipped, used = [], 0, set()
     for cp in sorted(entries):
         if cp == 0x20:
             continue
-        row = compare_glyph(cp, entries[cp], placements[cp], arr, metrics, ctx)
+        g = entries[cp]
+        stem = sheet_stem(g.sheet)
+        arr = reference_image(stem)
+        if arr is None:
+            skipped += 1
+            continue
+        used.add(stem)
+        row = compare_glyph(cp, g, placement_of(g), arr, metrics, ctx)
         if row is not None:
             rows.append(row)
     font.close()
+    if used:
+        notes.append("C1b/C2 参考图：%s" % ", ".join(sorted(used)))
+    if skipped:
+        notes.append("C1b/C2 跳过 %d 个字形：所在数据表没有 docs/reference/*.png" % skipped)
+    if not rows:
+        fail("C: 没有任何字形能做几何比对（缺参考图？）")
     return rows
 
 
 def check_roundtrip(metrics):
     """D. 重新读盘、用真实光栅器（FreeType）渲染整串文本。"""
     font = ImageFont.truetype(str(TTF), 48)
-    img = Image.new("L", (4200, 90), 255)
-    ImageDraw.Draw(img).text((10, 10), "".join(chr(c) for c in range(0x21, 0x7F)), font=font, fill=0)
+    chars = "".join(chr(c) for c in sorted(expected_codepoints() - {0x20}))
+    need = int(font.getlength(chars)) + 40
+    img = Image.new("L", (max(need, 200), 90), 255)
+    ImageDraw.Draw(img).text((10, 10), chars, font=font, fill=0)
     arr = np.array(img) < 128
     cols = arr.sum(axis=0)
     if cols[:5].any() or cols[-5:].any():
         fail("D: 文本渲染触到画布边缘，advance 可能过大")
     ink = int(arr.sum())
-    if ink < 3000:
-        fail("D: 整串 ASCII 渲染墨量异常 %d" % ink)
+    if ink < 30 * len(chars):
+        fail("D: 整串渲染墨量异常 %d（%d 个字形）" % (ink, len(chars)))
 
     blank = Image.new("L", (60, 60), 255)
     ImageDraw.Draw(blank).text((10, 10), " ", font=font, fill=0)
@@ -542,7 +585,7 @@ def make_compare_sheet(rows, out_path, cols=4):
     arial = Path("C:/Windows/Fonts/arial.ttf")
     label = ImageFont.truetype(str(arial), 11) if arial.exists() else ImageFont.load_default()
     title = ImageFont.truetype(str(arial), 14) if arial.exists() else label
-    d.text((pad, 9), "left: browser rendering of font.svg    middle: generated font outlines    "
+    d.text((pad, 9), "left: browser rendering of the design sheet    middle: generated font outlines    "
                      "right: diff (red = reference only, green = font only)    x%d" % zoom,
            fill=(50, 50, 50), font=title)
 
@@ -614,7 +657,7 @@ def main(argv=None):
         print("B 映射      :", mark("B"),
               " 包围盒 = 设计包围盒×scale + 边距（±2 单位），%d 字形" % len(rows))
         print("C1 轮廓     :", mark("C1", "C1b"),
-              " 与 font.svg 的最大偏差 %.2f 单位（上限 2.00），IoU 最低 %.4f"
+              " 与源字形的最大偏差 %.2f 单位（上限 2.00），IoU 最低 %.4f"
               % (max(devs), min(svg_iou)))
         print("C2 浏览器   :", mark("C2"),
               " 独立渲染器重叠率 最低 %.3f 平均 %.3f（粗粒度交叉校验）"
