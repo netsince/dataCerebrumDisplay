@@ -1,0 +1,565 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""svgfont.py — 矢量字形表（SVG）的几何共享层。
+
+只做一件事：把 SVG 里画好的字形变成「轮廓几何」，供 build_font.py（造字体）、
+verify_font.py（校验）、specimen.py（出样张）共同使用。
+
+轮廓的表示刻意与 SVG 无关：
+    Contour(start=(x,y), segs=[("L", (x,y)), ("C", (x1,y1), (x2,y2), (x,y)), ...])
+坐标系是字体坐标系（y 向上、基线 y=0、单位 = 每 em 的设计单位），
+所以这里的输出可以直接喂给 TrueType。
+
+路径解析交给 fontTools.svgLib.path（第三方、久经考验，弧线自动转三次贝塞尔），
+本模块只负责：仿射变换、轮廓方向、扁平化、光栅化覆盖率。
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from xml.etree import ElementTree as ET
+
+import numpy as np
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.svgLib.path import parse_path
+
+IDENTITY = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+
+# ------------------------------------------------------------------ 仿射矩阵
+
+
+def mat_mul(m, n):
+    a1, a2, a3, a4, a5, a6 = m
+    b1, b2, b3, b4, b5, b6 = n
+    return (a1 * b1 + a3 * b2, a2 * b1 + a4 * b2,
+            a1 * b3 + a3 * b4, a2 * b3 + a4 * b4,
+            a1 * b5 + a3 * b6 + a5, a2 * b5 + a4 * b6 + a6)
+
+
+def apply(m, x, y):
+    return (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5])
+
+
+_TRANSFORM = re.compile(r"(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)")
+_NUMBERS = re.compile(r"[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?")
+
+
+def parse_transform(text):
+    """SVG transform 属性 → 单个 2x3 矩阵（与浏览器一致的左到右复合顺序）。"""
+    m = IDENTITY
+    if not text:
+        return m
+    for name, raw in _TRANSFORM.findall(text):
+        v = [float(x) for x in _NUMBERS.findall(raw)]
+        if name == "matrix" and len(v) >= 6:
+            t = tuple(v[:6])
+        elif name == "translate":
+            t = (1.0, 0.0, 0.0, 1.0, v[0] if v else 0.0, v[1] if len(v) > 1 else 0.0)
+        elif name == "scale":
+            sx = v[0] if v else 1.0
+            sy = v[1] if len(v) > 1 else sx
+            t = (sx, 0.0, 0.0, sy, 0.0, 0.0)
+        elif name == "rotate":
+            a = math.radians(v[0] if v else 0.0)
+            ca, sa = math.cos(a), math.sin(a)
+            t = (ca, sa, -sa, ca, 0.0, 0.0)
+            if len(v) >= 3:
+                t = mat_mul(mat_mul((1.0, 0.0, 0.0, 1.0, v[1], v[2]), t),
+                            (1.0, 0.0, 0.0, 1.0, -v[1], -v[2]))
+        elif name == "skewX":
+            t = (1.0, 0.0, math.tan(math.radians(v[0] if v else 0.0)), 1.0, 0.0, 0.0)
+        elif name == "skewY":
+            t = (1.0, math.tan(math.radians(v[0] if v else 0.0)), 0.0, 1.0, 0.0, 0.0)
+        else:
+            continue
+        m = mat_mul(m, t)
+    return m
+
+# ---------------------------------------------------------------------- 轮廓
+
+
+class Contour:
+    """一条闭合轮廓：起点 + 线段/三次贝塞尔段。"""
+
+    __slots__ = ("start", "segs")
+
+    def __init__(self, start):
+        self.start = start
+        self.segs = []
+
+    def line_to(self, p):
+        self.segs.append(("L", p))
+
+    def curve_to(self, c1, c2, p):
+        self.segs.append(("C", c1, c2, p))
+
+    def quad_to(self, c, p):
+        """二次贝塞尔升阶为三次（TrueType 只有二次，这里统一用三次再降阶）。"""
+        x0, y0 = self._current()
+        self.curve_to((x0 + 2.0 / 3.0 * (c[0] - x0), y0 + 2.0 / 3.0 * (c[1] - y0)),
+                      (p[0] + 2.0 / 3.0 * (c[0] - p[0]), p[1] + 2.0 / 3.0 * (c[1] - p[1])), p)
+
+    def _current(self):
+        return self.segs[-1][-1] if self.segs else self.start
+
+    # -- 输出 ----------------------------------------------------------
+    def points(self):
+        """所有锚点与控制点（含起点），用于粗略包围盒与去重。"""
+        out = [self.start]
+        for seg in self.segs:
+            out.extend(seg[1:])
+        return out
+
+    def draw(self, pen):
+        pen.moveTo(self.start)
+        for seg in self.segs:
+            if seg[0] == "L":
+                pen.lineTo(seg[1])
+            else:
+                pen.curveTo(seg[1], seg[2], seg[3])
+        pen.closePath()
+
+    def transformed(self, m):
+        c = Contour(apply(m, *self.start))
+        for seg in self.segs:
+            c.segs.append((seg[0],) + tuple(apply(m, *p) for p in seg[1:]))
+        return c
+
+    def flattened(self, tol=0.5):
+        """自适应折线化，tol 为字体单位下的最大弦高误差。"""
+        out = [self.start]
+        cur = self.start
+        for seg in self.segs:
+            if seg[0] == "L":
+                p = seg[1]
+                out.append(p)
+                cur = p
+            else:
+                _flatten_cubic(cur, seg[1], seg[2], seg[3], out, tol)
+                cur = seg[3]
+        # 去掉与起点重合的收尾点、以及相邻重复点
+        clean = []
+        for p in out:
+            if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-9:
+                clean.append(p)
+        if len(clean) > 1 and math.hypot(clean[0][0] - clean[-1][0],
+                                         clean[0][1] - clean[-1][1]) <= 1e-9:
+            clean.pop()
+        return clean
+
+
+def _flatten_cubic(p0, p1, p2, p3, out, tol, depth=0):
+    dx, dy = p3[0] - p0[0], p3[1] - p0[1]
+    seg2 = dx * dx + dy * dy
+    d1 = abs((p1[0] - p0[0]) * dy - (p1[1] - p0[1]) * dx)
+    d2 = abs((p2[0] - p0[0]) * dy - (p2[1] - p0[1]) * dx)
+
+    def mid(a, b):
+        return ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+
+    if depth < 18 and (seg2 <= 1e-12 or max(d1, d2) ** 2 > tol * tol * seg2):
+        p01, p12, p23 = mid(p0, p1), mid(p1, p2), mid(p2, p3)
+        p012, p123 = mid(p01, p12), mid(p12, p23)
+        c = mid(p012, p123)
+        _flatten_cubic(p0, p01, p012, c, out, tol, depth + 1)
+        _flatten_cubic(c, p123, p23, p3, out, tol, depth + 1)
+        return
+    out.append(p3)
+
+
+def contours_from_d(d):
+    """SVG path 的 d 字符串 → 轮廓列表（尚未做任何坐标变换）。"""
+    rec = RecordingPen()
+    parse_path(d, rec)
+    return contours_from_recording(rec.value)
+
+
+def contours_from_recording(value):
+    """pen 录制结果 → 轮廓列表。字体侧的轮廓（二次贝塞尔）也走这里。"""
+    contours = []
+    cur = None
+
+    def finish():
+        nonlocal cur
+        if cur is not None and cur.segs:
+            contours.append(cur)
+        cur = None
+
+    for op, args in value:
+        if op == "moveTo":
+            finish()
+            cur = Contour(args[0])
+        elif op == "lineTo":
+            cur.line_to(args[0])
+        elif op == "curveTo":
+            cur.curve_to(*args)
+        elif op == "qCurveTo":
+            pts = list(args)
+            if len(pts) == 1:                       # 只有终点
+                cur.line_to(pts[0])
+            elif len(pts) == 2:                     # 一个控制点 + 终点
+                cur.quad_to(pts[0], pts[1])
+            else:
+                # TrueType 语义：中间全是控制点，相邻控制点的中点才是隐式在线点
+                for k in range(len(pts) - 2):
+                    c0, c1 = pts[k], pts[k + 1]
+                    cur.quad_to(c0, ((c0[0] + c1[0]) / 2.0, (c0[1] + c1[1]) / 2.0))
+                cur.quad_to(pts[-2], pts[-1])
+        elif op in ("closePath", "endPath"):
+            finish()
+        else:  # pragma: no cover - 防御
+            raise ValueError("unsupported pen op: %s" % op)
+    finish()
+    return [c for c in contours if len(c.segs) >= 2]
+
+
+def transform_all(contours, m):
+    return [c.transformed(m) for c in contours]
+
+# ------------------------------------------------------------------ 图元形状
+
+_KAPPA = 4.0 * (math.sqrt(2.0) - 1.0) / 3.0
+
+
+def rect_contours(x, y, w, h):
+    c = Contour((x, y))
+    c.line_to((x + w, y))
+    c.line_to((x + w, y + h))
+    c.line_to((x, y + h))
+    return [c]
+
+
+def circle_contours(cx, cy, r):
+    """四段三次贝塞尔近似整圆。"""
+    k = _KAPPA * r
+    c = Contour((cx + r, cy))
+    c.curve_to((cx + r, cy + k), (cx + k, cy + r), (cx, cy + r))
+    c.curve_to((cx - k, cy + r), (cx - r, cy + k), (cx - r, cy))
+    c.curve_to((cx - r, cy - k), (cx - k, cy - r), (cx, cy - r))
+    c.curve_to((cx + k, cy - r), (cx + r, cy - k), (cx + r, cy))
+    return [c]
+
+
+def ellipse_contours(cx, cy, rx, ry):
+    kx, ky = _KAPPA * rx, _KAPPA * ry
+    c = Contour((cx + rx, cy))
+    c.curve_to((cx + rx, cy + ky), (cx + kx, cy + ry), (cx, cy + ry))
+    c.curve_to((cx - kx, cy + ry), (cx - rx, cy + ky), (cx - rx, cy))
+    c.curve_to((cx - rx, cy - ky), (cx - kx, cy - ry), (cx, cy - ry))
+    c.curve_to((cx + kx, cy - ry), (cx + rx, cy - ky), (cx + rx, cy))
+    return [c]
+
+
+def polygon_contour(points):
+    if len(points) < 3:
+        return []
+    c = Contour(points[0])
+    for p in points[1:]:
+        c.line_to(p)
+    return [c]
+
+
+def localname(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def collect_shapes(el, m, out):
+    """把一棵 SVG 子树摊平成 [(contours, evenodd)]，坐标为调用方给的空间。"""
+    tag = localname(el.tag)
+    m2 = mat_mul(m, parse_transform(el.get("transform")))
+    if tag in ("g", "a", "switch"):
+        for child in el:
+            collect_shapes(child, m2, out)
+        return
+    if tag in ("text", "line", "title", "desc", "style", "defs"):
+        return  # 字面无贡献（线只有描边，本字体只取填充）
+    odd = (el.get("fill-rule") or "").strip() == "evenodd"
+    if el.get("fill", "").strip().lower() == "none":
+        return
+    contours = []
+    if tag == "path":
+        contours = contours_from_d(el.get("d") or "")
+    elif tag == "rect":
+        if el.get("rx") or el.get("ry"):
+            raise ValueError("rounded rect not supported yet: %r" % el.attrib)
+        w = float(el.get("width") or 0)
+        h = float(el.get("height") or 0)
+        if w > 0 and h > 0:
+            contours = rect_contours(float(el.get("x") or 0), float(el.get("y") or 0), w, h)
+    elif tag == "circle":
+        r = float(el.get("r") or 0)
+        if r > 0:
+            contours = circle_contours(float(el.get("cx") or 0), float(el.get("cy") or 0), r)
+    elif tag == "ellipse":
+        rx, ry = float(el.get("rx") or 0), float(el.get("ry") or 0)
+        if rx > 0 and ry > 0:
+            contours = ellipse_contours(float(el.get("cx") or 0), float(el.get("cy") or 0), rx, ry)
+    elif tag in ("polygon", "polyline"):
+        vals = [float(v) for v in _NUMBERS.findall(el.get("points") or "")]
+        contours = polygon_contour(list(zip(vals[0::2], vals[1::2])))
+    else:
+        raise ValueError("unsupported element inside glyph sheet: <%s>" % tag)
+    contours = [c for c in contours if len(c.segs) >= 2]
+    if contours:
+        out.append((transform_all(contours, m2), odd))
+
+
+# ----------------------------------------------------------------- 字形表读取
+
+GLYPH_ID = re.compile(r"^u([0-9A-Fa-f]{4})$")
+
+
+class SheetGlyph:
+    """字形表里的一个格子。shapes 的坐标 = 该字形自己的设计坐标（未受版面摆放影响）。"""
+
+    __slots__ = ("codepoint", "shapes", "placement")
+
+    def __init__(self, codepoint, shapes, placement):
+        self.codepoint = codepoint
+        self.shapes = shapes          # [(contours, evenodd)]
+        self.placement = placement    # 字形页里的 translate/scale，仅用于说明
+
+    def contours(self):
+        return [c for cs, _ in self.shapes for c in cs]
+
+
+def load_sheet(svg_path, sheet_id="ascii-glyphs"):
+    """读入字形表，按 id="u00XX" 收集字形。
+
+    字形分组自身的 transform（translate + scale）是版面上的摆放，不属于字形设计，
+    因此从分组**内部**开始累积矩阵——这样得到的就是作者画图时用的设计坐标。
+    """
+    root = ET.parse(svg_path).getroot()
+    sheet = None
+    for el in root.iter():
+        if localname(el.tag) == "g" and el.get("id") == sheet_id:
+            sheet = el
+            break
+    if sheet is None:
+        raise ValueError("no <g id=%r> in %s" % (sheet_id, svg_path))
+    if sheet.get("transform"):
+        raise ValueError("sheet group carries a transform; offset assumption broken")
+
+    glyphs = []
+    seen = {}
+    for child in sheet:
+        if localname(child.tag) != "g":
+            continue
+        m = GLYPH_ID.match(child.get("id") or "")
+        if not m:
+            continue
+        cp = int(m.group(1), 16)
+        if cp in seen:
+            raise ValueError("duplicate glyph 0x%04X" % cp)
+        seen[cp] = True
+        shapes = []
+        for sub in child:
+            collect_shapes(sub, IDENTITY, shapes)
+        glyphs.append(SheetGlyph(cp, shapes, child.get("transform") or ""))
+    glyphs.sort(key=lambda g: g.codepoint)
+    return glyphs
+
+
+def bounds(contours):
+    """轮廓的精确包围盒（曲线走极值求解，不是控制点包络）。"""
+    pen = BoundsPen(None)
+    for c in contours:
+        c.draw(pen)
+    return pen.bounds  # (xMin, yMin, xMax, yMax) 或 None
+
+
+def signed_area(poly):
+    """折线多边形的有向面积；字体坐标系（y 向上）里顺时针为负。"""
+    area = 0.0
+    n = len(poly)
+    for k in range(n):
+        x0, y0 = poly[k]
+        x1, y1 = poly[(k + 1) % n]
+        area += x0 * y1 - x1 * y0
+    return area / 2.0
+
+
+def point_in_poly(poly, pt):
+    x, y = pt
+    inside = False
+    n = len(poly)
+    for k in range(n):
+        x0, y0 = poly[k]
+        x1, y1 = poly[(k + 1) % n]
+        if (y0 > y) != (y1 > y):
+            t = (y - y0) / (y1 - y0)
+            if x < x0 + t * (x1 - x0):
+                inside = not inside
+    return inside
+
+
+def normalize_directions(contours, tol=0.5):
+    """让同一 path 内的轮廓按嵌套层数交替方向：偶数层顺时针（外轮廓），奇数层逆时针（孔）。
+
+    这样把所有 path 合并成一个字形、用 nonzero 填充规则时，
+    重叠的独立形状（比如 '#' 的两笔）自然求并集，而反方向的孔会被抵消。
+    """
+    polys = [c.flattened(tol) for c in contours]
+    depths = []
+    for i, poly in enumerate(polys):
+        probe = _interior_probe(poly)
+        depth = 0
+        for j, other in enumerate(polys):
+            if i != j and point_in_poly(other, probe):
+                depth += 1
+        depths.append(depth)
+
+    out = []
+    for c, poly, depth in zip(contours, polys, depths):
+        want_clockwise = (depth % 2 == 0)
+        area = signed_area(poly)
+        if (area > 0) == want_clockwise:  # 面积>0 是逆时针，需要顺时针时方向要反过来
+            out.append(_reversed_contour(c))
+        else:
+            out.append(c)
+    return out
+
+
+def _interior_probe(poly):
+    """取一个确定落在多边形内部的点：用最长边中点沿内法线挪一点点。"""
+    best = None
+    n = len(poly)
+    for k in range(n):
+        a, b = poly[k], poly[(k + 1) % n]
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        if best is None or d > best[0]:
+            best = (d, a, b)
+    _, a, b = best
+    mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(ex, ey) or 1.0
+    nx, ny = -ey / length, ex / length
+    area = signed_area(poly)
+    if area < 0:  # 顺时针：内法线指向右侧
+        nx, ny = -nx, -ny
+    step = min(length, 1.0) * 0.02
+    cand = (mx + nx * step, my + ny * step)
+    return cand if point_in_poly(poly, cand) else (mx, my)
+
+
+def _reversed_contour(c):
+    """沿轮廓反向：段顺序倒转、每段控制点顺序倒转。"""
+    verts = [c.start]
+    ops = []
+    for seg in c.segs:
+        if seg[0] == "L":
+            verts.append(seg[1])
+            ops.append(("L",))
+        else:
+            verts.extend(seg[1:])
+            ops.append(("C",))
+
+    # 构造 (起点, 段) 序列以便倒序重建
+    seq = []
+    idx = 0
+    pos = verts[0]
+    for op in ops:
+        if op[0] == "L":
+            seq.append(("L", pos, verts[idx + 1]))
+            idx += 1
+            pos = verts[idx]
+        else:
+            seq.append(("C", pos, verts[idx + 1], verts[idx + 2], verts[idx + 3]))
+            idx += 3
+            pos = verts[idx]
+
+    new_start = pos
+    out = Contour(new_start)
+    for kind, *pts in reversed(seq):
+        if kind == "L":
+            out.line_to(pts[0])
+        else:  # (p0, c1, c2, p3) 倒过来是 p3 --c2,c1--> p0
+            out.curve_to(pts[2], pts[1], pts[0])
+    return out
+
+# ------------------------------------------------------------------ 光栅化
+
+
+def sample_outline(contours, step=4.0, flat_tol=0.25):
+    """沿轮廓按弧长均匀取点（当前坐标系），用于量两条轮廓线之间的距离。"""
+    pts = []
+    for c in contours:
+        poly = c.flattened(flat_tol)
+        n = len(poly)
+        if n < 2:
+            continue
+        for k in range(n):
+            ax, ay = poly[k]
+            bx, by = poly[(k + 1) % n]
+            d = math.hypot(bx - ax, by - ay)
+            steps = max(1, int(math.ceil(d / step)))
+            for t in range(steps):
+                u = t / float(steps)
+                pts.append((ax + (bx - ax) * u, ay + (by - ay) * u))
+    if not pts:
+        return np.zeros((0, 2))
+    return np.asarray(pts, dtype=float)
+
+
+def _edges_of(contours, flat_tol=0.25):
+    """轮廓 → (x0, y0, x1, y1) 边数组；水平边对射线法无贡献，直接丢弃。"""
+    ax, ay, bx, by = [], [], [], []
+    for c in contours:
+        poly = c if isinstance(c, list) else c.flattened(flat_tol)
+        n = len(poly)
+        for k in range(n):
+            xa, ya = poly[k]
+            xb, yb = poly[(k + 1) % n]
+            if ya != yb:
+                ax.append(xa)
+                ay.append(ya)
+                bx.append(xb)
+                by.append(yb)
+    return (np.asarray(ax, dtype=float), np.asarray(ay, dtype=float),
+            np.asarray(bx, dtype=float), np.asarray(by, dtype=float))
+
+
+def coverage(shapes, window, cols, rows, ss=3):
+    """覆盖率矩阵（0..1，float 数组）。
+
+    逐扫描线求交点、用 searchsorted 判定每个采样点是否在内部：
+    每条扫描线只做一次 numpy 排序，不再对每个像素跑 Python 循环。
+    非零绕数用方向累积，奇偶规则用交点计数的奇偶，与 SVG 的两种填充规则一致。
+
+    shapes: [(contours, evenodd)]，同一字形的多个 shape 求并集。
+    window: (x0, y0, x1, y1) 采样范围。
+    """
+    x0, y0, x1, y1 = window
+    cw, ch = (x1 - x0) / cols, (y1 - y0) / rows
+    xs = x0 + (np.arange(cols * ss) + 0.5) * (cw / ss)
+    ys = y0 + (np.arange(rows * ss) + 0.5) * (ch / ss)
+    inside = np.zeros((len(ys), len(xs)), dtype=bool)
+    flat_tol = min(cw, ch) / 8.0   # 折线化误差远小于一格，避免面积系统性偏小
+
+    for contours, evenodd in shapes:
+        ax, ay, bx, by = _edges_of(contours, flat_tol)
+        if not len(ax):
+            continue
+        dy_sign = np.where(by > ay, 1, -1).astype(np.int32)
+        for j, y in enumerate(ys):
+            straddle = (ay > y) != (by > y)
+            if not straddle.any():
+                continue
+            ya, yb = ay[straddle], by[straddle]
+            t = (y - ya) / (yb - ya)
+            xc = ax[straddle] + t * (bx[straddle] - ax[straddle])
+            order = np.argsort(xc, kind="stable")
+            xc = xc[order]
+            idx = np.searchsorted(xc, xs, side="right")  # 该点左侧的交点个数
+            if evenodd:
+                row = (idx % 2) == 1
+            else:
+                wind = np.concatenate(([0], np.cumsum(dy_sign[straddle][order])))
+                row = wind[idx] != 0
+            inside[j] |= row
+
+    cov = inside.reshape(rows, ss, cols, ss).mean(axis=(1, 3))
+    return np.clip(cov, 0.0, 1.0)
+

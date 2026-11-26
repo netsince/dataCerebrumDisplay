@@ -1,0 +1,646 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""verify_font.py — 证明生成的字体确实是那个 SVG，而不是「看起来差不多」。
+
+四道检查，任何一道不过就以非零码退出：
+
+  A 结构     表齐全、cmap 覆盖 U+0020..U+007E、每个字形的 advance 与 lsb 合理
+  B 尺寸     从编译产物（glyf 二进制）读出的墨迹包围盒 vs 从参考截图量出的像素包围盒
+  C 形状     逐字形 IoU：字体用 FreeType 渲染 vs 浏览器渲染的原 SVG（独立渲染器）
+  D 回归     重新从磁盘读回 .ttf 渲染整串文本，确认每个可见字符都有墨
+
+参考截图由 build_all.ps1 用 Edge headless 生成（ref/sheet.png），
+是本脚本的**独立裁判**：它不是用本仓库的解析器画的，也不是用本仓库的字体画的。
+
+    python verify_font.py            # 全部检查
+    python verify_font.py --quick    # 只做 A/D（不需要参考截图）
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial import cKDTree
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.ttLib import TTFont
+from PIL import Image, ImageDraw, ImageFont
+from PIL import features
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import svgfont as G  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+FAMILY_STEM = "dataCerebrumDisplay-Regular"
+TTF = ROOT / "fonts" / (FAMILY_STEM + ".ttf")
+WOFF2 = ROOT / "fonts" / (FAMILY_STEM + ".woff2")
+METRICS = ROOT / "fonts" / "metrics.json"
+SVG = ROOT / "sources" / "font.svg"
+REF = ROOT / "docs" / "reference-sheet.png"
+
+DESIGN_SCALE_IN_SHEET = 0.9   # 字形页里每格的缩放（来自 g 的 transform）
+REF_DEVICE_SCALE = 2          # Edge 截图的 --force-device-scale-factor
+
+failures = []
+notes = []
+
+
+def fail(msg):
+    failures.append(msg)
+
+
+def px_per_design():
+    return DESIGN_SCALE_IN_SHEET * REF_DEVICE_SCALE
+
+
+def font_units_per_design(metrics):
+    """设计坐标 → 字体单位的比例（build 时用的同一个数，由 metrics 读出）。"""
+    return metrics["font"]["design_scale"]
+
+
+def check_structure(metrics):
+    """A. 结构。"""
+    font = TTFont(str(TTF))
+    for tag in ("head", "hhea", "hmtx", "maxp", "cmap", "name", "OS/2", "post", "glyf", "loca"):
+        if tag not in font:
+            fail("A: 缺少 %s 表" % tag)
+    upm = font["head"].unitsPerEm
+    if upm != metrics["font"]["units_per_em"]:
+        fail("A: head.unitsPerEm=%s 与 metrics 不符" % upm)
+
+    cmap = font.getBestCmap()
+    want = set(range(0x20, 0x7F))
+    got = {cp for cp in cmap if cp in want}
+    if got != want:
+        fail("A: cmap 缺 %s 多 %s" % (sorted(map(hex, want - got)), sorted(map(hex, got - want))))
+    extra = sorted(cp for cp in cmap if cp not in want)
+    if extra:
+        notes.append("cmap 还映射了额外码位: %s" % [hex(c) for c in extra][:8])
+
+    hmtx = font["hmtx"].metrics
+    glyf = font["glyf"]
+    for cp in sorted(want):
+        name = cmap.get(cp)
+        adv, lsb = hmtx[name]
+        if adv <= 0:
+            fail("A: U+%04X(%s) advance=%d 非法" % (cp, name, adv))
+        glyph = glyf[name]
+        if cp != 0x20:
+            if glyph.numberOfContours <= 0:
+                fail("A: U+%04X(%s) 没有轮廓" % (cp, name))
+            if glyph.xMax - glyph.xMin <= 0:
+                fail("A: U+%04X(%s) 墨迹宽度为 0" % (cp, name))
+            if lsb != glyph.xMin:
+                fail("A: U+%04X(%s) hmtx.lsb=%d 与 glyf.xMin=%d 不一致" % (cp, name, lsb, glyph.xMin))
+    # 名称
+    names = font["name"].getDebugName
+    if names(1) != "dataCerebrum Display":
+        fail("A: name[1]=%r" % names(1))
+    if font["OS/2"].sCapHeight <= 0 or font["OS/2"].sxHeight <= 0:
+        fail("A: OS/2 cap/x height 未设置")
+
+    # 许可证元数据：fnSPPL §3.3.2(c) 要求字体自带声明与可获取全文的 URL
+    license_desc = names(13) or ""
+    license_url = names(14) or ""
+    if "fnSPPL" not in license_desc and "netSince" not in license_desc:
+        fail("A: name ID 13 没有许可证声明：%r" % license_desc[:60])
+    if not license_url.startswith("http"):
+        fail("A: name ID 14 不是 URL：%r" % license_url[:60])
+    if "Copyright" not in (names(0) or ""):
+        fail("A: name ID 0 缺少版权声明")
+    font.close()
+
+
+def load_placements():
+    """从标记里读每个字形的版面摆放（原图坐标，1x）。"""
+    out = {}
+    for g in G.load_sheet(SVG):
+        m = G.parse_transform(g.placement)
+        out[g.codepoint] = m
+    return out
+
+
+def ref_window(box, placement, pad=4.0):
+    """设计坐标包围盒 → 参考截图里的像素窗口。
+
+    截图坐标 = (字形页坐标) × REF_DEVICE_SCALE；字形页坐标 = translate + scale × 设计坐标。
+    pad 是设计单位，给足余量以免裁掉笔画，同时远小于格距（≥71 设计单位）。
+    """
+    a, _b, _c, _d, e, f = placement
+    s = REF_DEVICE_SCALE
+    x0 = (e + a * (box[0] - pad)) * s
+    x1 = (e + a * (box[2] + pad)) * s
+    y0 = (f + a * (box[1] - pad)) * s
+    y1 = (f + a * (box[3] + pad)) * s
+    return x0, y0, x1, y1
+
+
+def ink_bbox(mask):
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return None
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def strip_lines(arr_bool):
+    """表格线不参与比较：整行/整列几乎全墨的像素一律视为背景。
+
+    用整张截图的统计来做，所以 '_' '—' 这类本身就接近满宽的字形不会被误删。
+    """
+    rows = arr_bool.sum(axis=1) / arr_bool.shape[1]
+    cols = arr_bool.sum(axis=0) / arr_bool.shape[0]
+    return rows > 0.9, cols > 0.9
+
+
+def clean_sheet(arr):
+    dark = arr < 128
+    line_rows, line_cols = strip_lines(dark)
+    clean = arr.copy()
+    clean[line_rows, :] = 255
+    clean[:, line_cols] = 255
+    return clean, int(line_rows.sum()), int(line_cols.sum())
+
+
+def check_rasterizer():
+    """S. 光栅化器自检：用解析答案已知的图形验证填充规则。
+
+    这是校验脚本的校验——如果覆盖率实现坏了，这里先红，而不是让 B/C 给出误导性结论。
+    """
+    def cov(shapes, win=(0, 0, 10, 10), n=10, ss=2):
+        return np.array(G.coverage(shapes, win, n, n, ss))
+
+    sq = G.rect_contours(0, 0, 10, 10)
+    inner = G.rect_contours(3, 3, 4, 4)
+
+    c = cov([(sq, False)])
+    if abs(c.mean() - 1.0) > 1e-9:
+        fail("S: 实心正方形覆盖率 %.3f（应为 1）" % c.mean())
+
+    c = cov([(sq + inner, False)])          # 同向：非零绕数下仍是实心
+    if abs(c.mean() - 1.0) > 1e-9:
+        fail("S: 同向嵌套在非零规则下被挖空（%.3f）" % c.mean())
+
+    c = cov([(sq + inner, True)])           # 奇偶：中间应为孔
+    if c[5, 5] != 0.0 or c[0, 0] != 1.0:
+        fail("S: 奇偶规则挖孔失败（中心 %.2f 边缘 %.2f）" % (c[5, 5], c[0, 0]))
+
+    c = cov([(G.normalize_directions(sq + inner), False)])
+    if c[5, 5] != 0.0 or c[0, 0] != 1.0:
+        fail("S: 方向规整后挖孔失败（中心 %.2f 边缘 %.2f）" % (c[5, 5], c[0, 0]))
+
+    # 圆：面积应接近 πr²（用高分辨率覆盖率求和近似）
+    circ = G.circle_contours(0, 0, 5)
+    c = cov([(circ, False)], (-5, -5, 5, 5), 40, 4)
+    want = math.pi * 25 * (40 * 40) / (10 * 10)
+    if abs(c.sum() - want) / want > 0.01:
+        fail("S: 圆面积 %.1f vs 解析 %.1f" % (c.sum(), want))
+
+
+def glyph_lsb(cp, metrics):
+    """该字形左侧边距（字体单位）。字距模型可以逐字形不同，所以从 metrics 里取。"""
+    return metrics["glyphs"]["%04X" % cp]["lsb"]
+
+
+def glyph_affine(placement, x_min_design, lsb, metrics):
+    """字体单位 → 参考截图像素 的仿射矩阵（含 y 翻转）。
+
+    字体里这一侧墨迹从 x=lsb 开始、基线在 y=0；设计里墨迹从 x_min_design 开始、
+    基线在 y=design_baseline。把这两个对应关系接起来，就得到逐像素配准的映射。
+    """
+    a, _b, _c, _d, e, f = placement
+    scale = metrics["font"]["design_scale"]
+    baseline = metrics["font"]["design_baseline"]
+    k = REF_DEVICE_SCALE * a / scale
+    cx = REF_DEVICE_SCALE * (e + a * (x_min_design - lsb / scale))
+    cy = REF_DEVICE_SCALE * (f + a * baseline)
+    return (k, 0.0, 0.0, -k, cx, cy)
+
+
+def design_to_font_affine(placement, x_min_design, lsb, metrics):
+    """设计坐标 → 字体单位（与 build_font.py 完全同一套换算）。"""
+    scale = metrics["font"]["design_scale"]
+    baseline = metrics["font"]["design_baseline"]
+    return (scale, 0.0, 0.0, -scale, lsb - x_min_design * scale, baseline * scale)
+
+
+def design_affine(placement):
+    """设计坐标 → 参考截图像素。"""
+    a, _b, _c, _d, e, f = placement
+    s = REF_DEVICE_SCALE
+    return (a * s, 0.0, 0.0, a * s, e * s, f * s)
+
+
+def glyph_pixel_window(box_design, placement, pad=3):
+    """设计包围盒 → 参考截图里的整数像素窗口。"""
+    a, _b, _c, _d, e, f = placement
+    s = REF_DEVICE_SCALE
+    return (int(np.floor((e + a * box_design[0]) * s - pad)),
+            int(np.floor((f + a * box_design[1]) * s - pad)),
+            int(np.ceil((e + a * box_design[2]) * s + pad)),
+            int(np.ceil((f + a * box_design[3]) * s + pad)))
+
+
+def iou_masks(a, b):
+    u = np.logical_or(a, b).sum()
+    return float(np.logical_and(a, b).sum() / u) if u else 0.0
+
+
+def iou_shift(a, b, dx, dy):
+    """把 b 平移 (dx, dy) 后与 a 在重叠区域算 IoU。"""
+    h, w = a.shape
+    bx0, bx1 = max(0, -dx), min(w, w - dx)
+    by0, by1 = max(0, -dy), min(h, h - dy)
+    if bx1 <= bx0 or by1 <= by0:
+        return 0.0
+    ax0, ay0 = bx0 + dx, by0 + dy
+    return iou_masks(a[ay0:ay0 + (by1 - by0), ax0:ax0 + (bx1 - bx0)],
+                     b[by0:by1, bx0:bx1])
+
+
+def sample_outline(contours, step=0.5, flat_tol=0.1):
+    """沿轮廓按弧长均匀取点（字体单位），用于量轮廓之间的偏差。"""
+    pts = []
+    for c in contours:
+        poly = c.flattened(flat_tol)
+        n = len(poly)
+        if n < 2:
+            continue
+        for k in range(n):
+            ax, ay = poly[k]
+            bx, by = poly[(k + 1) % n]
+            d = math.hypot(bx - ax, by - ay)
+            steps = max(1, int(math.ceil(d / step)))
+            for t in range(steps):
+                u = t / float(steps)
+                pts.append((ax + (bx - ax) * u, ay + (by - ay) * u))
+    return np.array(pts, dtype=float) if pts else np.zeros((0, 2))
+
+
+def outline_deviation(pa, pb):
+    """两组轮廓采样点之间的对称最大最近距离（离散 Hausdorff，KD 树加速）。"""
+    if len(pa) == 0 or len(pb) == 0:
+        return float("inf")
+    wa = cKDTree(pa).query(pb, k=1)[0].max()
+    wb = cKDTree(pb).query(pa, k=1)[0].max()
+    return float(max(wa, wb))
+
+
+def compare_glyph(cp, entry, placement, arr, metrics, ctx):
+    """单个字形：映射精确性 + 轮廓一致性 + 与浏览器渲染的一致性。"""
+    glyph_set, cmap, hmtx = ctx
+    box_design = G.bounds(entry.contours())
+    if box_design is None:
+        fail("B: U+%04X 在设计里没有轮廓" % cp)
+        return None
+
+    X0, Y0, X1, Y1 = glyph_pixel_window(box_design, placement)
+    window = (X0, Y0, X1, Y1)
+    cols, nrows = X1 - X0, Y1 - Y0
+    ref_cov = (255.0 - arr[max(0, Y0):Y1, max(0, X0):X1]) / 255.0
+
+    rec = RecordingPen()
+    glyph_set[cmap[cp]].draw(rec)
+    contours_f = G.contours_from_recording(rec.value)
+    gbox = G.bounds(contours_f)
+    if gbox is None:
+        fail("B: U+%04X 编译后没有轮廓" % cp)
+        return None
+
+    # --- B：字体单位的包围盒必须等于「设计包围盒 × scale + 该字形的 lsb」，误差 ≤2 单位
+    scale = metrics["font"]["design_scale"]
+    baseline = metrics["font"]["design_baseline"]
+    lsb = glyph_lsb(cp, metrics)
+    want_box = (lsb,
+                (baseline - box_design[3]) * scale,
+                lsb + (box_design[2] - box_design[0]) * scale,
+                (baseline - box_design[1]) * scale)
+    for got, want, axis in zip(gbox, want_box, "x0 y0 x1 y1".split()):
+        if abs(got - want) > 2.0:
+            fail("B: U+%04X %s=%.1f vs 应有 %.1f" % (cp, axis, got, want))
+
+    # --- C1：把源 SVG 轮廓换算到字体单位，量两条轮廓线的最大偏差
+    to_font = design_to_font_affine(placement, box_design[0], lsb, metrics)
+    svg_font_contours = [c for cs, _ in entry.shapes for c in G.transform_all(cs, to_font)]
+    dev = outline_deviation(sample_outline(svg_font_contours), sample_outline(contours_f))
+    if dev > 2.0:
+        fail("C1: U+%04X(%r) 轮廓最大偏差 %.2f 单位" % (cp, chr(cp), dev))
+
+    # --- C1b：与源几何在同网格上比覆盖率（能抓住填充规则错误，如孔被填死）
+    svg_affine = design_affine(placement)
+    shapes = [(G.transform_all(cs, svg_affine), odd) for cs, odd in entry.shapes]
+    svg_cov = np.array(G.coverage(shapes, window, cols, nrows, ss=4))
+    m = glyph_affine(placement, box_design[0], lsb, metrics)
+    font_cov = np.array(G.coverage([(G.transform_all(contours_f, m), False)],
+                                   window, cols, nrows, ss=4))
+    c1 = iou_masks(svg_cov > 0.5, font_cov > 0.5)
+    if c1 < 0.95:
+        fail("C1b: U+%04X(%r) 与源几何 IoU=%.4f 过低" % (cp, chr(cp), c1))
+
+    # --- C2：与浏览器渲染比，允许亚像素相位（±1px 内取最好对齐；复用同一次光栅化）
+    fmask = font_cov > 0.5
+    rmask = ref_cov > 0.5
+    best, best_shift = 0.0, (0, 0)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            v = iou_shift(rmask, fmask, dx, dy)
+            if v > best:
+                best, best_shift = v, (dx, dy)
+    if best < 0.85:
+        fail("C2: U+%04X(%r) 与浏览器渲染重叠率 %.3f 过低" % (cp, chr(cp), best))
+
+    # 面积（用高分辨率覆盖率的和近似），用于抓「孔被填死」这类错误
+    area_svg = float(svg_cov.sum())
+    area_font = float(font_cov.sum())
+    if area_svg > 0 and abs(area_font - area_svg) / area_svg > 0.02:
+        fail("C1b: U+%04X(%r) 墨量差 %.1f%%" % (cp, chr(cp), 100 * abs(area_font - area_svg) / area_svg))
+
+    return {"cp": cp, "char": chr(cp), "deviation": dev, "svg_iou": c1,
+            "browser_iou": best, "phase": best_shift,
+            "font_units": (round(gbox[2] - gbox[0], 1), round(gbox[3] - gbox[1], 1)),
+            "advance": hmtx[cmap[cp]][0],
+            "ref_cov": ref_cov, "font_cov": font_cov, "svg_cov": svg_cov}
+
+
+def check_sizes_and_shapes(metrics):
+    """B/C：把编译产物与「源 SVG」「浏览器渲染」分别对齐。"""
+    if not REF.exists():
+        notes.append("B/C 跳过：没有参考截图 %s" % REF)
+        return None
+    sheet = Image.open(REF).convert("L")
+    arr, n_line_rows, n_line_cols = clean_sheet(np.array(sheet))
+    notes.append("参考截图 %dx%d，剔除表格线 %d 行 / %d 列"
+                 % (sheet.width, sheet.height, n_line_rows, n_line_cols))
+
+    font = TTFont(str(TTF))
+    ctx = (font.getGlyphSet(), font.getBestCmap(), font["hmtx"].metrics)
+    placements = load_placements()
+    entries = {g.codepoint: g for g in G.load_sheet(SVG)}
+
+    rows = []
+    for cp in sorted(entries):
+        if cp == 0x20:
+            continue
+        row = compare_glyph(cp, entries[cp], placements[cp], arr, metrics, ctx)
+        if row is not None:
+            rows.append(row)
+    font.close()
+    return rows
+
+
+def check_roundtrip(metrics):
+    """D. 重新读盘、用真实光栅器（FreeType）渲染整串文本。"""
+    font = ImageFont.truetype(str(TTF), 48)
+    img = Image.new("L", (4200, 90), 255)
+    ImageDraw.Draw(img).text((10, 10), "".join(chr(c) for c in range(0x21, 0x7F)), font=font, fill=0)
+    arr = np.array(img) < 128
+    cols = arr.sum(axis=0)
+    if cols[:5].any() or cols[-5:].any():
+        fail("D: 文本渲染触到画布边缘，advance 可能过大")
+    ink = int(arr.sum())
+    if ink < 3000:
+        fail("D: 整串 ASCII 渲染墨量异常 %d" % ink)
+
+    blank = Image.new("L", (60, 60), 255)
+    ImageDraw.Draw(blank).text((10, 10), " ", font=font, fill=0)
+    if (np.array(blank) < 128).any():
+        fail("D: 空格有墨")
+
+    if not WOFF2.exists():
+        fail("D: 缺少 woff2")
+        return ink
+    woff = TTFont(str(WOFF2))
+    ttf = TTFont(str(TTF))
+    if woff.getGlyphOrder() != ttf.getGlyphOrder():
+        fail("D: woff2 字形顺序与 ttf 不一致")
+    if sorted(woff.getBestCmap()) != sorted(ttf.getBestCmap()):
+        fail("D: woff2 cmap 与 ttf 不一致")
+    woff.close()
+    ttf.close()
+    return ink
+
+
+def gpos_kern_pairs(font):
+    """把 GPOS 里的 kern 特性还原成 {(左名, 右名): 值}。PairPos format 1 / 2 都读。"""
+    if "GPOS" not in font:
+        return None, "缺少 GPOS（浏览器与现代引擎只认 GPOS，会忽略老 kern 表）"
+    table = font["GPOS"].table
+    tags = {r.FeatureTag for r in table.FeatureList.FeatureRecord} if table.FeatureList else set()
+    if "kern" not in tags:
+        return None, "GPOS 里没有 kern 特性（只有 %s）" % sorted(tags)
+    pairs = {}
+    for lookup in table.LookupList.Lookup:
+        if lookup.LookupType != 2:
+            continue
+        for st in lookup.SubTable:
+            fmt = getattr(st, "Format", None)
+            if fmt == 1:
+                for first, pset in zip(st.Coverage.glyphs, st.PairSet):
+                    for rec in pset.PairValueRecord:
+                        v = getattr(rec.Value1, "XAdvance", 0) if rec.Value1 else 0
+                        pairs[(first, rec.SecondGlyph)] = v
+            elif fmt == 2:
+                for first, c1 in st.ClassDef1.classDefs.items():
+                    for second, c2 in st.ClassDef2.classDefs.items():
+                        rec = st.Class1Record[c1].Class2Record[c2]
+                        v = getattr(rec.Value1, "XAdvance", 0) if rec.Value1 else 0
+                        if v:
+                            pairs[(first, second)] = v
+    return pairs, None
+
+
+def check_kerning(metrics):
+    """E. 字距：kern 表与 GPOS 都合法、彼此一致，且收紧后不许粘住。"""
+    font = TTFont(str(TTF))
+    if "kern" not in font:
+        notes.append("没有 kern 表（--kern off 构建）")
+        font.close()
+        return None
+    pairs = font["kern"].kernTables[0].kernTable
+    order = set(font.getGlyphOrder())
+    missing = [k for k in pairs if k[0] not in order or k[1] not in order]
+    if missing:
+        fail("E: kern 表引用了不存在的字形 %s" % missing[:3])
+        font.close()
+        return None
+    bad = [(k, v) for k, v in pairs.items() if v > 0 or v < -100]
+    if bad:
+        fail("E: kern 值越界 %s" % bad[:3])
+
+    gpos, why = gpos_kern_pairs(font)
+    if gpos is None:
+        fail("E: %s" % why)
+    elif set(gpos) != set(pairs) or any(gpos[k] != pairs[k] for k in pairs):
+        fail("E: kern 表与 GPOS 不一致（只kern %s / 只GPOS %s / 值不同 %s）"
+             % (list(set(pairs) - set(gpos))[:3], list(set(gpos) - set(pairs))[:3],
+                [(k, pairs[k], gpos[k]) for k in pairs if k in gpos and gpos[k] != pairs[k]][:3]))
+
+    gs = font.getGlyphSet()
+    hmtx = font["hmtx"].metrics
+    used = {n for k in pairs for n in k}
+    pts = {}
+    for name in used:
+        rec = RecordingPen()
+        gs[name].draw(rec)
+        pts[name] = G.sample_outline(G.contours_from_recording(rec.value), step=4.0)
+    trees = {n: cKDTree(p) for n, p in pts.items() if len(p)}
+
+    worst, worst_pair = float("inf"), None
+    for (left, right), value in pairs.items():
+        if left not in trees or right not in trees:
+            continue
+        shift = np.array([hmtx[left][0] + value, 0.0])
+        d = float(trees[right].query(pts[left] - shift, k=1)[0].min())
+        if d < worst:
+            worst, worst_pair = d, (left, right)
+
+    # --- 真实排版引擎有没有真的吃下这张表：用 HarfBuzz（Pillow 的 Raqm）排一串出来量宽度
+    shaped_err = None
+    if features.check("raqm"):
+        cmap = font.getBestCmap()
+        sample = "AVATAR WAVE To Yo AVA LT"
+        want = 0.0
+        for i, ch in enumerate(sample):
+            name = cmap.get(ord(ch))
+            want += hmtx[name][0]
+            if i + 1 < len(sample):
+                nxt = cmap.get(ord(sample[i + 1]))
+                want += pairs.get((name, nxt), 0)
+        pil = ImageFont.truetype(str(TTF), 100)
+        got = pil.getlength(sample) * (font["head"].unitsPerEm / 100.0)
+        shaped_err = abs(got - want)
+        if shaped_err > 20:
+            fail("E: HarfBuzz 排出的宽度 %.0f 与「advance+kern」预测 %.0f 不符" % (got, want))
+    else:
+        notes.append("Pillow 没有 Raqm，跳过「引擎是否应用 kern」这一项")
+    font.close()
+    if worst < 40:
+        fail("E: %s%s 收紧后余隙只有 %.1f 单位" % (worst_pair[0], worst_pair[1], worst))
+    return {"pairs": len(pairs), "min_clearance": worst, "worst_pair": worst_pair,
+            "gpos": gpos is not None, "shaped_err": shaped_err}
+
+
+def make_compare_sheet(rows, out_path, cols=4):
+    """三联对照：浏览器渲染 | 生成的字体轮廓 | 差异（红=仅参考，绿=仅字体）。
+
+    尺寸按实际字形窗口算，放大后并排刚好放得下——不猜格子大小。
+    """
+    pad, gap, label_h = 6, 8, 18
+    max_w = max(r["ref_cov"].shape[1] for r in rows)
+    max_h = max(r["ref_cov"].shape[0] for r in rows)
+    zoom = max(1, min(2, 1240 // (3 * max_w + 2 * gap)))
+    cell_w = 3 * max_w * zoom + 2 * gap + pad
+    cell_h = max_h * zoom + label_h + pad
+    nrow = (len(rows) + cols - 1) // cols
+
+    img = Image.new("RGB", (cols * cell_w + pad, nrow * cell_h + 32), "white")
+    d = ImageDraw.Draw(img)
+    arial = Path("C:/Windows/Fonts/arial.ttf")
+    label = ImageFont.truetype(str(arial), 11) if arial.exists() else ImageFont.load_default()
+    title = ImageFont.truetype(str(arial), 14) if arial.exists() else label
+    d.text((pad, 9), "left: browser rendering of font.svg    middle: generated font outlines    "
+                     "right: diff (red = reference only, green = font only)    x%d" % zoom,
+           fill=(50, 50, 50), font=title)
+
+    for idx, row in enumerate(rows):
+        cx = pad + (idx % cols) * cell_w
+        cy = 32 + (idx // cols) * cell_h
+        h, w = row["ref_cov"].shape
+        ref = Image.fromarray((255.0 * (1.0 - row["ref_cov"])).astype(np.uint8)).convert("RGB")
+        fnt = Image.fromarray((255.0 * (1.0 - row["font_cov"])).astype(np.uint8)).convert("RGB")
+        a = row["ref_cov"] > 0.5
+        b = row["font_cov"] > 0.5
+        rgb = np.full((h, w, 3), 255, dtype=np.uint8)
+        rgb[a & b] = (70, 70, 70)
+        rgb[a & ~b] = (220, 40, 40)
+        rgb[b & ~a] = (20, 150, 60)
+        diff = Image.fromarray(rgb)
+
+        x = cx
+        for im in (ref, fnt, diff):
+            big = im.resize((im.width * zoom, im.height * zoom), Image.NEAREST)
+            img.paste(big, (x, cy))
+            x += big.width + gap
+        color = (200, 30, 30) if (row["svg_iou"] < 0.995 or row["browser_iou"] < 0.85) else (110, 110, 110)
+        d.text((cx, cy + max_h * zoom + 3),
+               "0x%02X %r  dev %.2f  src %.3f  browser %.3f"
+               % (row["cp"], row["char"], row["deviation"], row["svg_iou"], row["browser_iou"]),
+               fill=color, font=label)
+        d.line([(cx + cell_w - pad, cy - 2), (cx + cell_w - pad, cy + cell_h - pad)], fill=(235, 235, 235))
+    img.save(out_path)
+    return out_path
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--quick", action="store_true", help="跳过需要参考截图的 B/C")
+    ap.add_argument("--dist", default=None, help="要校验的字体目录（默认 dist/）")
+    args = ap.parse_args(argv)
+
+    if args.dist:
+        global TTF, WOFF2, METRICS
+        d = Path(args.dist)
+        TTF = d / (FAMILY_STEM + ".ttf")
+        WOFF2 = d / (FAMILY_STEM + ".woff2")
+        METRICS = d / "metrics.json"
+
+    if not TTF.exists():
+        raise SystemExit("找不到 %s，先跑 build_font.py" % TTF)
+    metrics = json.loads(METRICS.read_text(encoding="utf-8"))
+
+    check_rasterizer()
+    check_structure(metrics)
+    ink = check_roundtrip(metrics)
+    kern = check_kerning(metrics)
+    rows = None if args.quick else check_sizes_and_shapes(metrics)
+
+    def bad(*prefixes):
+        return any(f.split(":")[0].strip() in prefixes for f in failures)
+
+    def mark(*prefixes):
+        return "FAIL" if bad(*prefixes) else "PASS"
+
+    print("=" * 74)
+    print("S 光栅器    :", mark("S"), " 解析图形自检（填充规则 / 绕数 / 面积）")
+    print("A 结构      :", mark("A"))
+    if rows is not None:
+        devs = [r["deviation"] for r in rows]
+        svg_iou = [r["svg_iou"] for r in rows]
+        br_iou = [r["browser_iou"] for r in rows]
+        print("B 映射      :", mark("B"),
+              " 包围盒 = 设计包围盒×scale + 边距（±2 单位），%d 字形" % len(rows))
+        print("C1 轮廓     :", mark("C1", "C1b"),
+              " 与 font.svg 的最大偏差 %.2f 单位（上限 2.00），IoU 最低 %.4f"
+              % (max(devs), min(svg_iou)))
+        print("C2 浏览器   :", mark("C2"),
+              " 独立渲染器重叠率 最低 %.3f 平均 %.3f（粗粒度交叉校验）"
+              % (min(br_iou), sum(br_iou) / len(br_iou)))
+        worst = sorted(rows, key=lambda r: -r["deviation"])[:4]
+        print("   偏差最大  :", ", ".join("%r %.2f" % (r["char"], r["deviation"]) for r in worst))
+        out = make_compare_sheet(rows, ROOT / "docs" / "compare.png")
+        print("   对照图    :", out)
+    print("D 回归      :", mark("D"), " 整串墨量 %s" % (ink if ink else "-"))
+    if kern:
+        extra = ""
+        if kern.get("shaped_err") is not None:
+            extra = "，HarfBuzz 实测宽度偏差 %.0f 单位" % kern["shaped_err"]
+        print("E 字距      :", mark("E"),
+              " %d 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 %.1f 单位（下限 40）%s"
+              % (kern["pairs"], kern["min_clearance"], extra))
+    for n in notes:
+        print("note:", n)
+    if failures:
+        print("\n失败 %d 项:" % len(failures))
+        for f in failures[:40]:
+            print("  -", f)
+        return 1
+    print("\n全部通过")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
