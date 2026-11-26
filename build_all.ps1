@@ -67,7 +67,9 @@ try {
         # 注意：Tee-Object 在 Windows PowerShell 里写的是 UTF-16，仓库里要 UTF-8（LF）
         $report = python tools\verify_font.py 2>&1 | Out-String
         $code = $LASTEXITCODE
-        [IO.File]::WriteAllText((Join-Path $here 'docs\verify-report.txt'), $report,
+        # 仓库里的文本一律 LF，这里显式转一次，免得 Windows 上写出 CRLF
+        [IO.File]::WriteAllText((Join-Path $here 'docs\verify-report.txt'),
+                               ($report -replace "`r`n", "`n"),
                                (New-Object Text.UTF8Encoding($false)))
         Write-Host $report.TrimEnd()
         if ($code -ne 0) { throw "校验未通过，产物不可信" }

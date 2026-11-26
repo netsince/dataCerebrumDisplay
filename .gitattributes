@@ -13,8 +13,10 @@ LICENSE     text eol=lf
 NOTICE      text eol=lf
 .gitignore  text eol=lf
 
-# PowerShell scripts stay CRLF so Windows users do not get mangled line endings.
-*.ps1  text eol=crlf
+# PowerShell scripts keep their UTF-8 BOM (Windows PowerShell needs it to read the
+# Chinese messages) but line endings are LF like everything else; both PowerShell
+# 5.1 and 7 parse LF files fine.
+*.ps1  text eol=lf
 
 # Font binaries and images
 *.ttf    binary
