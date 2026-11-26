@@ -1,0 +1,198 @@
+# dataCerebrum Display
+
+A geometric ASCII display typeface, built from a single SVG glyph sheet into a
+real TrueType font (TTF + WOFF2). Covers `U+0020`–`U+007E`.
+
+Not ASCII art. The `sources/font.svg` sheet holds 94 vector glyphs, and
+`tools/build_font.py` compiles them into outline font binaries you can install
+into the OS, load in a browser, or feed to a subtitle renderer.
+
+```text
+CHARACTERS  U+0020 .. U+007E     95 code points
+FAMILY      dataCerebrum Display (Regular)
+FORMATS     TrueType (.ttf), WOFF2 (.woff2)
+UNITS/EM    1000   cap 680   x-height 480
+SPACING     proportional, optical side bearings + computed kerning
+```
+
+![Specimen](docs/specimen.png)
+
+## Install / use
+
+**Desktop** — double-click `fonts/dataCerebrumDisplay-Regular.ttf`, install, then
+pick `dataCerebrum Display` in any application.
+
+**Web** —
+
+```css
+@font-face {
+  font-family: "dataCerebrum Display";
+  src: url("fonts/dataCerebrumDisplay-Regular.woff2") format("woff2");
+  font-display: block;
+}
+.title { font-family: "dataCerebrum Display", monospace; }
+```
+
+A full specimen page lives at `docs/specimen.html`.
+
+## Repository layout
+
+```text
+sources/font.svg                 the only input: 94 vector glyphs, U+0021..U+007E
+tools/build_font.py              SVG -> TTF + WOFF2 + fonts/metrics.json
+tools/verify_font.py             structural / geometric / kerning verification
+tools/specimen.py                renders docs/specimen.png and docs/specimen.html
+tools/probe_browser.py           proves the browser actually applies the kerning
+tools/svgfont.py                 shared geometry: SVG parsing, matrices, outlines
+fonts/                           build output (committed, see "Reproducible builds")
+docs/                            specimen, comparison figures, verification report
+build_all.ps1                    one-shot Windows pipeline (build -> reference -> verify -> probe -> specimen)
+Makefile                         portable equivalent of the non-browser steps
+```
+
+## Rebuild and verify
+
+```bash
+pip install -r requirements.txt
+
+make fonts      # python tools/build_font.py
+make verify     # python tools/verify_font.py
+make specimen   # python tools/specimen.py
+make all        # all three
+```
+
+On Windows, `./build_all.ps1` also regenerates `docs/reference-sheet.png` with
+headless Edge and runs the browser probe; it fails the whole run if any check
+fails. `./build_all.ps1 -Svg path/to/new.svg` swaps the design source first.
+
+## How the conversion works
+
+1. **Parse** — path data goes through `fontTools.svgLib.path` (arcs become cubics).
+   The per-glyph `translate(...) scale(0.9)` in the sheet is layout, not design, so
+   the matrix stack starts *inside* the glyph group: what we get is the author's
+   design coordinates (baseline y=40, cap height 6..40).
+2. **Map** — one place only: `x_font = (x_design − x_min)·S + lsb`,
+   `y_font = (baseline − y_design)·S`, with `S = UPM/50 = 20`.
+3. **Winding** — several paths per glyph are a union, but TrueType only has the
+   nonzero rule. Contours are re-oriented by nesting depth (even = clockwise outer,
+   odd = counter-clockwise hole) so `#` unions and `B` keeps its counters.
+4. **Curves** — cubic → quadratic (`Cu2QuPen`, error ≤ 0.6 units), coordinates
+   rounded the TrueType way.
+5. **Spacing** — per-side optical bearings measured from how much ink each edge
+   carries (flat stem 80, round ≈ 68, diagonal ≈ 47), then kerning computed from
+   the actual nearest-ink distance. See below.
+6. **Assemble** — `FontBuilder` writes `head/hhea/hmtx/maxp/cmap/name/OS-2/post/glyf`,
+   plus a legacy `kern` table *and* a `GPOS` `kern` feature.
+
+## Spacing and kerning
+
+Uniform side bearings give every glyph pair the same ink gap (160 units), which
+reads as "each letter in its own box" — worst on diagonals (`AV`, `WA`, `LT`) and
+inside words like `minimum`.
+
+- **Optical bearings**: a thin band at each side of the glyph reports how much of it
+  is ink. Flat stem → full 80; round side → ~68; diagonal → ~47. Sides are
+  independent (`L` is 80/49).
+- **Kerning**: after bearings, the *nearest ink distance* is still larger than
+  "left bearing + right bearing" — the extra white comes from edges receding.
+  `kern = −0.30 × (extra)`, rounded to 5 units, capped at −60 per pair; pairs below
+  10 are dropped. `HH`/`nn`/`oo` need nothing and get nothing.
+- **Two tables**: legacy `kern` (old desktop software) and `GPOS` `kern` (modern
+  engines). Chromium ignores the legacy table, so both are written and checked for
+  equality; `probe_browser.py` measures DOM width with and without kerning in Edge
+  to prove it lands.
+
+Other spacing models are one flag away:
+
+```bash
+python tools/build_font.py --bearings uniform --kern off   # plain uniform spacing
+python tools/build_font.py --bearings optical --kern off   # bearings only
+python tools/build_font.py --spacing mono --mono-cell 680  # monospaced
+```
+
+`docs/spacing-variants.png` shows the three proportional states side by side.
+
+## Verification
+
+`tools/verify_font.py` exits non-zero on any failure, so `build_all.ps1` cannot
+produce an unverified artifact.
+
+| check | what it proves | gate |
+| --- | --- | --- |
+| **S** rasterizer self-test | the verifier's own rasterizer is correct: known-area shapes, both fill rules | area within 1% |
+| **A** structure | tables present, `cmap` covers exactly `U+0020..U+007E`, every glyph has outlines, `hmtx.lsb == glyf.xMin` | exact |
+| **B** mapping | bounding box read back from the compiled binary equals design bbox × scale + that glyph's `lsb` | ±2 units |
+| **C1** outlines | glyph outlines vs the source SVG, converted back to font units — discrete Hausdorff distance | ≤2 units (0.2% of em) |
+| **C1b** coverage | same pixel grid coverage + ink area against the source geometry (catches filled counters, reversed contours) | IoU ≥0.95, area ≤2% |
+| **C2** independent renderer | overlap with Edge's rendering of the original SVG, tolerant of sub-pixel phase | ≥0.85 |
+| **D** round trip | FreeType renders the whole ASCII range, space is blank, WOFF2 matches TTF | exact |
+| **E** kerning | `kern` and `GPOS` agree pair-for-pair; tightened pairs keep ≥40 units clearance; HarfBuzz width equals `advance + kern` prediction | as stated |
+
+Latest output: `docs/verify-report.txt`. Per-glyph comparison:
+`docs/compare.png` (browser render | our outlines | diff).
+
+The **S** check exists because a broken rasterizer makes B/C pass silently. During
+development it failed first (off-by-one winding index inverted inside/outside), and
+C1 later caught a real bug: TrueType's implicit on-curve midpoints in multi-point
+`qCurveTo` were dropped, giving 5-unit outline error.
+
+## Reproducible builds
+
+`tools/build_font.py` pins `SOURCE_DATE_EPOCH` (2026-01-01T00:00:00Z), so the same
+source produces byte-identical binaries. CI rebuilds and runs
+`git diff --exit-code fonts/` to prove the committed fonts really come from the
+committed sources. Override with your own `SOURCE_DATE_EPOCH` if you prefer a
+different timestamp.
+
+## Compatibility
+
+The same artifact was loaded through four independent stacks:
+
+- **FreeType** (Pillow): renders the full ASCII range, no blank glyphs.
+- **HarfBuzz** (Pillow's Raqm backend; also Chrome/Firefox/Android): shaped width
+  matches the `advance + kern` prediction exactly.
+- **DirectWrite / Skia** (Edge loading `docs/specimen.html` over WOFF2): charset,
+  paragraph and size ladder all come from this font, no system fallback.
+- **GDI+** (`System.Drawing.PrivateFontCollection`): family registers as
+  `dataCerebrum Display`, `MeasureString` and `DrawString` work.
+
+## Known limitations
+
+- **ASCII only.** No `·`, `—`, `“”`. Anything outside `U+0020`–`U+007E` falls back
+  to a system font.
+- **Kerning is written pair by pair** (~1800 pairs, `GPOS` PairPos format 1), not
+  class-based; the binaries are larger than a kern-less build. No RTL, vertical or
+  contextual positioning.
+- **Optical bearings are measured, not eyed.** They are consistent and geometric,
+  but no substitute for a type designer's per-glyph judgment. That is what
+  `docs/spacing-variants.png` is for.
+- **No hinting.** Anti-aliasing only; below ~11 px it goes soft.
+- **One weight.** Regular only — the source sheet has a single set of outlines.
+
+## License
+
+Licensed under the **font.netSince.com Project Public License (fnSPPL) Version 1**.
+Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com.
+
+- Full text: [`LICENSE`](LICENSE) and <https://font.netsince.com/license/fnSPPL-1.0>
+- Attribution: [`NOTICE`](NOTICE)
+- `dataCerebrum Display` is a **Reserved Font Name** (fnSPPL §3.7(d)): modified
+  versions must pick a clearly different name.
+- Practical obligations worth knowing before you ship:
+  - Source form distributes under fnSPPL and must stay buildable (§3.2).
+  - Font binaries must make the license text and copyright notice reachable to end
+    users without network access (§3.3.2) — that is why the font embeds the full
+    text in `name` ID 13, the URL in ID 14, and ships `LICENSE` next to it.
+  - Serving the font as a web font counts as Distribution (§3.9), so the same
+    notice duty applies to the site doing it.
+  - Any change to any file makes your work a Modified Version, and a public release
+    of its source form licenses your whole work under fnSPPL (§3.6).
+
+This is a project-specific license, not an OSI- or FSF-recognized one; GitHub will
+not label the repository with a standard license badge. That is a policy choice,
+not an oversight.
+
+## Credits
+
+- Glyph designs: `dataCerebrum` (`sources/font.svg`)
+- Build pipeline and verification: netSince.com
