@@ -64,8 +64,13 @@ try {
     }
     else {
         New-Item -ItemType Directory -Force docs | Out-Null
-        python tools\verify_font.py 2>&1 | Tee-Object -FilePath docs\verify-report.txt
-        if ($LASTEXITCODE -ne 0) { throw "校验未通过，产物不可信" }
+        # 注意：Tee-Object 在 Windows PowerShell 里写的是 UTF-16，仓库里要 UTF-8（LF）
+        $report = python tools\verify_font.py 2>&1 | Out-String
+        $code = $LASTEXITCODE
+        [IO.File]::WriteAllText((Join-Path $here 'docs\verify-report.txt'), $report,
+                               (New-Object Text.UTF8Encoding($false)))
+        Write-Host $report.TrimEnd()
+        if ($code -ne 0) { throw "校验未通过，产物不可信" }
     }
 
     Write-Host "`n== 4/5 浏览器探针（kerning 到底有没有生效）==" -ForegroundColor Cyan

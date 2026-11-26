@@ -458,7 +458,8 @@ def main(argv=None):
         },
     }
     (out_dir / "metrics.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8", newline="\n")
 
     print(f"cap height : {otRound(cap_height)}   x-height: {otRound(x_height)}")
     print(f"asc/desc   : {ASCENDER}/-{DESCENDER}   ink: {ascender_ink:.0f}/{descender_ink:.0f}")
