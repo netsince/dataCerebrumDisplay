@@ -26,7 +26,7 @@ BLOCKS = [
     ("Latin Extended-A", 0x0100, 0x017F, "下一步"),
     ("General Punctuation", 0x2000, 0x206F, "已交付"),
     ("Currency Symbols", 0x20A0, 0x20CF, "下一步"),
-    ("Letterlike Symbols", 0x2100, 0x214F, "下一步"),
+    ("Letterlike Symbols", 0x2100, 0x214F, "已交付"),
     ("Arrows", 0x2190, 0x21FF, "T3 等宽"),
     ("Box Drawing", 0x2500, 0x257F, "T3 等宽"),
     ("Block Elements", 0x2580, 0x259F, "T3 等宽"),

@@ -9,7 +9,7 @@
 把它们编译成可安装、可上网页、可喂给字幕软件的轮廓字体。
 
 ```text
-字符集      U+0020 .. U+206F     300 个码位
+字符集      U+0020 .. U+214F     380 个码位
 字族        dataCerebrum Display（另有 " Display Debug"）
 字重        Thin / Regular / Bold
 格式        TrueType (.ttf)、WOFF2 (.woff2)
@@ -19,8 +19,9 @@
 
 ![样张](docs/specimen.png)
 
-目前覆盖 Basic Latin、Latin-1 Supplement 与 General Punctuation——262 个码位，
-包含带重音字母、排版引号与破折号、货币符号和常用技术标记。接下来要加哪些区块
+目前覆盖 Basic Latin、Latin-1 Supplement、General Punctuation 与 Letterlike
+Symbols——380 个码位，包含带重音字母、排版引号与破折号、货币符号、不可见的间距/
+格式字符，以及技术排版用的字母类符号（`™ ℃ № ℂ ℊ ℓ`、双线大写、Å/Ω/K 那批）。接下来要加哪些区块
 （Latin Extended-A、等宽终端字符集）以及逐码位清单都在 [TODO.md](TODO.md)；
 当前二进制里到底有什么，跑 `python tools/coverage.py` 看。
 
@@ -129,7 +130,10 @@ Windows 上用 `./build_all.ps1`：它会额外用无头 Edge 重画
   斜边约 47；两侧独立（`L` 是 80/49）。
 - **kerning**：按好边距之后，**最近墨距**仍大于「左边距+右边距」，多出来的空白来自
   边缘后退。`kern = −0.30 × 多余量`，向下取 5、单对最多 −60。只对「排印相邻」的
-字符生成（字母，加上会挨着字母的标点），小于 15 单位（1.5% em，肉眼不可辨）的不进表。
+字符生成——判据是 Unicode **名字**以 `LATIN` 开头，加上会挨着字母的标点（`ª º µ`
+在连续文本里当字母用，按名字单列进白名单）。若按 Unicode **类别**判定，每个技术符号
+都会和整个字母表配成字对：仅 80 个 Letterlike 码位就产生了 2676 个 `"ℊ` 这样的噪声。
+小于 15 单位（1.5% em，肉眼不可辨）的不进表。
 这样表里是几千对而不是几万对。
   `HH`/`nn`/`oo` 本来就没多余空白，保持 0。
 - **两张表**：传统 `kern`（老桌面软件）与 `GPOS` `kern`（现代引擎）。字对多到会撑爆

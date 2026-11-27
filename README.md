@@ -8,7 +8,7 @@ Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
 into the OS, load in a browser, or feed to a subtitle renderer.
 
 ```text
-CHARACTERS  U+0020 .. U+206F     300 code points
+CHARACTERS  U+0020 .. U+214F     380 code points
 FAMILY      dataCerebrum Display (+ " Display Debug")
 WEIGHTS     Thin / Regular / Bold
 FORMATS     TrueType (.ttf), WOFF2 (.woff2)
@@ -18,9 +18,11 @@ SPACING     proportional, optical side bearings + computed kerning
 
 ![Specimen](docs/specimen.png)
 
-Coverage today: Basic Latin, Latin-1 Supplement and General Punctuation — 262
-code points, including accented letters, typographic quotes and dashes, currency
-and the common technical marks. What comes next (Latin Extended-A, the
+Coverage today: Basic Latin, Latin-1 Supplement, General Punctuation and
+Letterlike Symbols — 380 code points, including accented letters, typographic
+quotes and dashes, currency, the invisible spacing/format characters, and the
+technical letterlike set (`™ ℃ № ™ ℂ ℊ ℓ № ⅓`-style symbols, double-struck
+capitals, degree/ohm/angstrom signs). What comes next (Latin Extended-A, the
 monospaced terminal set) and the codepoint-by-codepoint checklist live in
 [TODO.md](TODO.md); `python tools/coverage.py` reports what the binaries
 actually contain.
@@ -141,8 +143,12 @@ inside words like `minimum`.
 - **Kerning**: after bearings, the *nearest ink distance* is still larger than
   "left bearing + right bearing" — the extra white comes from edges receding.
   `kern = −0.30 × (extra)`, rounded to 5 units, capped at −60 per pair. Only
-  typographic neighbours are considered (letters plus the punctuation that sits
-  next to them), and anything under 15 units — 1.5% of the em, imperceptible —
+  typographic neighbours are considered — characters whose Unicode name starts with
+  `LATIN`, plus the punctuation that sits next to them (`ª º µ` are included by
+  hand because they behave like letters in running text). Judging by Unicode
+  *category* instead would pair every technical symbol with the whole alphabet:
+  the 80 Letterlike codepoints alone generated 2676 nonsense pairs like `"ℊ`.
+  Anything under 15 units — 1.5% of the em, imperceptible —
   is dropped. `HH`/`nn`/`oo` need nothing and get nothing. That keeps the table at
   a few thousand pairs instead of tens of thousands.
 - **Two tables**: legacy `kern` (old desktop software) and `GPOS` `kern` (modern

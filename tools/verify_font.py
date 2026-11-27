@@ -136,6 +136,33 @@ def expected_codepoints(metrics=None):
     return want
 
 
+def check_canonical(metrics):
+    """G. 规范等价字符的字形必须逐项一致（包围盒 + advance）。
+
+    等价关系从 Unicode 数据推导（NFD 相同），所以以后加希腊文（Ω/OHM SIGN）之类
+    的区块时这条检查自动覆盖，不需要维护清单。
+
+    只对正文产物成立：debug 对照字体按设计稿把 U+2000/U+2002 画成了不同的示意图
+    （Unicode 认为二者规范等价、宽度也确实相同），但那是显示用途，不参与排版判断。
+    """
+    if PROFILE == "debug":
+        return 0
+    glyphs = metrics["glyphs"]
+    groups = G.canonical_groups([int(k, 16) for k in glyphs])
+    for group in groups:
+        head = glyphs["%04X" % group[0]]
+        for cp in group[1:]:
+            peer = glyphs["%04X" % cp]
+            label = "/".join("U+%04X" % c for c in group)
+            if head["advance"] != peer["advance"]:
+                fail("G: %s advance %d vs %d 不一致"
+                     % (label, head["advance"], peer["advance"]))
+            if head["box_font"] != peer["box_font"]:
+                fail("G: %s 包围盒 %s vs %s 不一致"
+                     % (label, head["box_font"], peer["box_font"]))
+    return len(groups)
+
+
 def invisible_expectations():
     """把构建用的表解成 {码位: advance}。
 
@@ -811,6 +838,7 @@ def main(argv=None):
     check_rasterizer()
     check_structure(metrics)
     invisible_count = check_invisible(metrics)
+    canonical_count = check_canonical(metrics)
     ink = check_roundtrip(metrics)
     kern = check_kerning(metrics)
     rows = None if args.quick else check_sizes_and_shapes(metrics)
@@ -847,6 +875,9 @@ def main(argv=None):
         out = make_compare_sheet(rows, ROOT / "docs" / "compare.png")
         print("   对照图    :", out)
     print("D 回归      :", mark("D"), " 整串墨量 %s" % (ink if ink else "-"))
+    if canonical_count:
+        print("G 规范等价  :", mark("G"),
+              " %d 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）" % canonical_count)
     print("F 不可见    :", mark("F"),
           " %d 个码位：%s" % (invisible_count,
                               "可见方框，宽度按表" if PROFILE == "debug"

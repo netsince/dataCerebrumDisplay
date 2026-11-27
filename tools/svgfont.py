@@ -632,6 +632,27 @@ def offset_shapes(shapes, delta):
     return [(contours, False)] if contours else []
 
 
+# ------------------------------------------------------------------ 规范等价
+#
+# Unicode 里有些码位是"同一个字符的两种写法"（Å U+00C5 与 ANGSTROM SIGN U+212B、
+# K U+004B 与 KELVIN SIGN U+212A）。排版上它们必须同形，否则同一段文本换个码位就变形。
+#
+# 这里从 Unicode 数据**推导**等价关系（NFD 相同即等价），而不是手写清单：
+#   * 用 NFD（规范分解）而不是 NFKD（兼容分解）——后者会把 ª 归到 a、℃ 归到 C，
+#     那些是"长得像但语义不同"，本来就不该同形
+
+
+def canonical_groups(codepoints):
+    """把码位按规范等价（NFD 相同）分组，只返回成员数 > 1 的组。"""
+    import unicodedata as ud
+
+    buckets = {}
+    for cp in codepoints:
+        key = ud.normalize("NFD", chr(cp))
+        buckets.setdefault(key, []).append(cp)
+    return [tuple(sorted(v)) for v in buckets.values() if len(v) > 1]
+
+
 # ------------------------------------------------------------------ 光栅化
 
 

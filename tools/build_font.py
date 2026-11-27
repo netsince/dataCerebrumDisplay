@@ -120,23 +120,31 @@ KERN_MAX = 60        # 单对最多收紧多少（字体单位）
 KERN_STEP = 5        # 取整粒度
 KERN_IGNORE = 15     # 低于 1.5% em 的调整肉眼不可辨，不进表
 
-# 只有「排印中真会相邻」的字符才做 kern：字母，加上少数会和字母挨着的标点。
-# 否则 ´ ⁄ ′ ″ ‾ 这类符号会对全表生成几千个无意义的字对。
+# 只有「排印中真会相邻」的字符才做 kern：拉丁字母，加上少数会和字母挨着的标点。
+# 判据用 Unicode **名字**（LATIN ...）而不是类别（Letter）：ℂ ℊ ℋ 这类"字母"是技术符号，
+# 永远不会出现在词里；按类别判定会让每加一个符号区块就多出几千个无意义字对
+# （实测：只按类别时，80 个 Letterlike 符号带来 2676 个 `"ℊ` 这样的字对）。
 KERN_TEXT_PUNCT = set(".,:;!?'\"()[]{}/-–—…‘’“”«»‹›")
+
+# 这些不是 "LATIN ..." 命名，但在连续文本里当字母用：
+#   ª º 序号缩写（1º / 2ª）；µ 微符号（5 µm）
+KERN_EXTRA = {0x00AA, 0x00B5, 0x00BA}
 
 # 传统 kern 表（format 0）的长度字段只有 16 位，装不下就得放弃它，只留 GPOS。
 LEGACY_KERN_BUDGET = 60000
 
 
 def kernable(ch):
-    return unicodedata.category(ch).startswith("L") or ch in KERN_TEXT_PUNCT
+    if ch in KERN_TEXT_PUNCT or ord(ch) in KERN_EXTRA:
+        return True
+    return unicodedata.name(ch, "").startswith("LATIN ")
 
 
 def kern_pair_ok(left, right):
-    """至少一侧是字母（标点对不排 kerning），且两侧都在 kern 范围内。"""
+    """两侧都要是排印字符，且至少一侧是拉丁字母（标点对不排 kerning）。"""
     return (kernable(left) and kernable(right)
-            and (unicodedata.category(left).startswith("L")
-                 or unicodedata.category(right).startswith("L")))
+            and (unicodedata.name(left, "").startswith("LATIN ")
+                 or unicodedata.name(right, "").startswith("LATIN ")))
 
 
 def shape_stats(shapes):
@@ -253,7 +261,7 @@ def mean_ink_thickness(resolved):
     return (4.0 * area / per) if per > 0 else None
 
 
-def safe_weight_delta(entry, target):
+def safe_weight_delta(entry, target, overrides=None):
     """把全局 delta 落到这个字形上。
 
     加粗的约束是"孔不糊、岛不粘"（max_safe_delta）；变细的约束是"笔画别细到取整误差
@@ -272,7 +280,8 @@ def safe_weight_delta(entry, target):
         return target, False
 
     t = abs(target)
-    override = WEIGHT_PER_GLYPH.get(WEIGHT_NAME, {}).get(entry.codepoint)
+    overrides = WEIGHT_PER_GLYPH.get(WEIGHT_NAME, {}) if overrides is None else overrides
+    override = overrides.get(entry.codepoint)
     if override is not None:
         # 显式表给出的绝对值；方向跟随 target
         return (override if target > 0 else -override), True
@@ -314,9 +323,22 @@ def apply_weight(entries, weight):
     if target == 0:
         return entries, {"name": weight, "delta": 0.0, "reduced": {}}
 
+    # 规范等价组（Å/ANGSTROM、K/KELVIN）必须共享同一套字重处理：同形是硬要求，
+    # 所以这里把逐字形覆盖表按组展开，表里若对同组给了不同值就直接报错。
+    overrides = dict(WEIGHT_PER_GLYPH.get(weight, {}))
+    for group in G.canonical_groups([e.codepoint for e in entries]):
+        values = {overrides[cp] for cp in group if cp in overrides}
+        if len(values) > 1:
+            raise SystemExit("规范等价组 %s 的字重覆盖不一致：%s"
+                             % (["U+%04X" % c for c in group], sorted(values)))
+        if values:
+            value = values.pop()      # 先取出来：pop() 会把集合掏空，循环里再读就没有了
+            for cp in group:
+                overrides[cp] = value
+
     out, reduced = [], {}
     for entry in entries:
-        delta, shrunk = safe_weight_delta(entry, target)
+        delta, shrunk = safe_weight_delta(entry, target, overrides)
         if shrunk:
             reduced["%04X" % entry.codepoint] = round(delta, 3)
         shapes = G.offset_shapes(entry.shapes, delta) if delta else G.offset_shapes(entry.shapes, 0.0)

@@ -2,15 +2,16 @@
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
-B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），260 字形
-C1 轮廓     : PASS  与源字形的最大偏差 0.64 单位（上限 2.00），IoU 最低 0.9793
-C2 浏览器   : PASS  独立渲染器重叠率 最低 0.881 平均 0.983（粗粒度交叉校验）
-   偏差最大  : '½' 0.64, '⁎' 0.63, '*' 0.63, '³' 0.62
+B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），340 字形
+C1 轮廓     : PASS  与源字形的最大偏差 0.65 单位（上限 2.00），IoU 最低 0.9793
+C2 浏览器   : PASS  独立渲染器重叠率 最低 0.881 平均 0.982（粗粒度交叉校验）
+   偏差最大  : 'ℎ' 0.65, 'ℏ' 0.65, '½' 0.64, '⁎' 0.63
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
-D 回归      : PASS  整串墨量 55489
+D 回归      : PASS  整串墨量 79455
+G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
-E 字距      : PASS  2095 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 121.8 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
-note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement
+E 字距      : PASS  2080 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 121.8 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
+note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement, letterlike-symbols
 
 全部通过
 
@@ -18,15 +19,16 @@ note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
-B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），260 字形
+B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），340 字形
 C1 轮廓     : PASS  与源字形的最大偏差 0.71 单位（上限 2.00），IoU 最低 0.9718
 C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
-   偏差最大  : '©' 0.71, '®' 0.71, '‱' 0.70, '8' 0.66
+   偏差最大  : '©' 0.71, '®' 0.71, '‱' 0.70, 'ℑ' 0.70
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
-D 回归      : PASS  整串墨量 82879
+D 回归      : PASS  整串墨量 116083
+G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
-E 字距      : PASS  2249 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 113.0 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
-note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement
+E 字距      : PASS  2230 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 113.0 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
+note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement, letterlike-symbols
 note: B/C1/C1b 对照的是「bold 字重应有的几何」（母版偏移 +0.70）
 
 全部通过
@@ -35,15 +37,16 @@ note: B/C1/C1b 对照的是「bold 字重应有的几何」（母版偏移 +0.70
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
-B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），260 字形
-C1 轮廓     : PASS  与源字形的最大偏差 0.67 单位（上限 2.00），IoU 最低 0.9733
+B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），340 字形
+C1 轮廓     : PASS  与源字形的最大偏差 0.70 单位（上限 2.00），IoU 最低 0.9733
 C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
-   偏差最大  : '‱' 0.67, '‰' 0.67, '³' 0.62, '0' 0.61
+   偏差最大  : 'ℂ' 0.70, 'ℚ' 0.70, 'ℨ' 0.70, 'ℬ' 0.67
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
-D 回归      : PASS  整串墨量 41778
+D 回归      : PASS  整串墨量 59047
+G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
-E 字距      : PASS  2201 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 123.0 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
-note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement
+E 字距      : PASS  2184 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 123.0 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
+note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement, letterlike-symbols
 note: B/C1/C1b 对照的是「thin 字重应有的几何」（母版偏移 -0.50）
 
 全部通过
