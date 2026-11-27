@@ -24,9 +24,11 @@ try {
         throw "sources/glyphs 里没有数据表（先跑 python tools/import_sheet.py）"
     }
 
-    Write-Host "`n== 1/5 编译字体 ==" -ForegroundColor Cyan
-    python tools\build_font.py
-    if ($LASTEXITCODE -ne 0) { throw "tools/build_font.py 失败" }
+    Write-Host "`n== 1/5 编译字体（三个字重）==" -ForegroundColor Cyan
+    foreach ($weight in @('regular', 'bold', 'thin')) {
+        python tools\build_font.py --weight $weight
+        if ($LASTEXITCODE -ne 0) { throw "tools/build_font.py --weight $weight 失败" }
+    }
 
     Write-Host "`n== 2/5 生成参考渲染（浏览器，校验用的独立裁判）==" -ForegroundColor Cyan
     $edge = @(
@@ -71,21 +73,29 @@ try {
         Write-Warning "没有找到 Edge，跳过参考渲染（可先安装 Edge，或用 python tools/verify_font.py --quick）"
     }
 
-    Write-Host "`n== 3/5 校验 ==" -ForegroundColor Cyan
+    Write-Host "`n== 3/5 校验（三个字重）==" -ForegroundColor Cyan
     if ($SkipVerify) {
         Write-Warning "已跳过校验：产物未被证明"
     }
     else {
         New-Item -ItemType Directory -Force docs | Out-Null
         # 注意：Tee-Object 在 Windows PowerShell 里写的是 UTF-16，仓库里要 UTF-8（LF）
-        $report = python tools\verify_font.py 2>&1 | Out-String
-        $code = $LASTEXITCODE
-        # 仓库里的文本一律 LF，这里显式转一次，免得 Windows 上写出 CRLF
+        $parts = @()
+        foreach ($weight in @('regular', 'bold', 'thin')) {
+            $out = python tools\verify_font.py --weight $weight 2>&1 | Out-String
+            $code = $LASTEXITCODE
+            $parts += ("### weight: {0}`n{1}" -f $weight, $out.TrimEnd())
+            Write-Host $out.TrimEnd()
+            if ($code -ne 0) {
+                [IO.File]::WriteAllText((Join-Path $here 'docs\verify-report.txt'),
+                                       (($parts -join "`n`n") -replace "`r`n", "`n"),
+                                       (New-Object Text.UTF8Encoding($false)))
+                throw "校验未通过（$weight），产物不可信"
+            }
+        }
         [IO.File]::WriteAllText((Join-Path $here 'docs\verify-report.txt'),
-                               ($report -replace "`r`n", "`n"),
+                               (($parts -join "`n`n") -replace "`r`n", "`n"),
                                (New-Object Text.UTF8Encoding($false)))
-        Write-Host $report.TrimEnd()
-        if ($code -ne 0) { throw "校验未通过，产物不可信" }
     }
 
     Write-Host "`n== 4/5 浏览器探针（kerning 到底有没有生效）==" -ForegroundColor Cyan

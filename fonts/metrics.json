@@ -38,6 +38,9 @@
   "font": {
     "family": "dataCerebrum Display",
     "style": "Regular",
+    "weight": "regular",
+    "weight_delta": 0.0,
+    "weight_reduced": {},
     "version": "Version 1.000",
     "units_per_em": 1000,
     "design_scale": 20.0,

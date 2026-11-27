@@ -37,9 +37,22 @@ import svgfont as G  # noqa: E402
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FAMILY_STEM = "dataCerebrumDisplay-Regular"
+WEIGHT = "regular"          # 由 --weight 设置；决定文件名与源字形的偏移
 TTF = ROOT / "fonts" / (FAMILY_STEM + ".ttf")
 WOFF2 = ROOT / "fonts" / (FAMILY_STEM + ".woff2")
 METRICS = ROOT / "fonts" / "metrics.json"
+
+
+def set_weight(weight):
+    """切换字重：文件名跟着变（metrics 也按字重分文件）。"""
+    global WEIGHT, FAMILY_STEM, TTF, WOFF2, METRICS
+    styles = {"regular": "Regular", "bold": "Bold", "thin": "Thin"}
+    WEIGHT = weight
+    FAMILY_STEM = "dataCerebrumDisplay-" + styles[weight]
+    TTF = ROOT / "fonts" / (FAMILY_STEM + ".ttf")
+    WOFF2 = ROOT / "fonts" / (FAMILY_STEM + ".woff2")
+    METRICS = ROOT / "fonts" / ("metrics.json" if weight == "regular"
+                                else "metrics-%s.json" % weight)
 SOURCES = ROOT / "sources" / "glyphs"   # 字形数据表目录（可多张）
 REF_DIR = ROOT / "docs" / "reference"   # docs/reference/<数据表名>.png
 
@@ -64,9 +77,26 @@ def font_units_per_design(metrics):
 
 
 def source_entries():
-    """从字形数据表读出的字形，按码位索引。校验的期望范围就来自这里，不再写死。"""
+    """从字形数据表读出字形，并按字重偏移（与构建用同一份 delta 记录）。
+
+    校验不是「和未偏移的母版比」（那对派生字重没有意义），而是「和这个字重应有的几何比」：
+    delta 从 metrics.json 读，构建与校验因此不会各算一套。
+    """
     entries, _ = G.load_sheets(SOURCES)
-    return {g.codepoint: g for g in entries}
+    base = {g.codepoint: g for g in entries}
+    if not METRICS.exists():
+        return base
+    m = json.loads(METRICS.read_text(encoding="utf-8"))
+    target = m.get("font", {}).get("weight_delta") or 0.0
+    if not target:
+        return base
+    reduced = m["font"].get("weight_reduced") or {}
+    out = {}
+    for cp, g in base.items():
+        delta = reduced.get("%04X" % cp, target)
+        shapes = G.offset_shapes(g.shapes, delta) if delta else g.shapes
+        out[cp] = G.SheetGlyph(cp, shapes, g.placement, g.sheet)
+    return out
 
 
 def alias_targets(metrics):
@@ -363,20 +393,37 @@ def compare_glyph(cp, entry, placement, arr, metrics, ctx):
         fail("C1: U+%04X(%r) 轮廓最大偏差 %.2f 单位" % (cp, chr(cp), dev))
 
     # --- C1b：与源几何在同网格上比覆盖率（能抓住填充规则错误，如孔被填死）
+    # 两边都是矢量，不必绑定参考图的分辨率：网格按字形大小自适应——小字形（上标数字、
+    # 小写带重音）在 1 格 = 0.5 设计单位下只有两三格宽，量化噪声会盖过真实差异。
+    span = max(box_design[2] - box_design[0], box_design[3] - box_design[1])
+    factor = 2 if span >= 14 else 4
+    c1_cols, c1_rows = cols * factor, nrows * factor
     svg_affine = design_affine(placement)
     shapes = [(G.transform_all(cs, svg_affine), odd) for cs, odd in entry.shapes]
-    svg_cov = np.array(G.coverage(shapes, window, cols, nrows, ss=4))
+    svg_cov = np.array(G.coverage(shapes, window, c1_cols, c1_rows, ss=4))
     m = glyph_affine(placement, box_design[0], lsb, metrics)
     font_cov = np.array(G.coverage([(G.transform_all(contours_f, m), False)],
-                                   window, cols, nrows, ss=4))
+                                   window, c1_cols, c1_rows, ss=4))
+    # 参考网格上的同一字形，供 C2 与对照图使用
+    font_cov_ref = np.array(G.coverage([(G.transform_all(contours_f, m), False)],
+                                       window, cols, nrows, ss=4))
     c1 = iou_masks(svg_cov > 0.5, font_cov > 0.5)
     if c1 < 0.95:
         fail("C1b: U+%04X(%r) 与源几何 IoU=%.4f 过低" % (cp, chr(cp), c1))
 
+    # --- C2：与浏览器渲染比。参考渲染是母版设计稿的截图，派生字重没有对应参考，
+    #     所以这一项对 thin/bold 不适用（不是"通过"，是"不适用"）。
+    if WEIGHT != "regular":
+        return {"cp": cp, "char": chr(cp), "deviation": dev, "svg_iou": c1,
+                "browser_iou": float("nan"), "phase": (0, 0),
+                "font_units": (round(gbox[2] - gbox[0], 1), round(gbox[3] - gbox[1], 1)),
+                "advance": hmtx[cmap[cp]][0],
+                "ref_cov": ref_cov, "font_cov": font_cov_ref, "svg_cov": svg_cov}
+
     # --- C2：与浏览器渲染比，允许亚像素相位
     # 整数相位用平移掩膜的方式扫（便宜）；iou_shift 是「把字体掩膜平移 (dx,dy)」，
     # 等价于「采样窗口平移 (-dx,-dy)」，细化时必须换算回来，否则越找越偏。
-    fmask = font_cov > 0.5
+    fmask = font_cov_ref > 0.5
     rmask = ref_cov > 0.5
     best, best_shift = 0.0, (0, 0)
     for dy in (-1, 0, 1):
@@ -410,7 +457,7 @@ def compare_glyph(cp, entry, placement, arr, metrics, ctx):
             "browser_iou": best, "phase": best_shift,
             "font_units": (round(gbox[2] - gbox[0], 1), round(gbox[3] - gbox[1], 1)),
             "advance": hmtx[cmap[cp]][0],
-            "ref_cov": ref_cov, "font_cov": font_cov, "svg_cov": svg_cov}
+            "ref_cov": ref_cov, "font_cov": font_cov_ref, "svg_cov": svg_cov}
 
 
 def check_sizes_and_shapes(metrics):
@@ -440,6 +487,10 @@ def check_sizes_and_shapes(metrics):
     font.close()
     if used:
         notes.append("C1b/C2 参考图：%s" % ", ".join(sorted(used)))
+    if WEIGHT != "regular":
+        delta = metrics["font"].get("weight_delta")
+        notes.append("B/C1/C1b 对照的是「%s 字重应有的几何」（母版偏移 %+.2f）"
+                     % (WEIGHT, delta or 0.0))
     if skipped:
         notes.append("C1b/C2 跳过 %d 个字形：所在数据表没有 docs/reference/*.png" % skipped)
     if not rows:
@@ -635,15 +686,19 @@ def make_compare_sheet(rows, out_path, cols=4):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="跳过需要参考截图的 B/C")
-    ap.add_argument("--dist", default=None, help="要校验的字体目录（默认 dist/）")
+    ap.add_argument("--dist", default=None, help="要校验的字体目录（默认 fonts/）")
+    ap.add_argument("--weight", choices=("regular", "bold", "thin"), default="regular",
+                    help="校验哪个字重（文件名与源字形偏移都跟着变）")
     args = ap.parse_args(argv)
 
+    set_weight(args.weight)
     if args.dist:
         global TTF, WOFF2, METRICS
         d = Path(args.dist)
         TTF = d / (FAMILY_STEM + ".ttf")
         WOFF2 = d / (FAMILY_STEM + ".woff2")
-        METRICS = d / "metrics.json"
+        METRICS = d / ("metrics.json" if args.weight == "regular"
+                       else "metrics-%s.json" % args.weight)
 
     if not TTF.exists():
         raise SystemExit("找不到 %s，先跑 build_font.py" % TTF)
@@ -673,9 +728,12 @@ def main(argv=None):
         print("C1 轮廓     :", mark("C1", "C1b"),
               " 与源字形的最大偏差 %.2f 单位（上限 2.00），IoU 最低 %.4f"
               % (max(devs), min(svg_iou)))
-        print("C2 浏览器   :", mark("C2"),
-              " 独立渲染器重叠率 最低 %.3f 平均 %.3f（粗粒度交叉校验）"
-              % (min(br_iou), sum(br_iou) / len(br_iou)))
+        if WEIGHT == "regular":
+            print("C2 浏览器   :", mark("C2"),
+                  " 独立渲染器重叠率 最低 %.3f 平均 %.3f（粗粒度交叉校验）"
+                  % (min(br_iou), sum(br_iou) / len(br_iou)))
+        else:
+            print("C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染")
         worst = sorted(rows, key=lambda r: -r["deviation"])[:4]
         print("   偏差最大  :", ", ".join("%r %.2f" % (r["char"], r["deviation"]) for r in worst))
         out = make_compare_sheet(rows, ROOT / "docs" / "compare.png")

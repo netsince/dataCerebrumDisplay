@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -53,6 +54,22 @@ STYLE = "Regular"
 VERSION = "Version 1.000"
 ASCENDER = 800        # 字体坐标下的上伸
 DESCENDER = 200       # 字体坐标下的下伸（正值，写出时为负）
+
+# ------------------------------------------------------------------ 字重
+#
+# Regular 是唯一的母版；Thin / Bold 由**均匀偏移**派生（见 svgfont.offset_shapes）：
+# 这套字是单线条几何体，字形笔画处处等宽，所以偏移能保持设计语言。
+#   delta   ：设计单位（母版笔画 4.6）；>0 加粗，<0 变细
+#   bearing ：光学边距基准。加粗后边缘覆盖率上升、边距会自动变大，若仍用 80 会排得松散，
+#             所以按字重下调（粗）／上调（细）
+# 实际用到某一字形上的 delta 会按几何约束自动修正（见 safe_weight_delta），并记录进
+# metrics.json，verify 用同一份数值复算，不会两边不一致。
+WEIGHTS = {
+    "thin":    {"style": "Thin",    "delta": -0.5, "weight_class": 300, "bearing": 82},
+    "regular": {"style": "Regular", "delta": 0.0,  "weight_class": 400, "bearing": 80},
+    "bold":    {"style": "Bold",    "delta": 0.7,  "weight_class": 700, "bearing": 75},
+}
+WEIGHT_MAX_REDUCTIONS = 4   # 每字形最多折半几次
 
 # ------------------------------------------------------------------ 许可
 #
@@ -94,6 +111,184 @@ def kern_pair_ok(left, right):
     return (kernable(left) and kernable(right)
             and (unicodedata.category(left).startswith("L")
                  or unicodedata.category(right).startswith("L")))
+
+
+def shape_stats(shapes):
+    contours = [c for cs, _ in shapes for c in cs]
+    return len(contours), G.bounds(contours)
+
+
+# 偏移的几何下限：孔偏移后至少留下这么宽的白，岛与孔壁至少留这么宽的缝。
+# 1.6 设计单位 ≈ 小字号（约 40px em）下 1.5px 的空白，低于此值就"糊成一团"。
+MIN_COUNTER_RADIUS = 1.6
+MIN_ISLAND_GAP = 1.6
+# 变细时墨迹（笔画）平均厚度的下限：再细下去，整数取整就能毁掉它
+MIN_INK_THICKNESS = 1.6
+
+
+def _contour_geometry(contours):
+    """每个轮廓的（面积、周长、内切半径估计、折线点）。"""
+    out = []
+    for c in contours:
+        poly = c.flattened(0.2)
+        n = len(poly)
+        if n < 3:
+            out.append((0.0, 0.0, 0.0, poly))
+            continue
+        area = abs(G.signed_area(poly))
+        per = sum(math.hypot(poly[(k + 1) % n][0] - poly[k][0],
+                             poly[(k + 1) % n][1] - poly[k][1]) for k in range(n))
+        out.append((area, per, (2.0 * area / per) if per > 0 else 0.0, poly))
+    return out
+
+
+def max_safe_delta(resolved):
+    """由几何决定这个字形最多能向外偏移多少（设计单位）。
+
+    两条例线：
+      * 孔（深数为奇数的轮廓）：偏移后内切半径至少要留 MIN_COUNTER_RADIUS
+      * 岛（孔里的墨，深度 ≥ 2）：它与所在孔壁的间隙 g 会被两侧同时吃掉，
+        偏移后至少留 MIN_ISLAND_GAP → d ≤ (g − MIN_ISLAND_GAP) / 2
+
+    没有孔、也没有岛的字形不受限，返回 None。
+    """
+    contours = [c for cs, _ in resolved for c in cs]
+    if not contours:
+        return None
+    geo = _contour_geometry(contours)
+    polys = [g[3] for g in geo]
+
+    # 嵌套深度：用「第一条边中点偏移一点点」作为探针，避免正好落在边界上
+    depths = []
+    for i, poly in enumerate(polys):
+        probe = _probe_point(poly)
+        depth = sum(1 for j, other in enumerate(polys)
+                    if j != i and G.point_in_poly(other, probe))
+        depths.append(depth)
+
+    limits = []
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    for i, depth in enumerate(depths):
+        area, per, inradius, poly = geo[i]
+        if depth % 2 == 1:                       # 孔：内切半径收缩
+            limits.append(inradius - MIN_COUNTER_RADIUS)
+        elif depth >= 2:                         # 岛：与所在孔壁的间隙
+            hosts = [j for j, d in enumerate(depths)
+                     if d == depth - 1 and G.point_in_poly(polys[j], _probe_point(poly))]
+            if not hosts:
+                continue
+            pts = np.asarray(poly, dtype=float)
+            host_pts = np.asarray(polys[hosts[0]], dtype=float)
+            gap = float(cKDTree(host_pts).query(pts, k=1)[0].min())
+            limits.append((gap - MIN_ISLAND_GAP) / 2.0)
+    return min(limits) if limits else None
+
+
+def _probe_point(poly):
+    """取多边形内部一点（最长边中点沿内法线轻推），用于判包含。"""
+    n = len(poly)
+    best = max(range(n), key=lambda k: math.hypot(poly[(k + 1) % n][0] - poly[k][0],
+                                                  poly[(k + 1) % n][1] - poly[k][1]))
+    a, b = poly[best], poly[(best + 1) % n]
+    mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(ex, ey) or 1.0
+    nx, ny = -ey / length, ex / length
+    if G.signed_area(poly) < 0:
+        nx, ny = -nx, -ny
+    step = min(length, 1.0) * 0.05
+    cand = (mx + nx * step, my + ny * step)
+    return cand if G.point_in_poly(poly, cand) else (mx, my)
+
+
+def mean_ink_thickness(resolved):
+    """笔画厚度估计 = 4 × (墨面积 / 墨周长)，即墨迹最大内切圆直径。
+
+    对细长条（竖笔、横笔）这个值正好是笔画宽；对方块也正确（边长）；对环形会偏大，
+    也就是"允许它多削一点"——环形的强度本来高，方向上是安全的一侧。被缩放过的部件
+    （上标数字、小圆环）会小得多，正好用来判断"这块还能不能再削细"。
+    """
+    contours = [c for cs, _ in resolved for c in cs]
+    if not contours:
+        return None
+    geo = _contour_geometry(contours)
+    polys = [g[3] for g in geo]
+    depths = [sum(1 for j, o in enumerate(polys)
+                  if j != i and G.point_in_poly(o, _probe_point(poly)))
+              for i, poly in enumerate(polys)]
+    area = sum(g[0] * (1 if d % 2 == 0 else -1) for g, d in zip(geo, depths))
+    per = sum(g[1] for g in geo)
+    return (4.0 * area / per) if per > 0 else None
+
+
+def safe_weight_delta(entry, target):
+    """把全局 delta 落到这个字形上。
+
+    加粗的约束是"孔不糊、岛不粘"（max_safe_delta）；变细的约束是"笔画别细到取整误差
+    就能毁掉它"（墨迹平均厚度不低于 MIN_INK_THICKNESS）。两者都设 0.5×目标值作为下限：
+    小字号细节如果只能取 0.1 的偏移，在字重上等于没变，不如让白/黑略微更紧。
+
+    返回 (实际使用的 delta, 是否被收缩)。
+    """
+    if target == 0:
+        return 0.0, False
+    base = G.offset_shapes(entry.shapes, 0.0)
+    if not base:
+        return target, False
+    n0, b0 = shape_stats(base)
+    if b0 is None:
+        return target, False
+
+    t = abs(target)
+    floor = 0.5 * t
+    if target > 0:
+        limit = max_safe_delta(base)
+    else:
+        thickness = mean_ink_thickness(base)
+        limit = None if thickness is None else (thickness - MIN_INK_THICKNESS) / 2.0
+    d = t if limit is None else min(t, max(limit, floor))
+    d = math.floor(d * 100) / 100.0
+
+    for _ in range(WEIGHT_MAX_REDUCTIONS + 1):
+        out = G.offset_shapes(entry.shapes, d if target > 0 else -d)
+        if out:
+            n1, b1 = shape_stats(out)
+            if n1 == n0 and b1 is not None:
+                grow = (b1[0] - b0[0], b1[1] - b0[1], b1[2] - b0[2], b1[3] - b0[3])
+                # 左/上边缘向外是负方向，比绝对值。上限给到 2.5×d：
+                # 尖角（miter）与近水平笔画的外扩本来就会超过 d，只有异常尖刺才拦。
+                lo, hi = 0.15 * d, 2.5 * d
+                if all(lo <= abs(g) <= hi for g in grow):
+                    return (d if target > 0 else -d), d < t
+        d /= 2.0
+        if d < floor / 4:
+            break
+    return 0.0, True
+
+
+def apply_weight(entries, weight):
+    """按字重把每个字形换成偏移后的轮廓；返回 (新 entries, 记录)。
+
+    记录会写进 metrics.json，verify 用它复算同样的几何。
+    """
+    spec = WEIGHTS[weight]
+    target = spec["delta"]
+    if target == 0:
+        return entries, {"name": weight, "delta": 0.0, "reduced": {}}
+
+    out, reduced = [], {}
+    for entry in entries:
+        delta, shrunk = safe_weight_delta(entry, target)
+        if shrunk:
+            reduced["%04X" % entry.codepoint] = round(delta, 3)
+        shapes = G.offset_shapes(entry.shapes, delta) if delta else G.offset_shapes(entry.shapes, 0.0)
+        if not shapes:
+            raise SystemExit("U+%04X 在 %s 字重下偏移为空" % (entry.codepoint, weight))
+        out.append(G.SheetGlyph(entry.codepoint, shapes, entry.placement, entry.sheet))
+    return out, {"name": weight, "delta": target,
+                 "bearing": spec["bearing"], "reduced": reduced}
 
 
 def compute_kerning(entries, metrics, scale):
@@ -263,8 +458,12 @@ def main(argv=None):
     ap.add_argument("--sheet-id", default=None,
                     help="只读某个容器内的字形（默认全文档扫描 <g id=\"uXXXX\">）")
     ap.add_argument("--upm", type=int, default=UPM)
-    ap.add_argument("--side-bearing", type=int, default=SIDE_BEARING,
-                    help="边距基准；optical 模式下是直边的满额值")
+    ap.add_argument("--weight", choices=tuple(WEIGHTS), default="regular",
+                    help="字重：regular 是母版，thin/bold 由均匀偏移派生")
+    ap.add_argument("--weight-delta", type=float, default=None,
+                    help="覆盖该字重的偏移量（设计单位，正=加粗），用于调参")
+    ap.add_argument("--side-bearing", type=int, default=None,
+                    help="边距基准；optical 模式下是直边的满额值（默认按字重取）")
     ap.add_argument("--bearings", choices=("uniform", "optical"), default="optical",
                     help="uniform=两边恒定；optical=按边缘形态（直边满额/圆边收/斜边更收）")
     ap.add_argument("--spacing", choices=("proportional", "mono"), default="proportional",
@@ -288,7 +487,18 @@ def main(argv=None):
     for path, count in sheets:
         print(f"sheet  : {path}  ({count} glyphs)")
     print(f"glyphs : {len(entries)}  (U+{entries[0].codepoint:04X}..U+{entries[-1].codepoint:04X})")
-    print(f"spacing: {args.spacing} / bearings {args.bearings} / base {args.side_bearing}")
+
+    if args.weight_delta is not None:          # 调参用：覆盖该字重的偏移量
+        WEIGHTS[args.weight] = dict(WEIGHTS[args.weight], delta=args.weight_delta)
+    base_bearing = args.side_bearing if args.side_bearing is not None else WEIGHTS[args.weight]["bearing"]
+    style = WEIGHTS[args.weight]["style"]
+    entries, weight_info = apply_weight(entries, args.weight)
+    if weight_info["delta"]:
+        reduced = weight_info["reduced"]
+        print("weight : %s (delta %+.2f，基准边距 %d，%d 个字形按几何收敛: %s)"
+              % (args.weight, weight_info["delta"], base_bearing, len(reduced),
+                 ", ".join("U+%s=%.2f" % kv for kv in list(reduced.items())[:8]) or "无"))
+    print(f"spacing: {args.spacing} / bearings {args.bearings} / base {base_bearing}")
 
     # 字形页里每个字形都只是「平移 + 等比缩放」摆放；顺序或非等比都会让设计坐标失真
     for g in entries:
@@ -321,9 +531,9 @@ def main(argv=None):
                 raise SystemExit("U+%04X ink %d > mono cell %d" % (entry.codepoint, ink_font, cell))
             lsb = (cell - ink_font) // 2
         elif args.bearings == "optical":
-            lsb = optical_bearing(entry, "left", args.side_bearing, box)
+            lsb = optical_bearing(entry, "left", base_bearing, box)
         else:
-            lsb = args.side_bearing
+            lsb = base_bearing
 
         glyph, info = build_glyph(entry, scale, lsb)
         if info is None:
@@ -332,8 +542,8 @@ def main(argv=None):
             rsb = args.mono_cell - lsb - info["ink_width"]
             advance = args.mono_cell
         else:
-            rsb = (optical_bearing(entry, "right", args.side_bearing, box)
-                   if args.bearings == "optical" else args.side_bearing)
+            rsb = (optical_bearing(entry, "right", base_bearing, box)
+                   if args.bearings == "optical" else base_bearing)
             advance = lsb + info["ink_width"] + rsb
         glyphs[name] = glyph
         advances[name] = advance
@@ -396,11 +606,11 @@ def main(argv=None):
                              lineGap=0)
     fb.setupNameTable({
         "familyName": FAMILY,
-        "styleName": STYLE,
-        "uniqueFontIdentifier": "%s %s; 1.000; DCRB" % (FAMILY, STYLE),
-        "fullName": "%s %s" % (FAMILY, STYLE),
+        "styleName": style,
+        "uniqueFontIdentifier": "%s %s; 1.000; DCRB" % (FAMILY, style),
+        "fullName": "%s %s" % (FAMILY, style),
         "version": VERSION,
-        "psName": FAMILY.replace(" ", "") + "-" + STYLE,
+        "psName": FAMILY.replace(" ", "") + "-" + style,
         "copyright": COPYRIGHT,
         "licenseDescription": license_text,
         "licenseInfoURL": args.license_url,
@@ -415,11 +625,11 @@ def main(argv=None):
         usWinDescent=max(DESCENDER, abs(descender_ink)),
         sxHeight=otRound(x_height),
         sCapHeight=otRound(cap_height),
-        usWeightClass=400,
+        usWeightClass=WEIGHTS[args.weight]["weight_class"],
         usWidthClass=5,
         fsType=0,               # 可安装嵌入
-        # REGULAR；位 7（USE_TYPO_METRICS）需要 OS/2 v4，本字体 v3，行高两边一致故省略
-        fsSelection=0x40,
+        # REGULAR 只给 400；BOLD 位给 Bold；Thin 两位都不设
+        fsSelection=(0x40 if args.weight == "regular" else (0x20 if args.weight == "bold" else 0)),
         achVendID="DCRB",
         ulUnicodeRange1=1,      # Basic Latin
         ulCodePageRange1=1,     # Latin-1
@@ -442,6 +652,10 @@ def main(argv=None):
     fb.setupPost(keepGlyphNames=True)
     fb.setupMaxp()
 
+    # macStyle 的 bold 位必须和 fsSelection 的 bold 位一致，否则 fontTools 会警告
+    if args.weight == "bold":
+        fb.font["head"].macStyle |= 1
+
     kern_chars = {}
     legacy_kern = False
     if args.kern == "on" and args.spacing == "proportional":
@@ -461,7 +675,7 @@ def main(argv=None):
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    ttf_path = out_dir / (FAMILY.replace(" ", "") + "-" + STYLE + ".ttf")
+    ttf_path = out_dir / (FAMILY.replace(" ", "") + "-" + style + ".ttf")
     fb.save(str(ttf_path))
     fb.font.flavor = "woff2"
     woff2_path = ttf_path.with_suffix(".woff2")
@@ -487,7 +701,10 @@ def main(argv=None):
         },
         "font": {
             "family": FAMILY,
-            "style": STYLE,
+            "style": style,
+            "weight": args.weight,
+            "weight_delta": weight_info["delta"],
+            "weight_reduced": weight_info["reduced"],
             "version": VERSION,
             "units_per_em": args.upm,
             "design_scale": scale,
@@ -496,7 +713,7 @@ def main(argv=None):
             "x_height": otRound(x_height),
             "ascender": ASCENDER,
             "descender": -DESCENDER,
-            "side_bearing": args.side_bearing,
+            "side_bearing": base_bearing,
             "spacing": args.spacing,
             "bearings": args.bearings,
             "mono_cell": args.mono_cell if args.spacing == "mono" else None,
@@ -521,7 +738,9 @@ def main(argv=None):
             for cp, m in sorted(metrics.items())
         },
     }
-    (out_dir / "metrics.json").write_text(
+    metrics_path = out_dir / ("metrics.json" if args.weight == "regular"
+                              else "metrics-%s.json" % args.weight)
+    metrics_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8", newline="\n")
 
@@ -530,7 +749,7 @@ def main(argv=None):
     print(f"kerning    : {len(kern_chars)} 个字对" if kern_chars else "kerning    : 关闭")
     print(f"wrote      : {ttf_path}  ({ttf_path.stat().st_size:,} B)")
     print(f"             {woff2_path}  ({woff2_path.stat().st_size:,} B)")
-    print(f"             {out_dir / 'metrics.json'}")
+    print(f"             {metrics_path}")
 
 
 if __name__ == "__main__":

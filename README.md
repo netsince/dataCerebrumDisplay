@@ -9,7 +9,8 @@ into the OS, load in a browser, or feed to a subtitle renderer.
 
 ```text
 CHARACTERS  U+0020 .. U+205E     262 code points
-FAMILY      dataCerebrum Display (Regular)
+FAMILY      dataCerebrum Display
+WEIGHTS     Thin / Regular / Bold
 FORMATS     TrueType (.ttf), WOFF2 (.woff2)
 UNITS/EM    1000   cap 680   x-height 480
 SPACING     proportional, optical side bearings + computed kerning
@@ -55,7 +56,8 @@ tools/probe_browser.py           proves the browser actually applies the kerning
 tools/svgfont.py                 shared geometry: SVG parsing, matrices, outlines
 tools/coverage.py                per-block coverage report (what is in the font today)
 fonts/                           build output (committed, see "Reproducible builds")
-docs/                            specimen, comparison figures, verification report
+                                 <family>-Thin/-Regular/-Bold.ttf + metrics-<weight>.json
+docs/                            specimen, weight sheet, comparison figures, verification report
 docs/reference/<sheet>.png       browser render of each data sheet (verification oracle)
 build_all.ps1                    one-shot Windows pipeline (build -> reference -> verify -> probe -> specimen)
 Makefile                         portable equivalent of the non-browser steps
@@ -158,6 +160,38 @@ python tools/build_font.py --spacing mono --mono-cell 680  # monospaced
 
 `docs/spacing-variants.png` shows the three proportional states side by side.
 
+## Weights
+
+`Regular` is the only master. `Thin` and `Bold` are **derived** by offsetting every
+outline along its normal (uniform, since this is a monoline geometric face):
+
+| weight | delta | stroke | usWeightClass |
+| --- | --- | --- | --- |
+| Thin | −0.5 design units | 4.6 → 3.6 | 300 |
+| Regular | 0 (master) | 4.6 | 400 |
+| Bold | +0.7 design units | 4.6 → 6.0 | 700 |
+
+Per-glyph deltas are not hand-tuned; they are **clamped by geometry** so delicate
+glyphs survive:
+
+* a counter must keep a radius of ≥1.6 units, an island (ink inside a counter) must
+  keep a ≥1.6-unit gap to its wall — otherwise the offset is reduced (10 glyphs shrink
+  at Bold, e.g. `‰ © Å ¼`, with a floor of half the target so they still read as bold);
+* when thinning, the ink's mean thickness must stay ≥1.6 units, so `¼ ¾` are not
+  eroded into hairlines;
+* the contour count must not change (a counter that vanishes or a stroke that splits
+  means the offset went too far).
+
+Every applied delta is written to `metrics-<weight>.json`, and verification recomputes
+geometry from that same record — so build and verifier cannot drift apart. One honest
+gap: the browser cross-check (C2) compares against a render of the *master* sheet, so
+it is **skipped** for derived weights; C1/C1b still prove the compiled outline matches
+the geometry that weight should have (0.66 units max deviation at Bold).
+
+Because the offsets come out of boolean operations, the three weights are **separate
+static families** rather than a variable font: interpolation needs point-compatible
+outlines, which offsetting does not preserve.
+
 ## Verification
 
 `tools/verify_font.py` exits non-zero on any failure, so `build_all.ps1` cannot
@@ -213,7 +247,9 @@ The same artifact was loaded through four independent stacks:
   but no substitute for a type designer's per-glyph judgment. That is what
   `docs/spacing-variants.png` is for.
 - **No hinting.** Anti-aliasing only; below ~11 px it goes soft.
-- **One weight.** Regular only — the source sheet has a single set of outlines.
+- **Weights are derived, not drawn.** Logical for a monoline geometric face, but no
+  optical compensation for junctions or stroke contrast. A variable font would need
+  two compatible masters, so the three styles ship as static files.
 
 ## License
 

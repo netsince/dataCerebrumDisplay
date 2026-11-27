@@ -1,8 +1,8 @@
 # Portable build entry points. The browser-dependent steps live in build_all.ps1.
 #
-#   make fonts      build fonts/*.ttf, *.woff2, metrics.json from sources/glyphs
-#   make import     extract a data sheet from sources/design-sheet.svg
-#   make verify     run the verification suite (needs docs/reference/*.png)
+#   make fonts      build Thin/Regular/Bold (ttf + woff2 + metrics-<weight>.json)
+#   make import     extract a data sheet from sources/design-sheets/basic-latin.svg
+#   make verify     run the verification suite for all three weights
 #   make specimen   render docs/specimen.png and docs/specimen.html
 #   make coverage   report coverage per Unicode block
 #   make all        fonts + verify + specimen
@@ -14,14 +14,16 @@ PY ?= python3
 
 all: fonts verify specimen
 
+weights := regular bold thin
+
 fonts:
-	$(PY) tools/build_font.py
+	@for w in $(weights); do $(PY) tools/build_font.py --weight $$w || exit 1; done
 
 import:
 	$(PY) tools/import_sheet.py
 
 verify:
-	$(PY) tools/verify_font.py
+	@for w in $(weights); do $(PY) tools/verify_font.py --weight $$w || exit 1; done
 
 specimen:
 	$(PY) tools/specimen.py

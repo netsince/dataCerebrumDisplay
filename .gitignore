@@ -7,6 +7,7 @@ venv/
 
 # scratch dirs used by tools/probe_browser.py
 _probe/
+_patch_*.py
 
 # OS noise
 .DS_Store

@@ -259,6 +259,37 @@ dozen liquor jugs.</div>
     return out
 
 
+
+WEIGHT_FILES = [("Thin", "dataCerebrumDisplay-Thin.ttf", -0.5),
+                ("Regular", "dataCerebrumDisplay-Regular.ttf", 0.0),
+                ("Bold", "dataCerebrumDisplay-Bold.ttf", 0.7)]
+
+
+def build_weight_sheet(m):
+    """三字重对照：正文 + 细节字形。Bold/Thin 由母版均匀偏移派生。"""
+    lines = ["Handgloves 0123 §4", "dataCerebrum Display", "Café crème — 100 °C ±2"]
+    detail = "©®‰¶§°·¼½¾¡¿«»“”"
+    cell_w, cell_h = 1500, 250
+    img = Image.new("RGB", (cell_w, 40 + cell_h * len(WEIGHT_FILES)), "white")
+    d = ImageDraw.Draw(img)
+    head = system_font(16)
+    d.text((24, 12), "weights — Thin / Regular / Bold share one master; "
+                     "Bold and Thin are uniform outline offsets", font=head, fill=DIM)
+    y = 40
+    for name, filename, delta in WEIGHT_FILES:
+        path = ROOT / "fonts" / filename
+        if not path.exists():
+            continue
+        d.text((24, y), "%s  (%+.1f)" % (name, delta), font=system_font(14), fill=DIM)
+        for i, line in enumerate(lines):
+            d.text((24, y + 22 + i * 52), line,
+                   font=ImageFont.truetype(str(path), 40), fill=INK)
+        d.text((780, y + 30), detail, font=ImageFont.truetype(str(path), 76), fill=INK)
+        y += cell_h
+    out = OUT_DIR / "weights.png"
+    img.save(out)
+    return out
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--metrics", default=str(METRICS))
@@ -266,6 +297,7 @@ def main(argv=None):
     m = json.loads(Path(args.metrics).read_text(encoding="utf-8"))
     print(build_png(m))
     print(build_html(m))
+    print(build_weight_sheet(m))
 
 
 if __name__ == "__main__":

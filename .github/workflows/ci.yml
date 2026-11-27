@@ -20,16 +20,22 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Build the font from sources/glyphs
-        run: python tools/build_font.py
+      - name: Build all three weights from sources/glyphs
+        run: |
+          for w in regular bold thin; do
+            python tools/build_font.py --weight $w
+          done
 
       - name: Committed artifacts must match a fresh build
         # build_font.py pins SOURCE_DATE_EPOCH, so this diff is meaningful:
         # it fails when fonts/ was hand-edited or the generator drifted.
         run: git diff --exit-code --stat -- fonts/
 
-      - name: Verify (structure, geometry, kerning)
-        run: python tools/verify_font.py
+      - name: Verify every weight (structure, geometry, kerning)
+        run: |
+          for w in regular bold thin; do
+            python tools/verify_font.py --weight $w
+          done
 
       - name: Render the specimen
         run: python tools/specimen.py
@@ -68,4 +74,7 @@ jobs:
           print("reference renders ok:", ", ".join(p.name for p in refs))
           PY
       - name: Full verification against the committed reference
-        run: python tools/verify_font.py
+        run: |
+          for w in regular bold thin; do
+            python tools/verify_font.py --weight $w
+          done

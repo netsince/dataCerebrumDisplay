@@ -192,28 +192,59 @@ def contours_from_recording(value):
         if op == "moveTo":
             finish()
             cur = Contour(args[0])
+        elif op in ("lineTo", "curveTo", "qCurveTo") and cur is None:
+            # TrueType / pathops 允许省略首点的 moveTo：曲线自己带着起点
+            pts = [p for p in args if p is not None]
+            if not pts:
+                continue
+            cur = Contour(pts[0])
+            if op == "lineTo":
+                cur.line_to(args[0])
+            elif op == "curveTo":
+                cur.curve_to(*args)
+            else:
+                _dispatch_qcurve(cur, args)
         elif op == "lineTo":
             cur.line_to(args[0])
         elif op == "curveTo":
             cur.curve_to(*args)
         elif op == "qCurveTo":
-            pts = list(args)
-            if len(pts) == 1:                       # 只有终点
-                cur.line_to(pts[0])
-            elif len(pts) == 2:                     # 一个控制点 + 终点
-                cur.quad_to(pts[0], pts[1])
-            else:
-                # TrueType 语义：中间全是控制点，相邻控制点的中点才是隐式在线点
-                for k in range(len(pts) - 2):
-                    c0, c1 = pts[k], pts[k + 1]
-                    cur.quad_to(c0, ((c0[0] + c1[0]) / 2.0, (c0[1] + c1[1]) / 2.0))
-                cur.quad_to(pts[-2], pts[-1])
+            _dispatch_qcurve(cur, args)
         elif op in ("closePath", "endPath"):
             finish()
         else:  # pragma: no cover - 防御
             raise ValueError("unsupported pen op: %s" % op)
     finish()
     return [c for c in contours if len(c.segs) >= 2]
+
+
+def _dispatch_qcurve(cur, args):
+    """二次曲线：支持 TrueType 的「末点为 None 表示闭合并隐含起点」写法。"""
+    pts = list(args)
+    closed = bool(pts) and pts[-1] is None
+    if closed:
+        pts = [p for p in pts if p is not None]
+        if not pts:
+            return
+        # 隐式起点 = 首尾两个控制点的中点；整条轮廓是闭合环
+        start = (((pts[-1][0] + pts[0][0]) / 2.0), ((pts[-1][1] + pts[0][1]) / 2.0)) \
+            if len(pts) >= 2 else pts[0]
+        if not cur.segs and (cur.start[0] != start[0] or cur.start[1] != start[1]):
+            cur.start = start
+        for k in range(len(pts)):
+            c0 = pts[k]
+            c1 = pts[(k + 1) % len(pts)]
+            cur.quad_to(c0, ((c0[0] + c1[0]) / 2.0, (c0[1] + c1[1]) / 2.0))
+        return
+    if len(pts) == 1:
+        cur.line_to(pts[0])
+    elif len(pts) == 2:
+        cur.quad_to(pts[0], pts[1])
+    else:
+        for k in range(len(pts) - 2):
+            c0, c1 = pts[k], pts[k + 1]
+            cur.quad_to(c0, ((c0[0] + c1[0]) / 2.0, (c0[1] + c1[1]) / 2.0))
+        cur.quad_to(pts[-2], pts[-1])
 
 
 def transform_all(contours, m):
@@ -551,6 +582,55 @@ def _reversed_contour(c):
         else:  # (p0, c1, c2, p3) 倒过来是 p3 --c2,c1--> p0
             out.curve_to(pts[2], pts[1], pts[0])
     return out
+
+# ------------------------------------------------------------------ 字重偏移
+#
+# 本字体是单线条（等粗）几何体，所以「Bold / Thin」可以由 Regular 母版**均匀偏移**得到：
+# 把每个字形解算成填充区域，再沿轮廓法向外扩/内缩 delta。细节字形（©®‰¶ 这类小孔、
+# 内嵌字母）靠逐字形覆盖表收小偏移量，见 build_font.py 的 WEIGHT_OFFSETS。
+
+
+def offset_shapes(shapes, delta):
+    """把 [(contours, evenodd)] 解算成区域后按 delta 偏移（>0 加粗，<0 变细）。
+
+    返回新的 shapes（单个 nonzero 区域）：pathops 已按各 path 自己的填充规则解算过，
+    所以孔和并集都已生效，后续不需要再靠绕向表达。
+    """
+    import pathops
+
+    region = None
+    for contours, odd in shapes:
+        p = pathops.Path()
+        pen = p.getPen()
+        for c in contours:
+            c.draw(pen)
+        p.fillType = pathops.FillType.EVEN_ODD if odd else pathops.FillType.WINDING
+        p.simplify()
+        region = p if region is None else pathops.op(region, p, pathops.PathOp.UNION)
+    if region is None:
+        return []
+
+    if abs(delta) < 1e-9:                 # 只要解算结果，不做偏移
+        rec = RecordingPen()
+        region.convertConicsToQuads()
+        region.draw(rec)
+        contours = contours_from_recording(rec.value)
+        return [(contours, False)] if contours else []
+
+    stroked = pathops.Path()
+    region.draw(pathops.PathPen(stroked))
+    stroked.stroke(2.0 * abs(delta), pathops.LineCap.BUTT_CAP,
+                   pathops.LineJoin.MITER_JOIN, 4.0)
+    stroked.convertConicsToQuads()
+    op = pathops.PathOp.UNION if delta > 0 else pathops.PathOp.DIFFERENCE
+    out = pathops.op(region, stroked, op)
+    out.convertConicsToQuads()
+
+    rec = RecordingPen()
+    out.draw(rec)
+    contours = contours_from_recording(rec.value)
+    return [(contours, False)] if contours else []
+
 
 # ------------------------------------------------------------------ 光栅化
 
