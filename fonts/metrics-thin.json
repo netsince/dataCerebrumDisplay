@@ -18,12 +18,60 @@
     }
   ],
   "coverage": {
-    "codepoints": 262,
+    "codepoints": 300,
     "first": 32,
-    "last": 8286
+    "last": 8303
   },
   "aliases": {
-    "00A0": "space"
+    "00A0": {
+      "glyph": "space",
+      "advance": 300
+    }
+  },
+  "invisible": {
+    "2000": 500,
+    "2001": 1000,
+    "2002": 500,
+    "2003": 1000,
+    "2004": 333,
+    "2005": 250,
+    "2006": 167,
+    "2007": 538,
+    "2008": 236,
+    "2009": 200,
+    "200A": 75,
+    "200B": 0,
+    "200C": 0,
+    "200D": 0,
+    "200E": 0,
+    "200F": 0,
+    "202A": 0,
+    "202B": 0,
+    "202C": 0,
+    "202D": 0,
+    "202E": 0,
+    "202F": 150,
+    "205F": 222,
+    "2060": 0,
+    "2061": 0,
+    "2062": 0,
+    "2063": 0,
+    "2064": 0,
+    "2066": 0,
+    "2067": 0,
+    "2068": 0,
+    "2069": 0,
+    "206A": 0,
+    "206B": 0,
+    "206C": 0,
+    "206D": 0,
+    "206E": 0,
+    "206F": 0
+  },
+  "unencoded": {
+    "2028": "LINE SEPARATOR：换行语义，不做字形",
+    "2029": "PARAGRAPH SEPARATOR：同上",
+    "2065": "未分配码位，不编码"
   },
   "license": {
     "name": "font.netSince.com Project Public License (fnSPPL) Version 1",
@@ -59,13 +107,13 @@
     "mono_cell": null,
     "space_advance": 300,
     "quad_error": 0.6,
-    "glyph_count": 262,
+    "glyph_count": 276,
     "codepoint_range": [
       32,
-      8286
+      8303
     ],
-    "ttf_bytes": 41960,
-    "woff2_bytes": 11776
+    "ttf_bytes": 42284,
+    "woff2_bytes": 11904
   },
   "kerning": {
     "enabled": true,

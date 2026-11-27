@@ -24,11 +24,14 @@ try {
         throw "sources/glyphs 里没有数据表（先跑 python tools/import_sheet.py）"
     }
 
-    Write-Host "`n== 1/5 编译字体（三个字重）==" -ForegroundColor Cyan
+    Write-Host "`n== 1/5 编译字体（三个字重 + 不可见码位对照字体）==" -ForegroundColor Cyan
     foreach ($weight in @('regular', 'bold', 'thin')) {
         python tools\build_font.py --weight $weight
         if ($LASTEXITCODE -ne 0) { throw "tools/build_font.py --weight $weight 失败" }
     }
+    # debug 字体依赖 text 字重的 metrics（"和数字同宽"这类语义要读它），所以放在最后
+    python tools\build_font.py --profile debug
+    if ($LASTEXITCODE -ne 0) { throw "tools/build_font.py --profile debug 失败" }
 
     Write-Host "`n== 2/5 生成参考渲染（浏览器，校验用的独立裁判）==" -ForegroundColor Cyan
     $edge = @(
@@ -40,7 +43,7 @@ try {
     if ($edge) {
         # 每张数据表各截一张参考图：校验拿它当独立裁判，所以必须渲染「构建真正读的那些文件」
         New-Item -ItemType Directory -Force docs\reference | Out-Null
-        $sheets = Get-ChildItem sources\glyphs\*.svg | Sort-Object Name
+        $sheets = @(Get-ChildItem sources\glyphs\*.svg) + @(Get-ChildItem sources\controls\*.svg -ErrorAction SilentlyContinue) | Sort-Object Name
         if (-not $sheets) { throw "sources/glyphs 里没有 .svg" }
         foreach ($s in $sheets) {
             $text = [IO.File]::ReadAllText($s.FullName, [Text.Encoding]::UTF8)
@@ -81,16 +84,19 @@ try {
         New-Item -ItemType Directory -Force docs | Out-Null
         # 注意：Tee-Object 在 Windows PowerShell 里写的是 UTF-16，仓库里要 UTF-8（LF）
         $parts = @()
-        foreach ($weight in @('regular', 'bold', 'thin')) {
-            $out = python tools\verify_font.py --weight $weight 2>&1 | Out-String
+        $targets = @(@('text', 'regular'), @('text', 'bold'), @('text', 'thin'), @('debug', 'regular'))
+        foreach ($target in $targets) {
+            $profile = $target[0]
+            $weight = $target[1]
+            $out = python tools\verify_font.py --profile $profile --weight $weight 2>&1 | Out-String
             $code = $LASTEXITCODE
-            $parts += ("### weight: {0}`n{1}" -f $weight, $out.TrimEnd())
+            $parts += ("### profile: {0}  weight: {1}`n{2}" -f $profile, $weight, $out.TrimEnd())
             Write-Host $out.TrimEnd()
             if ($code -ne 0) {
                 [IO.File]::WriteAllText((Join-Path $here 'docs\verify-report.txt'),
                                        (($parts -join "`n`n") -replace "`r`n", "`n"),
                                        (New-Object Text.UTF8Encoding($false)))
-                throw "校验未通过（$weight），产物不可信"
+                throw "校验未通过（$profile/$weight），产物不可信"
             }
         }
         [IO.File]::WriteAllText((Join-Path $here 'docs\verify-report.txt'),

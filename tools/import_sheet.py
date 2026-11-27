@@ -35,28 +35,38 @@ CELL_W, CELL_H = 46, 58
 MARGIN = 24
 
 
-def extract(source, container=None):
-    """返回 ([(codepoint, element)], defs)。元素是深拷贝；defs 用于 <use> 引用。"""
+def extract(source, containers=None):
+    """返回 ([(codepoint, element)], defs)。元素是深拷贝；defs 用于 <use> 引用。
+
+    containers 可以是单个 id 或 id 列表（一张样张常把不同性质的码位分成几段）。
+    """
     root = ET.parse(source).getroot()
-    scope = root
-    if container:
-        scope = G.find_container(root, container)
-        if scope is None:
-            raise SystemExit("找不到容器 <g id=%r>：%s" % (container, source))
-        if scope.get("transform"):
-            raise SystemExit("容器带 transform，坐标假设不成立：%s" % container)
+    if containers is None:
+        scopes = [root]
+    elif isinstance(containers, str):
+        scopes = [containers]
+    else:
+        scopes = list(containers)
 
     found = {}
-    for el in scope.iter():
-        if G.localname(el.tag) != "g":
-            continue
-        m = G.GLYPH_ID.match(el.get("id") or "")
-        if not m:
-            continue
-        cp = int(m.group(1), 16)
-        if cp in found:
-            raise SystemExit("重复码位 U+%04X" % cp)
-        found[cp] = el
+    for container in scopes:
+        scope = root if container is None else G.find_container(root, container)
+        if scope is None:
+            raise SystemExit("找不到容器 <g id=%r>：%s" % (container, source))
+        if container is not None and scope.get("transform"):
+            raise SystemExit("容器带 transform，坐标假设不成立：%s" % container)
+        for el in scope.iter():
+            if G.localname(el.tag) != "g":
+                continue
+            m = G.GLYPH_ID.match(el.get("id") or "")
+            if not m:
+                continue
+            cp = int(m.group(1), 16)
+            if cp in found:
+                if el is found[cp]:
+                    continue                      # 同一个元素被两个容器覆盖，无害
+                raise SystemExit("重复码位 U+%04X" % cp)
+            found[cp] = el
     if not found:
         raise SystemExit("没有找到任何 <g id=\"uXXXX\">：%s" % source)
 
@@ -106,7 +116,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="样张式字形表 -> 纯数据表")
     ap.add_argument("source", nargs="?", default=str(here / "sources" / "design-sheets" / "basic-latin.svg"))
     ap.add_argument("output", nargs="?", default=str(here / "sources" / "glyphs" / "basic-latin.svg"))
-    ap.add_argument("--container", default="ascii-glyphs", help="样张里装字形的容器 id（留空=全文档扫描）")
+    ap.add_argument("--container", nargs="+", default=["ascii-glyphs"],
+                    help="样张里装字形的容器 id，可给多个（留空 = 全文档扫描）")
     ap.add_argument("--columns", type=int, default=16, help="数据表每行放几个字形")
     args = ap.parse_args(argv)
 

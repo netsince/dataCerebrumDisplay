@@ -25,6 +25,7 @@ jobs:
           for w in regular bold thin; do
             python tools/build_font.py --weight $w
           done
+          python tools/build_font.py --profile debug
 
       - name: Committed artifacts must match a fresh build
         # build_font.py pins SOURCE_DATE_EPOCH, so this diff is meaningful:
@@ -33,8 +34,8 @@ jobs:
 
       - name: Verify every weight (structure, geometry, kerning)
         run: |
-          for w in regular bold thin; do
-            python tools/verify_font.py --weight $w
+          for t in text/regular text/bold text/thin debug/regular; do
+            python tools/verify_font.py --profile ${t%/*} --weight ${t#*/}
           done
 
       - name: Render the specimen

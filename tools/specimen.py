@@ -85,13 +85,29 @@ def draw_paragraph(d, text, size, x, top, width, leading):
 
 
 def covered_codepoints(m):
-    """样张要展示的码位：空格 + metrics 里记录的字形，按码位排序。"""
+    """样张要展示的码位：空格 + metrics 里记录的字形，按码位排序。
+
+    不可见码位（空格 / 格式控制符）不进字符集网格——它们是空白，画出来只是空格子；
+    它们的数量由 coverage_label 单独说明。
+    """
     return [0x20] + sorted(int(k, 16) for k in m["glyphs"])
 
 
 def coverage_label(m):
-    cps = covered_codepoints(m)
-    return "U+%04X..U+%04X" % (cps[0], cps[-1])
+    cps = all_codepoints(m)
+    invisible = len(m.get("invisible", {}))
+    label = "U+%04X..U+%04X · %d code points" % (cps[0], cps[-1], len(cps))
+    if invisible:
+        label += " (%d drawn + %d invisible)" % (len(cps) - invisible, invisible)
+    return label
+
+
+def all_codepoints(m):
+    """字体实际覆盖的全部码位（含不可见码位），用来写范围标签。"""
+    cps = set(covered_codepoints(m))
+    cps |= {int(k, 16) for k in m.get("aliases", {})}
+    cps |= {int(k, 16) for k in m.get("invisible", {})}
+    return sorted(cps)
 
 
 def build_png(m):

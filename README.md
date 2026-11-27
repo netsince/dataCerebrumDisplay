@@ -8,8 +8,8 @@ Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
 into the OS, load in a browser, or feed to a subtitle renderer.
 
 ```text
-CHARACTERS  U+0020 .. U+205E     262 code points
-FAMILY      dataCerebrum Display
+CHARACTERS  U+0020 .. U+206F     300 code points
+FAMILY      dataCerebrum Display (+ " Display Debug")
 WEIGHTS     Thin / Regular / Bold
 FORMATS     TrueType (.ttf), WOFF2 (.woff2)
 UNITS/EM    1000   cap 680   x-height 480
@@ -47,6 +47,7 @@ A full specimen page lives at `docs/specimen.html`.
 
 ```text
 sources/glyphs/*.svg             build input: glyph data sheets, one block per file
+sources/controls/*.svg           invisible codepoints drawn as visible boxes (debug build only)
 sources/design-sheets/*.svg      the original presentation sheets (reference only)
 tools/import_sheet.py            presentation sheet -> data sheet
 tools/build_font.py              sheets -> TTF + WOFF2 + fonts/metrics.json
@@ -196,6 +197,39 @@ glyph reads as a blob. It is now a proper counter with 4.6-wide stems and a 4.6 
 Because the offsets come out of boolean operations, the three weights are **separate
 static families** rather than a variable font: interpolation needs point-compatible
 outlines, which offsetting does not preserve.
+
+## Invisible codepoints
+
+Spaces and format controls have no outline, but they do have a width. 38 are encoded:
+
+| group | codepoints | outline | advance |
+| --- | --- | --- | --- |
+| fixed-width spaces | U+2000–2006, 2009, 200A, 202F, 205F | none | `INVISIBLE_SPACES` (em fractions) |
+| figure / punctuation space | U+2007, U+2008 | none | the advance of `0` / `.` — the meaning is "same width as" |
+| zero-width controls | U+200B–200F, 202A–202E, 2060–2064, 2066–206F | none | 0, sharing one empty glyph |
+| no-break space | U+00A0 | none | same as space |
+
+Three codepoints are deliberately **not** encoded: `U+2028` and `U+2029` are line and
+paragraph separators (line-breaking semantics, not shapes), and `U+2065` is unassigned
+— encoding it would squat on future standard space. The build refuses them
+(`UNENCODED`) and verification fails if they ever show up in the cmap.
+
+The width table is the single source: it drives the text font's advances and the debug
+build alike, and verification recomputes the expected values from it before comparing
+against the binary — so "table changed, font not rebuilt" is caught
+(`F: U+2003 advance=1000, expected 900`).
+
+### The debug companion font
+
+`dataCerebrum Display Debug` contains those 38 codepoints **drawn**: fixed spaces as
+calipers spanning exactly their advance, controls as labelled boxes. It exists because
+a codepoint cannot be both blank and visible — switch a run of text to this font and
+you can see which invisible characters are actually there.
+
+Its widths come from the same table, with one deliberate exception: the 25 zero-width
+controls are given their inked width in the debug font, otherwise their boxes would
+paint over the neighbouring characters. That exception is for display only — in the
+text font they are 0.
 
 ## Verification
 

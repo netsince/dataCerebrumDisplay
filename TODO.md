@@ -72,11 +72,11 @@
 > Currency Symbols 区块共 48 个码位，除 `€` 外都是 `₽ ₩ ₺ ₴ ₦ …` 这类；建议只补 `€`，
 > 其余按需。Letterlike Symbols 共 80 个，`™` 之外多为数学花体字母（`ℂ ℊ ℋ`），不建议做。
 
-## 3. 下一步：General Punctuation 剩下的 41 个
+## 3. General Punctuation 剩下的 41 个（✅ 已交付 38 个，3 个明确不做）
 
 这 41 个**不是漏画**，而是空白与不可见控制符。按类别处理：
 
-### 3.1 固定宽度空格（13 个）—— 需要「别名 + 自定义 advance」
+### 3.1 固定宽度空格（13 个）✅ 已交付
 
 现在别名只能共用目标字形的宽度，这批各自宽度不同，得给别名表加一个宽度覆盖字段。
 
@@ -96,11 +96,12 @@
 | `U+202F` | NARROW NO-BREAK SPACE | 1/5 em |
 | `U+205F` | MEDIUM MATHEMATICAL SPACE | 2/9 em |
 
-- [ ] 给 `ALIASES` 加宽度覆盖（`{码位: (目标码位, 宽度或 None)}`）
-- [ ] verify 增加一项：空格类别名的 advance 必须等于目标宽度
-- [ ] `U+2007` / `U+2008` 由 metrics 现场取值，不写死数字
+- [x] 给 `ALIASES` 加宽度覆盖（`{码位: (目标码位, 宽度或 None)}`）
+- [x] verify 增加 F 检查：不可见码位无轮廓、advance 等于表值、禁止码位缺席
+      （破坏性验证：改表不重建 → 红；手改产物 advance → 红）
+- [x] `U+2007` / `U+2008` 由 metrics 现场取值，不写死数字
 
-### 3.2 零宽与格式字符（25 个）—— 只做零宽别名，不画
+### 3.2 零宽与格式字符（25 个）✅ 已交付（共用一个空字形）
 
 `U+200B` ZWSP · `U+200C` ZWNJ · `U+200D` ZWJ · `U+200E/F` LRM/RLM ·
 `U+202A–202E` 双向嵌入/覆盖 · `U+2060` WORD JOINER · `U+2061–2064` 不可见算子 ·
@@ -113,7 +114,7 @@
 
 `U+2028` LINE SEPARATOR · `U+2029` PARAGRAPH SEPARATOR · `U+2065`（未分配）
 
-- [ ] 在 README / coverage 输出里标注为「按设计不做」，避免以后有人当成漏洞
+- [x] 在 README / coverage 输出里标注为「按设计不做」，并由 `UNENCODED` + F 检查强制
 
 ## 4. 下一步：Latin Extended-A（128 个）
 

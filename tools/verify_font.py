@@ -53,6 +53,22 @@ def set_weight(weight):
     WOFF2 = ROOT / "fonts" / (FAMILY_STEM + ".woff2")
     METRICS = ROOT / "fonts" / ("metrics.json" if weight == "regular"
                                 else "metrics-%s.json" % weight)
+
+
+def set_profile(profile):
+    """text=正常字体；debug=只含不可见码位的对照字体（独立 family 与数据表）。"""
+    global PROFILE, SOURCES, FAMILY_STEM, TTF, WOFF2, METRICS
+    PROFILE = profile
+    if profile == "debug":
+        FAMILY_STEM = "dataCerebrumDisplayDebug-Regular"
+        SOURCES = ROOT / "sources" / "controls"
+        TTF = ROOT / "fonts" / (FAMILY_STEM + ".ttf")
+        WOFF2 = ROOT / "fonts" / (FAMILY_STEM + ".woff2")
+        METRICS = ROOT / "fonts" / "metrics-debug.json"
+    else:
+        SOURCES = ROOT / "sources" / "glyphs"
+        set_weight(WEIGHT)
+PROFILE = "text"
 SOURCES = ROOT / "sources" / "glyphs"   # 字形数据表目录（可多张）
 REF_DIR = ROOT / "docs" / "reference"   # docs/reference/<数据表名>.png
 
@@ -105,11 +121,90 @@ def alias_targets(metrics):
 
 
 def expected_codepoints(metrics=None):
-    """字体应当覆盖的码位 = 源里的字形 + 合成的空格 + 别名码位。"""
-    want = set(source_entries()) | {0x20}
+    """字体应当覆盖的码位。
+
+    text ：源字形 + 合成的空格 + 别名码位 + 不可见码位（空格类与零宽格式符）
+    debug：只有源字形（它故意不含空格，也没有别名）
+    """
+    want = set(source_entries())
+    if PROFILE == "debug":
+        return want
+    want |= {0x20}
     if metrics:
         want |= set(alias_targets(metrics))
+        want |= {int(k, 16) for k in metrics.get("invisible", {})}
     return want
+
+
+def invisible_expectations():
+    """把构建用的表解成 {码位: advance}。
+
+    锚点（"和数字同宽"这类语义）在 text 字重里取字体自己的 advance；debug 字体没有
+    数字，就取 text 字重的 metrics —— 与构建时同一条回落规则。
+    这样表改了、字体没跟上，这里会红，而不是两边各写一份数字互相印证。
+    """
+    import build_font as B
+
+    if PROFILE == "debug":
+        ref = json.loads((ROOT / "fonts" / "metrics.json").read_text(encoding="utf-8"))
+
+        def advance_of(cp):
+            key = "%04X" % cp
+            if key not in ref["glyphs"]:
+                raise SystemExit("text 字重的 metrics 里没有锚点 U+%04X" % cp)
+            return ref["glyphs"][key]["advance"]
+
+        return B.invisible_advances(ref["font"]["units_per_em"], advance_of), B.UNENCODED
+
+    font = TTFont(str(TTF))
+    cmap = font.getBestCmap()
+    hmtx = font["hmtx"].metrics
+
+    def advance_of(cp):
+        if cp not in cmap:
+            raise SystemExit("锚点 U+%04X 不在字体里，无法解析不可见码位的宽度" % cp)
+        return hmtx[cmap[cp]][0]
+
+    try:
+        return B.invisible_advances(font["head"].unitsPerEm, advance_of), B.UNENCODED
+    finally:
+        font.close()
+
+
+def check_invisible(metrics):
+    """F. 不可见码位：必须无轮廓，advance 必须等于 INVISIBLE_SPACES/ZERO_WIDTH 的值。"""
+    font = TTFont(str(TTF))
+    cmap = font.getBestCmap()
+    hmtx = font["hmtx"].metrics
+    glyf = font["glyf"]
+    expect, unencoded = invisible_expectations()
+
+    if PROFILE == "debug":
+        # 对照字体：这些码位**应该**有可见方框，宽度按表（零宽项按墨迹，属显示例外）
+        for cp in sorted(expect):
+            if cp not in cmap:
+                fail("F: debug 字体缺 U+%04X" % cp)
+                continue
+            if expect[cp] > 0 and hmtx[cmap[cp]][0] != expect[cp]:
+                fail("F: debug U+%04X advance=%d，应为 %d"
+                     % (cp, hmtx[cmap[cp]][0], expect[cp]))
+        font.close()
+        return len(expect)
+
+    for cp, want in sorted(expect.items()):
+        if cp not in cmap:
+            fail("F: 缺不可见码位 U+%04X" % cp)
+            continue
+        name = cmap[cp]
+        if glyf[name].numberOfContours > 0:
+            fail("F: U+%04X(%s) 是不可见码位，却带了轮廓" % (cp, name))
+        if hmtx[name][0] != want:
+            fail("F: U+%04X advance=%d，应为 %d" % (cp, hmtx[name][0], want))
+    for cp in unencoded:
+        if cp in cmap:
+            fail("F: U+%04X 不该编码（%s）" % (cp, unencoded[cp]))
+    font.close()
+    return len(expect)
 
 
 def check_structure(metrics):
@@ -134,7 +229,9 @@ def check_structure(metrics):
     hmtx = font["hmtx"].metrics
     glyf = font["glyf"]
     aliases = alias_targets(metrics)
-    for cp in sorted(want):
+    # 不可见码位（空格类 + 零宽格式符）由 F 检查负责：它们本就该没有轮廓、宽度也有专门口径
+    invisible = {int(k, 16) for k in metrics.get("invisible", {})}
+    for cp in sorted(want - invisible):
         name = cmap.get(cp)
         adv, lsb = hmtx[name]
         if adv <= 0:
@@ -151,11 +248,12 @@ def check_structure(metrics):
             fail("A: U+%04X(%s) 墨迹宽度为 0" % (cp, name))
         if lsb != glyph.xMin:
             fail("A: U+%04X(%s) hmtx.lsb=%d 与 glyf.xMin=%d 不一致" % (cp, name, lsb, glyph.xMin))
-    # 名称
+    # 名称：debug 字体是独立 family
     names = font["name"].getDebugName
-    if names(1) != "dataCerebrum Display":
-        fail("A: name[1]=%r" % names(1))
-    if font["OS/2"].sCapHeight <= 0 or font["OS/2"].sxHeight <= 0:
+    want_family = "dataCerebrum Display Debug" if PROFILE == "debug" else "dataCerebrum Display"
+    if names(1) != want_family:
+        fail("A: name[1]=%r，应为 %r" % (names(1), want_family))
+    if PROFILE != "debug" and (font["OS/2"].sCapHeight <= 0 or font["OS/2"].sxHeight <= 0):
         fail("A: OS/2 cap/x height 未设置")
 
     # 许可证元数据：fnSPPL §3.3.2(c) 要求字体自带声明与可获取全文的 URL
@@ -513,10 +611,12 @@ def check_roundtrip(metrics):
     if ink < 30 * len(chars):
         fail("D: 整串渲染墨量异常 %d（%d 个字形）" % (ink, len(chars)))
 
-    blank = Image.new("L", (60, 60), 255)
-    ImageDraw.Draw(blank).text((10, 10), " ", font=font, fill=0)
-    if (np.array(blank) < 128).any():
-        fail("D: 空格有墨")
+    # 「空格不能有墨」只对包含 U+0020 的字体成立；debug 对照字体故意不含空格
+    if 0x20 in TTFont(str(TTF)).getBestCmap():
+        blank = Image.new("L", (60, 60), 255)
+        ImageDraw.Draw(blank).text((10, 10), " ", font=font, fill=0)
+        if (np.array(blank) < 128).any():
+            fail("D: 空格有墨")
 
     if not WOFF2.exists():
         fail("D: 缺少 woff2")
@@ -689,9 +789,13 @@ def main(argv=None):
     ap.add_argument("--dist", default=None, help="要校验的字体目录（默认 fonts/）")
     ap.add_argument("--weight", choices=("regular", "bold", "thin"), default="regular",
                     help="校验哪个字重（文件名与源字形偏移都跟着变）")
+    ap.add_argument("--profile", choices=("text", "debug"), default="text",
+                    help="text=正常字体；debug=只含不可见码位的对照字体")
     args = ap.parse_args(argv)
 
+    # 顺序要紧：set_profile 内部会按 profile 覆盖文件名，必须放在 set_weight 之后
     set_weight(args.weight)
+    set_profile(args.profile)
     if args.dist:
         global TTF, WOFF2, METRICS
         d = Path(args.dist)
@@ -706,9 +810,13 @@ def main(argv=None):
 
     check_rasterizer()
     check_structure(metrics)
+    invisible_count = check_invisible(metrics)
     ink = check_roundtrip(metrics)
     kern = check_kerning(metrics)
     rows = None if args.quick else check_sizes_and_shapes(metrics)
+    if rows == []:
+        fail("B/C: 没有可对照的字形——缺 docs/reference/*.png？先跑 build_all.ps1 生成参考渲染")
+        rows = None
 
     def bad(*prefixes):
         return any(f.split(":")[0].strip() in prefixes for f in failures)
@@ -739,6 +847,10 @@ def main(argv=None):
         out = make_compare_sheet(rows, ROOT / "docs" / "compare.png")
         print("   对照图    :", out)
     print("D 回归      :", mark("D"), " 整串墨量 %s" % (ink if ink else "-"))
+    print("F 不可见    :", mark("F"),
+          " %d 个码位：%s" % (invisible_count,
+                              "可见方框，宽度按表" if PROFILE == "debug"
+                              else "无轮廓，宽度按表（零宽项 advance=0）"))
     if kern:
         extra = ""
         if kern.get("shaped_err") is not None:

@@ -1,4 +1,4 @@
-### weight: regular
+### profile: text  weight: regular
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
@@ -8,12 +8,13 @@ C2 浏览器   : PASS  独立渲染器重叠率 最低 0.881 平均 0.983（粗�
    偏差最大  : '½' 0.64, '⁎' 0.63, '*' 0.63, '³' 0.62
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
 D 回归      : PASS  整串墨量 55489
+F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
 E 字距      : PASS  2095 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 121.8 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
 note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement
 
 全部通过
 
-### weight: bold
+### profile: text  weight: bold
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
@@ -23,13 +24,14 @@ C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
    偏差最大  : '©' 0.71, '®' 0.71, '‱' 0.70, '8' 0.66
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
 D 回归      : PASS  整串墨量 82879
+F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
 E 字距      : PASS  2249 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 113.0 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
 note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement
 note: B/C1/C1b 对照的是「bold 字重应有的几何」（母版偏移 +0.70）
 
 全部通过
 
-### weight: thin
+### profile: text  weight: thin
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
@@ -39,8 +41,25 @@ C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
    偏差最大  : '‱' 0.67, '‰' 0.67, '³' 0.62, '0' 0.61
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
 D 回归      : PASS  整串墨量 41778
+F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
 E 字距      : PASS  2201 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 123.0 单位（下限 40），HarfBuzz 实测宽度偏差 0 单位
 note: C1b/C2 参考图：basic-latin, general-punctuation, latin-1-supplement
 note: B/C1/C1b 对照的是「thin 字重应有的几何」（母版偏移 -0.50）
+
+全部通过
+
+### profile: debug  weight: regular
+==========================================================================
+S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
+A 结构      : PASS
+B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），38 字形
+C1 轮廓     : PASS  与源字形的最大偏差 0.50 单位（上限 2.00），IoU 最低 0.9684
+C2 浏览器   : PASS  独立渲染器重叠率 最低 0.892 平均 0.976（粗粒度交叉校验）
+   偏差最大  : '\u2062' 0.50, '\u206d' 0.47, '\u206c' 0.47, '\u206f' 0.43
+   对照图    : G:\shorturl\dc-display-font\docs\compare.png
+D 回归      : PASS  整串墨量 1237
+F 不可见    : PASS  38 个码位：可见方框，宽度按表
+note: 没有 kern 表（--kern off 构建）
+note: C1b/C2 参考图：gp-invisible
 
 全部通过

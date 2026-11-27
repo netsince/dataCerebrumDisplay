@@ -40,7 +40,8 @@ def load_codepoints():
     m = json.loads(METRICS.read_text(encoding="utf-8"))
     cps = {int(k, 16) for k in m["glyphs"]}
     cps.add(0x20)          # 空格是合成的，metrics 里没有条目
-    cps |= {int(k, 16) for k in m.get("aliases", {})}   # 别名码位（如 NBSP → 空格）
+    cps |= {int(k, 16) for k in m.get("aliases", {})}    # 别名码位（如 NBSP → 空格）
+    cps |= {int(k, 16) for k in m.get("invisible", {})}  # 不可见码位（空格 / 格式控制符）
     return cps, m
 
 

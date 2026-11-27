@@ -15,15 +15,19 @@ PY ?= python3
 all: fonts verify specimen
 
 weights := regular bold thin
+targets := text/regular text/bold text/thin debug/regular
 
 fonts:
 	@for w in $(weights); do $(PY) tools/build_font.py --weight $$w || exit 1; done
+	@$(PY) tools/build_font.py --profile debug
 
 import:
 	$(PY) tools/import_sheet.py
 
 verify:
-	@for w in $(weights); do $(PY) tools/verify_font.py --weight $$w || exit 1; done
+	@for t in $(targets); do \
+	  $(PY) tools/verify_font.py --profile $${t%/*} --weight $${t#*/} || exit 1; \
+	done
 
 specimen:
 	$(PY) tools/specimen.py

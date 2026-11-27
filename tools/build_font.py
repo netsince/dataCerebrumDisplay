@@ -390,10 +390,70 @@ def add_gpos_kerning(font, kern_chars):
     addOpenTypeFeaturesFromString(font, "\n".join(lines))
 
 
-# 码位别名：这些码位没有自己的轮廓，直接复用已有字形（cmap 一对多）。
+# 码位别名：没有自己的轮廓，直接复用已有字形（cmap 一对多）。
+# 值 = (目标码位, advance 覆盖)；advance 覆盖为 None 时沿用目标字形自己的宽度。
 ALIASES = {
-    0x00A0: 0x0020,   # NO-BREAK SPACE → 空格
+    0x00A0: (0x0020, None),   # NO-BREAK SPACE —— 与空格同宽
 }
+
+# ------------------------------------------------------------- 不可见码位
+#
+# 这批码位**没有轮廓**，但有宽度。宽度只能有一个来源：下面这三张表。
+#   * 主字体：把它们做成"空字形 + 声明宽度"
+#   * debug 字体：同一批码位画成可见方框，advance 仍取自这里
+# 所以两份产物不可能各写一套数字。
+#
+# 两种写法：("em", 比例) 按 UPM 折算；("glyph", 码位) 与某个字形的 advance 一致。
+INVISIBLE_SPACES = {
+    0x2000: ("em", 0.5),        # EN QUAD
+    0x2001: ("em", 1.0),        # EM QUAD
+    0x2002: ("em", 0.5),        # EN SPACE
+    0x2003: ("em", 1.0),        # EM SPACE
+    0x2004: ("em", 1.0 / 3.0),  # THREE-PER-EM SPACE
+    0x2005: ("em", 0.25),       # FOUR-PER-EM SPACE
+    0x2006: ("em", 1.0 / 6.0),  # SIX-PER-EM SPACE
+    0x2007: ("glyph", 0x0030),  # FIGURE SPACE —— 语义就是"和数字同宽"
+    0x2008: ("glyph", 0x002E),  # PUNCTUATION SPACE ——"和句点同宽"
+    0x2009: ("em", 0.2),        # THIN SPACE
+    0x200A: ("em", 0.075),      # HAIR SPACE
+    0x202F: ("em", 0.15),       # NARROW NO-BREAK SPACE
+    0x205F: ("em", 2.0 / 9.0),  # MEDIUM MATHEMATICAL SPACE
+}
+
+# 零宽格式控制符：无轮廓、advance = 0，共用同一个空字形
+ZERO_WIDTH_CONTROLS = (
+    0x200B, 0x200C, 0x200D, 0x200E, 0x200F,
+    0x202A, 0x202B, 0x202C, 0x202D, 0x202E,
+    0x2060, 0x2061, 0x2062, 0x2063, 0x2064,
+    0x2066, 0x2067, 0x2068, 0x2069,
+    0x206A, 0x206B, 0x206C, 0x206D, 0x206E, 0x206F,
+)
+
+# 明确不编码的码位：分隔符是换行语义，不是字形；2065 是未分配码位（编码它等于抢占标准）
+UNENCODED = {
+    0x2028: "LINE SEPARATOR：换行语义，不做字形",
+    0x2029: "PARAGRAPH SEPARATOR：同上",
+    0x2065: "未分配码位，不编码",
+}
+
+
+def invisible_advances(upm, advance_of):
+    """把上面三张表解成 {码位: advance 字体单位}。
+
+    advance_of(cp) 由调用方提供（构建时取本次构建的 advances，校验时取字体里的 hmtx），
+    这样"和数字同宽"这类语义两边算出来必然一致。
+    """
+    out = {}
+    for cp, (kind, val) in INVISIBLE_SPACES.items():
+        if kind == "em":
+            out[cp] = otRound(val * upm)
+        elif kind == "glyph":
+            out[cp] = advance_of(val)
+        else:  # pragma: no cover - 表写错时立刻炸
+            raise SystemExit("INVISIBLE_SPACES[%04X] 的来源未知: %r" % (cp, kind))
+    for cp in ZERO_WIDTH_CONTROLS:
+        out[cp] = 0
+    return out
 
 
 def glyph_name(cp):
@@ -513,12 +573,14 @@ def repo_path(path, root):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="SVG glyph sheets -> TrueType font")
     root = Path(__file__).resolve().parent.parent
-    ap.add_argument("--svg", nargs="+", default=[str(root / "sources" / "glyphs")],
-                    help="字形表：文件、目录或若干个路径（目录则读其中所有 *.svg）")
+    ap.add_argument("--svg", nargs="+", default=None,
+                    help="字形表：文件、目录或若干路径（默认 sources/glyphs；debug 用 sources/controls）")
     ap.add_argument("--out", default=str(root / "fonts"))
     ap.add_argument("--sheet-id", default=None,
                     help="只读某个容器内的字形（默认全文档扫描 <g id=\"uXXXX\">）")
     ap.add_argument("--upm", type=int, default=UPM)
+    ap.add_argument("--profile", choices=("text", "debug"), default="text",
+                    help="text=正常字体；debug=只含不可见码位、把它们画成可见方框的对照字体")
     ap.add_argument("--weight", choices=tuple(WEIGHTS), default="regular",
                     help="字重：regular 是母版，thin/bold 由均匀偏移派生")
     ap.add_argument("--weight-delta", type=float, default=None,
@@ -542,6 +604,16 @@ def main(argv=None):
 
     # 可重复构建：fontTools 的 timestampNow() 认 SOURCE_DATE_EPOCH
     os.environ.setdefault("SOURCE_DATE_EPOCH", str(BUILD_EPOCH))
+
+    debug = args.profile == "debug"
+    if args.svg is None:
+        args.svg = [str(root / "sources" / ("controls" if debug else "glyphs"))]
+    family = FAMILY + " Debug" if debug else FAMILY
+    if debug:
+        # 对照字体只有一套字重；这批码位之间的 kerning 也没有意义
+        if args.weight != "regular":
+            raise SystemExit("debug 字体只支持 regular 字重")
+        args.kern = "off"
 
     scale = args.upm / EM_UNITS
     entries, sheets = G.load_sheets(args.svg, args.sheet_id)
@@ -576,8 +648,9 @@ def main(argv=None):
     advances[".notdef"] = 500
 
     space_name = glyph_name(0x20)
-    glyphs[space_name] = TTGlyphPen(None).glyph()
-    advances[space_name] = args.space
+    if not debug:
+        glyphs[space_name] = TTGlyphPen(None).glyph()
+        advances[space_name] = args.space
 
     for entry in entries:
         name = glyph_name(entry.codepoint)
@@ -610,19 +683,85 @@ def main(argv=None):
         advances[name] = advance
         metrics[entry.codepoint] = dict(info, name=name, advance=advance, rsb=rsb)
 
-    order = [".notdef", space_name] + [glyph_name(g.codepoint) for g in entries]
+    order = [".notdef"] + ([] if debug else [space_name]) + \
+        [glyph_name(g.codepoint) for g in entries]
 
     # cmap：空格 + 字形表里的全部码位
-    cmap = {0x20: space_name}
+    cmap = {} if debug else {0x20: space_name}
     cmap.update({g.codepoint: glyph_name(g.codepoint) for g in entries})
-    for src, dst in ALIASES.items():
+
+    # ---- 不可见码位 -------------------------------------------------------
+    # 宽度唯一来源是 INVISIBLE_SPACES / ZERO_WIDTH_CONTROLS 两张表：
+    #   正常字体：这些码位做成"空字形 + 声明宽度"（同宽的零宽控制符共用一个字形）
+    #   debug 字体：字形是设计稿画的可见方框，空格类 advance 仍取同表
+    #
+    # "和数字同宽"这类语义需要拿到数字的 advance；debug 字体里没有数字，所以回落到
+    # text 字重的 metrics 记录（text 是 canon，debug 只是它的显示对照）。
+    reference = None
+    if debug:
+        ref_path = Path(args.out) / "metrics.json"
+        if not ref_path.exists():
+            raise SystemExit("debug profile 需要先构建 text 字重（找不到 %s）" % ref_path)
+        reference = json.loads(ref_path.read_text(encoding="utf-8"))
+
+    def advance_of(cp):
+        name = glyph_name(cp)
+        if name in advances:
+            return advances[name]
+        key = "%04X" % cp
+        ref_glyphs = (reference or {}).get("glyphs", {})
+        if key in ref_glyphs:
+            return ref_glyphs[key]["advance"]
+        raise SystemExit("无法确定 U+%04X 的 advance：本次构建没有它，text 字重里也没有记录" % cp)
+
+    invisible = invisible_advances(args.upm, advance_of)
+    zero_name = "zerowidth"
+    if not debug:
+        glyphs[zero_name] = TTGlyphPen(None).glyph()
+        advances[zero_name] = 0
+        order.append(zero_name)
+    for cp in sorted(invisible):
+        if cp in cmap:
+            if debug:
+                continue                      # debug：设计稿已经画了这个码位
+            raise SystemExit("U+%04X 既有轮廓又在不可见表里，二者只能选一" % cp)
+        adv = invisible[cp]
+        if adv == 0 and not debug:
+            cmap[cp] = zero_name              # 零宽控制符共用一个空字形
+            continue
+        name = glyph_name(cp)
+        glyphs[name] = TTGlyphPen(None).glyph()
+        advances[name] = adv
+        order.append(name)
+        cmap[cp] = name
+
+    if debug:
+        # 空格类：宽度是设计数据，advance 取表。
+        for cp in sorted(invisible):
+            if cp in cmap and invisible[cp] > 0:
+                advances[cmap[cp]] = invisible[cp]
+        # 零宽控制符在对照字体里画成了方框：给它们墨迹宽度，否则方框会压在相邻字符上。
+        # 这是**仅限显示**的例外——真实排版下它们宽度仍是 0（表里写的就是 0）。
+
+    for src, (dst, adv) in sorted(ALIASES.items()):
+        if debug:
+            continue
         if src in cmap:
             raise SystemExit("U+%04X 已有轮廓，不能同时做别名" % src)
         if dst not in cmap:
             raise SystemExit("别名目标 U+%04X 不存在" % dst)
-        cmap[src] = cmap[dst]
-    if ALIASES:
-        print("aliases: " + ", ".join("U+%04X→U+%04X" % kv for kv in sorted(ALIASES.items())))
+        same = adv is None or adv == advances[cmap[dst]]
+        if not same:
+            name = glyph_name(src)
+            glyphs[name] = TTGlyphPen(None).glyph()
+            advances[name] = adv
+            order.append(name)
+            cmap[src] = name
+        else:
+            cmap[src] = cmap[dst]             # 同宽才能共用字形
+    if not debug:
+        print("invisible: %d 个码位（空格类 %d + 零宽 %d）"
+              % (len(invisible), len(INVISIBLE_SPACES), len(ZERO_WIDTH_CONTROLS)))
 
     # 许可证文本（写进 name ID 13）。
     # 注意：name 表字符串存储的偏移是 uint16，Windows 记录用 UTF-16、再配一份 Mac 记录，
@@ -652,8 +791,8 @@ def main(argv=None):
     print(f"license    : {embedded_mode}（name ID 13，{len(license_text)} 字符）")
 
     # 全局度量由轮廓实测得出，不写死
-    cap_height = metrics[ord("H")]["box_font"][3]
-    x_height = metrics[ord("x")]["box_font"][3]
+    cap_height = metrics[ord("H")]["box_font"][3] if ord("H") in metrics else 0
+    x_height = metrics[ord("x")]["box_font"][3] if ord("x") in metrics else 0
     ascender_ink = max(m["box_font"][3] for m in metrics.values())
     descender_ink = min(m["box_font"][1] for m in metrics.values())
 
@@ -666,12 +805,12 @@ def main(argv=None):
                              descent=-(otRound(-descender_ink) if -descender_ink > DESCENDER else DESCENDER),
                              lineGap=0)
     fb.setupNameTable({
-        "familyName": FAMILY,
+        "familyName": family,
         "styleName": style,
-        "uniqueFontIdentifier": "%s %s; 1.000; DCRB" % (FAMILY, style),
-        "fullName": "%s %s" % (FAMILY, style),
+        "uniqueFontIdentifier": "%s %s; 1.000; DCRB" % (family, style),
+        "fullName": "%s %s" % (family, style),
         "version": VERSION,
-        "psName": FAMILY.replace(" ", "") + "-" + style,
+        "psName": family.replace(" ", "") + "-" + style,
         "copyright": COPYRIGHT,
         "licenseDescription": license_text,
         "licenseInfoURL": args.license_url,
@@ -694,8 +833,8 @@ def main(argv=None):
         achVendID="DCRB",
         ulUnicodeRange1=1,      # Basic Latin
         ulCodePageRange1=1,     # Latin-1
-        usFirstCharIndex=0x20,
-        usLastCharIndex=0x7E,
+        usFirstCharIndex=min(cmap),      # 实测，不写死
+        usLastCharIndex=max(cmap),
         usDefaultChar=0,        # .notdef
         usBreakChar=0x20,       # 空格是断词字符
         usMaxContext=1,
@@ -736,7 +875,8 @@ def main(argv=None):
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    ttf_path = out_dir / (FAMILY.replace(" ", "") + "-" + style + ".ttf")
+    stem = family.replace(" ", "") + "-" + style
+    ttf_path = out_dir / (stem + ".ttf")
     save_replacing(fb, ttf_path)
     fb.font.flavor = "woff2"
     woff2_path = ttf_path.with_suffix(".woff2")
@@ -752,7 +892,13 @@ def main(argv=None):
         ],
         "coverage": {"codepoints": len(cmap),
                      "first": min(cmap), "last": max(cmap)},
-        "aliases": {"%04X" % src: cmap[dst] for src, dst in sorted(ALIASES.items())},
+        # 别名 = 与他人共用字形的码位；invisible = 没有轮廓但有宽度的码位。
+        # 两者的宽度都从 INVISIBLE_SPACES / ZERO_WIDTH_CONTROLS 派生，这里只是记录结果。
+        "aliases": {"%04X" % src: {"glyph": cmap[src], "advance": advances[cmap[src]]}
+                    for src in sorted(ALIASES) if not debug},
+        "invisible": {"%04X" % cp: advances[cmap[cp]]
+                      for cp in sorted(invisible) if cp in cmap},
+        "unencoded": {"%04X" % cp: why for cp, why in sorted(UNENCODED.items())},
         "license": {
             "name": LICENSE_NAME,
             "url": args.license_url,
@@ -799,8 +945,14 @@ def main(argv=None):
             for cp, m in sorted(metrics.items())
         },
     }
-    metrics_path = out_dir / ("metrics.json" if args.weight == "regular"
-                              else "metrics-%s.json" % args.weight)
+    # debug 字体另存一份：不能覆盖 text 字重的 metrics（那是宽度语义的 canon，
+    # debug 自己解析 "和数字同宽" 时还要读它）
+    if debug:
+        metrics_path = out_dir / "metrics-debug.json"
+    elif args.weight == "regular":
+        metrics_path = out_dir / "metrics.json"
+    else:
+        metrics_path = out_dir / ("metrics-%s.json" % args.weight)
     metrics_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8", newline="\n")
