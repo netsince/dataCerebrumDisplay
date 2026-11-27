@@ -8,7 +8,7 @@ Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
 into the OS, load in a browser, or feed to a subtitle renderer.
 
 ```text
-CHARACTERS  U+0020 .. U+214F     380 code points
+CHARACTERS  U+0020 .. U+214F     413 code points
 FAMILY      dataCerebrum Display (+ " Display Debug")
 WEIGHTS     Thin / Regular / Bold
 FORMATS     TrueType (.ttf), WOFF2 (.woff2)
@@ -18,10 +18,10 @@ SPACING     proportional, optical side bearings + computed kerning
 
 ![Specimen](docs/specimen.png)
 
-Coverage today: Basic Latin, Latin-1 Supplement, General Punctuation and
-Letterlike Symbols — 380 code points, including accented letters, typographic
-quotes and dashes, currency, the invisible spacing/format characters, and the
-technical letterlike set (`™ ℃ № ™ ℂ ℊ ℓ № ⅓`-style symbols, double-struck
+Coverage today: Basic Latin, Latin-1 Supplement, General Punctuation, Currency
+Symbols and Letterlike Symbols — 413 code points, including accented letters,
+typographic quotes and dashes, the full assigned currency set (`€ £ ¥ ₹ ₽ ₿ ₺ ₴`
+…), the invisible spacing/format characters, and the technical letterlike set (`™ ℃ № ™ ℂ ℊ ℓ № ⅓`-style symbols, double-struck
 capitals, degree/ohm/angstrom signs). What comes next (Latin Extended-A, the
 monospaced terminal set) and the codepoint-by-codepoint checklist live in
 [TODO.md](TODO.md); `python tools/coverage.py` reports what the binaries
@@ -215,10 +215,13 @@ Spaces and format controls have no outline, but they do have a width. 38 are enc
 | zero-width controls | U+200B–200F, 202A–202E, 2060–2064, 2066–206F | none | 0, sharing one empty glyph |
 | no-break space | U+00A0 | none | same as space |
 
-Three codepoints are deliberately **not** encoded: `U+2028` and `U+2029` are line and
-paragraph separators (line-breaking semantics, not shapes), and `U+2065` is unassigned
-— encoding it would squat on future standard space. The build refuses them
-(`UNENCODED`) and verification fails if they ever show up in the cmap.
+Seven codepoints are deliberately **not** encoded: `U+2028` and `U+2029` are line and
+paragraph separators (line-breaking semantics, not shapes), and `U+2065`, `U+20C1`–`U+20C4`
+are unassigned — encoding those would squat on future standard space. Two independent
+gates enforce it: `import_sheet --assigned-only` drops unassigned codepoints while
+extracting (design sheets often draw placeholder marks for the empty slots), and
+`UNENCODED` makes the build refuse them; verification fails if they ever show up in
+the cmap.
 
 The width table is the single source: it drives the text font's advances and the debug
 build alike, and verification recomputes the expected values from it before comparing

@@ -9,7 +9,7 @@
 把它们编译成可安装、可上网页、可喂给字幕软件的轮廓字体。
 
 ```text
-字符集      U+0020 .. U+214F     380 个码位
+字符集      U+0020 .. U+214F     413 个码位
 字族        dataCerebrum Display（另有 " Display Debug"）
 字重        Thin / Regular / Bold
 格式        TrueType (.ttf)、WOFF2 (.woff2)
@@ -19,9 +19,9 @@
 
 ![样张](docs/specimen.png)
 
-目前覆盖 Basic Latin、Latin-1 Supplement、General Punctuation 与 Letterlike
-Symbols——380 个码位，包含带重音字母、排版引号与破折号、货币符号、不可见的间距/
-格式字符，以及技术排版用的字母类符号（`™ ℃ № ℂ ℊ ℓ`、双线大写、Å/Ω/K 那批）。接下来要加哪些区块
+目前覆盖 Basic Latin、Latin-1 Supplement、General Punctuation、Currency Symbols
+与 Letterlike Symbols——413 个码位，包含带重音字母、排版引号与破折号、全部已分配的
+货币符号（`€ £ ¥ ₹ ₽ ₿ ₺ ₴`…）、不可见的间距/格式字符，以及技术排版用的字母类符号（`™ ℃ № ℂ ℊ ℓ`、双线大写、Å/Ω/K 那批）。接下来要加哪些区块
 （Latin Extended-A、等宽终端字符集）以及逐码位清单都在 [TODO.md](TODO.md)；
 当前二进制里到底有什么，跑 `python tools/coverage.py` 看。
 
@@ -193,9 +193,10 @@ python tools/build_font.py --spacing mono --mono-cell 680  # 等宽
 | 零宽控制符 | U+200B–200F, 202A–202E, 2060–2064, 2066–206F | 无 | 0，共用一个空字形 |
 | 不换行空格 | U+00A0 | 无 | 与空格同宽 |
 
-三个码位**明确不编码**：`U+2028`/`U+2029` 是行/段分隔符（换行语义，不是形状），
-`U+2065` 是未分配码位——编码它等于抢占将来的标准。构建会拒绝（`UNENCODED`），
-校验发现它们出现在 cmap 里就报错。
+七个码位**明确不编码**：`U+2028`/`U+2029` 是行/段分隔符（换行语义，不是形状），
+`U+2065`、`U+20C1`–`U+20C4` 是未分配码位——编码它们等于抢占将来的标准。两道独立闸门：
+`import_sheet --assigned-only` 在抽取时按 Unicode 数据丢弃未分配码位（设计稿常给这些
+空槽也画占位图形），`UNENCODED` 让构建再拒一次；校验发现它们出现在 cmap 里就报错。
 
 宽度表是唯一来源：文字字体的 advance 与 debug 构建都取它，校验再按表复算并与二进制比对，
 所以"表改了、字体没重建"会被抓住（`F: U+2003 advance=1000，应为 900`）。

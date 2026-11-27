@@ -320,8 +320,9 @@ def apply_weight(entries, weight):
     WEIGHT_NAME = weight
     spec = WEIGHTS[weight]
     target = spec["delta"]
-    if target == 0:
-        return entries, {"name": weight, "delta": 0.0, "reduced": {}}
+    # 即使 delta 为 0 也要解算一次：设计稿里有些字形用互相重叠的 path 画（₥ = m + 横笔），
+    # 并集解算会去掉重叠处的内部边。构建与校验必须用同一套解算结果比轮廓，否则量出来的是
+    # 「两种表示法的差异」而不是几何误差。
 
     # 规范等价组（Å/ANGSTROM、K/KELVIN）必须共享同一套字重处理：同形是硬要求，
     # 所以这里把逐字形覆盖表按组展开，表里若对同组给了不同值就直接报错。
@@ -341,7 +342,7 @@ def apply_weight(entries, weight):
         delta, shrunk = safe_weight_delta(entry, target, overrides)
         if shrunk:
             reduced["%04X" % entry.codepoint] = round(delta, 3)
-        shapes = G.offset_shapes(entry.shapes, delta) if delta else G.offset_shapes(entry.shapes, 0.0)
+        shapes = G.offset_shapes(entry.shapes, delta)
         if not shapes:
             raise SystemExit("U+%04X 在 %s 字重下偏移为空" % (entry.codepoint, weight))
         out.append(G.SheetGlyph(entry.codepoint, shapes, entry.placement, entry.sheet))
@@ -451,11 +452,17 @@ ZERO_WIDTH_CONTROLS = (
     0x206A, 0x206B, 0x206C, 0x206D, 0x206E, 0x206F,
 )
 
-# 明确不编码的码位：分隔符是换行语义，不是字形；2065 是未分配码位（编码它等于抢占标准）
+# 明确不编码的码位：分隔符是换行语义，不是字形；未分配码位编码进去等于抢占未来的标准。
+# （样张里常给这些码位也画了占位图形——import_sheet --assigned-only 在抽取时就丢掉 Cn，
+#   这里再拦一次，两条路都不许它们进来。）
 UNENCODED = {
     0x2028: "LINE SEPARATOR：换行语义，不做字形",
     0x2029: "PARAGRAPH SEPARATOR：同上",
     0x2065: "未分配码位，不编码",
+    0x20C1: "未分配码位，不编码",
+    0x20C2: "未分配码位，不编码",
+    0x20C3: "未分配码位，不编码",
+    0x20C4: "未分配码位，不编码",
 }
 
 

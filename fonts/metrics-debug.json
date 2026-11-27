@@ -56,7 +56,11 @@
   "unencoded": {
     "2028": "LINE SEPARATOR：换行语义，不做字形",
     "2029": "PARAGRAPH SEPARATOR：同上",
-    "2065": "未分配码位，不编码"
+    "2065": "未分配码位，不编码",
+    "20C1": "未分配码位，不编码",
+    "20C2": "未分配码位，不编码",
+    "20C3": "未分配码位，不编码",
+    "20C4": "未分配码位，不编码"
   },
   "license": {
     "name": "font.netSince.com Project Public License (fnSPPL) Version 1",
@@ -93,8 +97,8 @@
       32,
       8303
     ],
-    "ttf_bytes": 5248,
-    "woff2_bytes": 2100
+    "ttf_bytes": 5240,
+    "woff2_bytes": 2128
   },
   "kerning": {
     "enabled": false,
@@ -394,7 +398,7 @@
         520,
         520
       ],
-      "contours": 4,
+      "contours": 1,
       "name": "uni200D"
     },
     "200E": {
@@ -415,7 +419,7 @@
         440,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni200E"
     },
     "200F": {
@@ -436,7 +440,7 @@
         405,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni200F"
     },
     "202A": {
@@ -604,7 +608,7 @@
         520,
         600
       ],
-      "contours": 3,
+      "contours": 1,
       "name": "uni2060"
     },
     "2061": {
@@ -646,7 +650,7 @@
         287,
         459
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni2062"
     },
     "2063": {
@@ -835,7 +839,7 @@
         539,
         640
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni206C"
     },
     "206D": {

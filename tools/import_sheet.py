@@ -119,9 +119,18 @@ def main(argv=None):
     ap.add_argument("--container", nargs="+", default=["ascii-glyphs"],
                     help="样张里装字形的容器 id，可给多个（留空 = 全文档扫描）")
     ap.add_argument("--columns", type=int, default=16, help="数据表每行放几个字形")
+    ap.add_argument("--assigned-only", action="store_true",
+                    help="丢弃 Unicode 未分配的码位（Cn）——编码它们等于抢占未来标准")
     args = ap.parse_args(argv)
 
     items, defs = extract(args.source, args.container or None)
+
+    if args.assigned_only:
+        import unicodedata as ud
+        dropped = [(cp, el) for cp, el in items if ud.category(chr(cp)) == "Cn"]
+        items = [(cp, el) for cp, el in items if ud.category(chr(cp)) != "Cn"]
+        if dropped:
+            print("丢弃未分配码位: %s" % ", ".join("U+%04X" % cp for cp, _ in dropped))
     tree, width, height = build_sheet(items, Path(args.output).name, args.columns, defs)
 
     out = Path(args.output)

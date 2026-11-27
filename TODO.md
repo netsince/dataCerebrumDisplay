@@ -1,7 +1,7 @@
 # TODO — 字符集路线图
 
-已交付：**Basic Latin**、**Latin-1 Supplement**、**General Punctuation**、**Letterlike
-Symbols** —— 380 个码位；
+已交付：**Basic Latin**、**Latin-1 Supplement**、**General Punctuation**、**Currency
+Symbols**、**Letterlike Symbols** —— 413 个码位；
 **Thin / Regular / Bold 三个字重**（Regular 为母版，另两个由轮廓均匀偏移派生）。
 实时数字用 `python tools/coverage.py` 查看（读 `fonts/metrics.json`，不从本文档手抄）。
 
@@ -14,7 +14,7 @@ Symbols** —— 380 个码位；
 | Basic Latin | `U+0020–007E` | 95 | 95 | ✅ | `basic-latin.svg` |
 | Latin-1 Supplement | `U+00A0–00FF` | 96 | 96（95 轮廓 + NBSP 别名） | ✅ | `latin-1-supplement.svg` |
 | General Punctuation | `U+2000–206F` | 112 | 71 | ✅ 可见字形全有（余 41 见 §3） | `general-punctuation.svg` |
-| Currency Symbols | `U+20A0–20CF` | 48 | 0 | ⬜ 至少补 `€` | — |
+| Currency Symbols | `U+20A0–20CF` | 48（已分配 33） | 33 | ✅ 已分配的全有 | `currency-symbols.svg` |
 | Letterlike Symbols | `U+2100–214F` | 80 | 80 | ✅ | `letterlike-symbols.svg` |
 | Latin Extended-A | `U+0100–017F` | 128 | 0 | ⬜ 组件大半可复用 | — |
 | Box Drawing | `U+2500–257F` | 128 | 0 | ⬜ 需等宽变体 | — |
@@ -68,14 +68,14 @@ Symbols** —— 380 个码位；
 - [x] **传统 kern 表容量守卫**：字对多到撑爆它的 16 位长度字段时自动只写 GPOS
 - [x] **C2 亚像素细化方向修正**（掩膜位移 vs 窗口位移搞反了），`⁜` 从 0.834 → 0.881
 
-## 2. 下一步：补两个符号（最小改动）
+## 2. 单个符号（✅ 已交付）
 
-- [ ] `U+20AC` `€` EURO —— 由 `C` + 双横笔（Currency Symbols 区块开张）
+- [x] `U+20AC` `€` EURO —— 随 Currency Symbols 整块交付
 - [x] `U+2122` `™` TRADE MARK —— 随 Letterlike Symbols 整块交付
 - [ ] 顺手核对：`¤`（已在 Latin-1）与 `¢ £ ¥ €` 的横笔位置/粗细是否一致
 
-> Currency Symbols 区块共 48 个码位，除 `€` 外都是 `₽ ₩ ₺ ₴ ₦ …` 这类；建议只补 `€`，
-> 其余按需。Letterlike Symbols 共 80 个，`™` 之外多为数学花体字母（`ℂ ℊ ℋ`），不建议做。
+> 两个区块最终都是整块交付：Currency Symbols 的 33 个已分配码位（`₽ ₩ ₺ ₴ ₦ ₿ ₹…`）
+> 与 Letterlike Symbols 的 80 个全在。剩余 15 个货币码位是 Unicode 未分配槽位，不编码。
 
 ## 3. General Punctuation 剩下的 41 个（✅ 已交付 38 个，3 个明确不做）
 

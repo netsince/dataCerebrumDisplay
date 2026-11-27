@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import unicodedata as ud
 import sys
 from pathlib import Path
 
@@ -25,13 +26,18 @@ BLOCKS = [
     ("Latin-1 Supplement", 0x00A0, 0x00FF, "已交付"),
     ("Latin Extended-A", 0x0100, 0x017F, "下一步"),
     ("General Punctuation", 0x2000, 0x206F, "已交付"),
-    ("Currency Symbols", 0x20A0, 0x20CF, "下一步"),
+    ("Currency Symbols", 0x20A0, 0x20CF, "已交付"),
     ("Letterlike Symbols", 0x2100, 0x214F, "已交付"),
     ("Arrows", 0x2190, 0x21FF, "T3 等宽"),
     ("Box Drawing", 0x2500, 0x257F, "T3 等宽"),
     ("Block Elements", 0x2580, 0x259F, "T3 等宽"),
     ("Geometric Shapes", 0x25A0, 0x25FF, "T3 等宽"),
 ]
+
+
+def assigned_count(lo, hi):
+    """区块里真正被 Unicode 分配的码位数（排除 Cn）。"""
+    return sum(1 for cp in range(lo, hi + 1) if ud.category(chr(cp)) != "Cn")
 
 
 def load_codepoints():
@@ -55,7 +61,7 @@ def show(chars):
           % (font["spacing"], font["bearings"], len(m["kerning"]["pairs"])))
     print()
 
-    header = "%-24s %-14s %6s %6s %5s  %s" % ("区块", "范围", "已覆盖", "区块码位", "占比", "计划")
+    header = "%-24s %-14s %8s %8s %5s  %s" % ("区块", "范围", "已覆盖/已分配", "区块码位", "占比", "计划")
     print(header)
     print("-" * len(header))
 
@@ -64,10 +70,16 @@ def show(chars):
         inside = sorted(cp for cp in cps if lo <= cp <= hi)
         claimed.update(inside)
         total = hi - lo + 1
-        ratio = "%3.0f%%" % (100.0 * len(inside) / total)
-        state = "满" if len(inside) == total else ("—" if not inside else "缺 %d" % (total - len(inside)))
-        print("%-24s U+%04X..U+%04X %6d %6d %5s  %s %s"
-              % (name, lo, hi, len(inside), total, ratio, plan, state))
+        assigned = assigned_count(lo, hi)
+        # 分母用「已分配码位」：未分配码位在 Unicode 里是空的，不该算成缺口
+        ratio = "%3.0f%%" % (100.0 * len(inside) / assigned) if assigned else "—"
+        unassigned = total - assigned
+        if len(inside) == assigned and assigned:
+            state = "满" + ("（另有 %d 个未分配）" % unassigned if unassigned else "")
+        else:
+            state = "—" if not inside else "缺 %d" % (assigned - len(inside))
+        print("%-24s U+%04X..U+%04X %8s %8d %5s  %s %s"
+              % (name, lo, hi, "%d/%d" % (len(inside), assigned), total, ratio, plan, state))
         if chars and inside:
             print("    " + " ".join("%s(%04X)" % (chr(c), c) for c in inside))
 

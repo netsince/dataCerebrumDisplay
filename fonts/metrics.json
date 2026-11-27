@@ -7,6 +7,11 @@
       "sha256": "6ea835050247ba15bf2dd393e9fdef2db1077cdce9bfc4c49ced1145b612fd0b"
     },
     {
+      "path": "sources/glyphs/currency-symbols.svg",
+      "glyphs": 33,
+      "sha256": "90c536ea1f564943be7395252ca865425f12591c16175f7c928ccbe337618792"
+    },
+    {
       "path": "sources/glyphs/general-punctuation.svg",
       "glyphs": 71,
       "sha256": "40de18e763c0ed7e4626cd140b474dd484db4689312d0b72017950672604cceb"
@@ -23,7 +28,7 @@
     }
   ],
   "coverage": {
-    "codepoints": 380,
+    "codepoints": 413,
     "first": 32,
     "last": 8527
   },
@@ -76,7 +81,11 @@
   "unencoded": {
     "2028": "LINE SEPARATOR：换行语义，不做字形",
     "2029": "PARAGRAPH SEPARATOR：同上",
-    "2065": "未分配码位，不编码"
+    "2065": "未分配码位，不编码",
+    "20C1": "未分配码位，不编码",
+    "20C2": "未分配码位，不编码",
+    "20C3": "未分配码位，不编码",
+    "20C4": "未分配码位，不编码"
   },
   "license": {
     "name": "font.netSince.com Project Public License (fnSPPL) Version 1",
@@ -108,13 +117,13 @@
     "mono_cell": null,
     "space_advance": 300,
     "quad_error": 0.6,
-    "glyph_count": 356,
+    "glyph_count": 389,
     "codepoint_range": [
       32,
       8527
     ],
-    "ttf_bytes": 51060,
-    "woff2_bytes": 14728
+    "ttf_bytes": 55624,
+    "woff2_bytes": 17188
   },
   "kerning": {
     "enabled": true,
@@ -2264,7 +2273,7 @@
         481,
         680
       ],
-      "contours": 4,
+      "contours": 2,
       "name": "numbersign"
     },
     "0024": {
@@ -2285,7 +2294,7 @@
         466,
         760
       ],
-      "contours": 2,
+      "contours": 3,
       "name": "dollar"
     },
     "0025": {
@@ -2411,7 +2420,7 @@
         377,
         680
       ],
-      "contours": 3,
+      "contours": 1,
       "name": "asterisk"
     },
     "002B": {
@@ -3230,7 +3239,7 @@
         538,
         680
       ],
-      "contours": 3,
+      "contours": 2,
       "name": "Q"
     },
     "0052": {
@@ -3377,7 +3386,7 @@
         497,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "X"
     },
     "0059": {
@@ -4049,7 +4058,7 @@
         407,
         480
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "x"
     },
     "0079": {
@@ -4259,7 +4268,7 @@
         488,
         560
       ],
-      "contours": 6,
+      "contours": 2,
       "name": "currency"
     },
     "00A5": {
@@ -4280,7 +4289,7 @@
         486,
         680
       ],
-      "contours": 3,
+      "contours": 1,
       "name": "yen"
     },
     "00A6": {
@@ -4311,7 +4320,7 @@
       "lsb": 52,
       "rsb": 52,
       "design_bbox": [
-        -0.0,
+        0.0,
         4.0,
         19.5,
         46.0
@@ -4994,7 +5003,7 @@
         505,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "Ccedilla"
     },
     "00C8": {
@@ -5183,7 +5192,7 @@
         529,
         680
       ],
-      "contours": 3,
+      "contours": 2,
       "name": "Eth"
     },
     "00D1": {
@@ -5330,7 +5339,7 @@
         478,
         555
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "multiply"
     },
     "00D8": {
@@ -5666,7 +5675,7 @@
         401,
         480
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "ccedilla"
     },
     "00E8": {
@@ -5855,7 +5864,7 @@
         451,
         680
       ],
-      "contours": 4,
+      "contours": 2,
       "name": "eth"
     },
     "00F1": {
@@ -6926,7 +6935,7 @@
         490,
         620
       ],
-      "contours": 6,
+      "contours": 5,
       "name": "uni203B"
     },
     "203C": {
@@ -7073,7 +7082,7 @@
         513,
         680
       ],
-      "contours": 9,
+      "contours": 3,
       "name": "uni2042"
     },
     "2043": {
@@ -7325,7 +7334,7 @@
         377,
         380
       ],
-      "contours": 3,
+      "contours": 1,
       "name": "uni204E"
     },
     "204F": {
@@ -7388,7 +7397,7 @@
         272,
         678
       ],
-      "contours": 6,
+      "contours": 2,
       "name": "uni2051"
     },
     "2052": {
@@ -7472,7 +7481,7 @@
         450,
         540
       ],
-      "contours": 4,
+      "contours": 1,
       "name": "uni2055"
     },
     "2056": {
@@ -7664,6 +7673,699 @@
       "contours": 4,
       "name": "uni205E"
     },
+    "20A0": {
+      "char": "₠",
+      "advance": 626,
+      "ink_width": 510,
+      "lsb": 64,
+      "rsb": 52,
+      "design_bbox": [
+        0.0,
+        6.0,
+        25.5,
+        41.0
+      ],
+      "box_font": [
+        64,
+        -20,
+        574,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20A0"
+    },
+    "20A1": {
+      "char": "₡",
+      "advance": 595,
+      "ink_width": 480,
+      "lsb": 64,
+      "rsb": 51,
+      "design_bbox": [
+        0.0,
+        2.0,
+        24.0,
+        44.0
+      ],
+      "box_font": [
+        64,
+        -80,
+        544,
+        760
+      ],
+      "contours": 3,
+      "name": "colonmonetary"
+    },
+    "20A2": {
+      "char": "₢",
+      "advance": 577,
+      "ink_width": 460,
+      "lsb": 68,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        23.0,
+        40.0
+      ],
+      "box_font": [
+        68,
+        0,
+        528,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20A2"
+    },
+    "20A3": {
+      "char": "₣",
+      "advance": 526,
+      "ink_width": 430,
+      "lsb": 47,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        21.5,
+        40.0
+      ],
+      "box_font": [
+        47,
+        0,
+        477,
+        680
+      ],
+      "contours": 1,
+      "name": "franc"
+    },
+    "20A4": {
+      "char": "₤",
+      "advance": 523,
+      "ink_width": 420,
+      "lsb": 54,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        21.0,
+        40.0
+      ],
+      "box_font": [
+        54,
+        0,
+        474,
+        680
+      ],
+      "contours": 1,
+      "name": "lira"
+    },
+    "20A5": {
+      "char": "₥",
+      "advance": 690,
+      "ink_width": 560,
+      "lsb": 66,
+      "rsb": 64,
+      "design_bbox": [
+        0.0,
+        6.0,
+        28.0,
+        44.0
+      ],
+      "box_font": [
+        66,
+        -80,
+        626,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20A5"
+    },
+    "20A6": {
+      "char": "₦",
+      "advance": 598,
+      "ink_width": 500,
+      "lsb": 49,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        25.0,
+        40.0
+      ],
+      "box_font": [
+        49,
+        0,
+        549,
+        680
+      ],
+      "contours": 5,
+      "name": "uni20A6"
+    },
+    "20A7": {
+      "char": "₧",
+      "advance": 808,
+      "ink_width": 670,
+      "lsb": 80,
+      "rsb": 58,
+      "design_bbox": [
+        0.0,
+        6.0,
+        33.5,
+        40.0
+      ],
+      "box_font": [
+        80,
+        0,
+        750,
+        680
+      ],
+      "contours": 3,
+      "name": "peseta"
+    },
+    "20A8": {
+      "char": "₨",
+      "advance": 717,
+      "ink_width": 580,
+      "lsb": 80,
+      "rsb": 57,
+      "design_bbox": [
+        0.0,
+        6.0,
+        29.0,
+        40.0
+      ],
+      "box_font": [
+        80,
+        0,
+        660,
+        680
+      ],
+      "contours": 3,
+      "name": "uni20A8"
+    },
+    "20A9": {
+      "char": "₩",
+      "advance": 760,
+      "ink_width": 660,
+      "lsb": 50,
+      "rsb": 50,
+      "design_bbox": [
+        0.0,
+        6.0,
+        33.0,
+        40.0
+      ],
+      "box_font": [
+        50,
+        0,
+        710,
+        680
+      ],
+      "contours": 7,
+      "name": "uni20A9"
+    },
+    "20AA": {
+      "char": "₪",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        0.0,
+        6.0,
+        24.0,
+        40.0
+      ],
+      "box_font": [
+        80,
+        0,
+        560,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20AA"
+    },
+    "20AB": {
+      "char": "₫",
+      "advance": 537,
+      "ink_width": 430,
+      "lsb": 60,
+      "rsb": 47,
+      "design_bbox": [
+        0.0,
+        6.0,
+        21.5,
+        43.7
+      ],
+      "box_font": [
+        60,
+        -74,
+        490,
+        680
+      ],
+      "contours": 3,
+      "name": "dong"
+    },
+    "20AC": {
+      "char": "€",
+      "advance": 623,
+      "ink_width": 520,
+      "lsb": 50,
+      "rsb": 53,
+      "design_bbox": [
+        0.0,
+        6.0,
+        26.0,
+        40.0
+      ],
+      "box_font": [
+        50,
+        0,
+        570,
+        680
+      ],
+      "contours": 1,
+      "name": "Euro"
+    },
+    "20AD": {
+      "char": "₭",
+      "advance": 576,
+      "ink_width": 480,
+      "lsb": 47,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        24.0,
+        40.0
+      ],
+      "box_font": [
+        47,
+        0,
+        527,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20AD"
+    },
+    "20AE": {
+      "char": "₮",
+      "advance": 518,
+      "ink_width": 420,
+      "lsb": 49,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        21.0,
+        40.0
+      ],
+      "box_font": [
+        49,
+        0,
+        469,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20AE"
+    },
+    "20AF": {
+      "char": "₯",
+      "advance": 410,
+      "ink_width": 320,
+      "lsb": 45,
+      "rsb": 45,
+      "design_bbox": [
+        2.0,
+        6.0,
+        18.0,
+        40.0
+      ],
+      "box_font": [
+        45,
+        0,
+        365,
+        680
+      ],
+      "contours": 4,
+      "name": "uni20AF"
+    },
+    "20B0": {
+      "char": "₰",
+      "advance": 436,
+      "ink_width": 340,
+      "lsb": 45,
+      "rsb": 51,
+      "design_bbox": [
+        0.0,
+        6.0,
+        17.0,
+        45.0
+      ],
+      "box_font": [
+        45,
+        -100,
+        385,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20B0"
+    },
+    "20B1": {
+      "char": "₱",
+      "advance": 578,
+      "ink_width": 480,
+      "lsb": 49,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        24.0,
+        40.0
+      ],
+      "box_font": [
+        49,
+        0,
+        529,
+        680
+      ],
+      "contours": 4,
+      "name": "uni20B1"
+    },
+    "20B2": {
+      "char": "₲",
+      "advance": 606,
+      "ink_width": 480,
+      "lsb": 64,
+      "rsb": 62,
+      "design_bbox": [
+        0.0,
+        2.0,
+        24.0,
+        44.0
+      ],
+      "box_font": [
+        64,
+        -80,
+        544,
+        760
+      ],
+      "contours": 3,
+      "name": "uni20B2"
+    },
+    "20B3": {
+      "char": "₳",
+      "advance": 598,
+      "ink_width": 500,
+      "lsb": 49,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        25.0,
+        40.0
+      ],
+      "box_font": [
+        49,
+        0,
+        549,
+        680
+      ],
+      "contours": 3,
+      "name": "uni20B3"
+    },
+    "20B4": {
+      "char": "₴",
+      "advance": 520,
+      "ink_width": 420,
+      "lsb": 50,
+      "rsb": 50,
+      "design_bbox": [
+        0.0,
+        6.0,
+        21.0,
+        40.0
+      ],
+      "box_font": [
+        50,
+        0,
+        470,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20B4"
+    },
+    "20B5": {
+      "char": "₵",
+      "advance": 595,
+      "ink_width": 480,
+      "lsb": 64,
+      "rsb": 51,
+      "design_bbox": [
+        0.0,
+        2.0,
+        24.0,
+        44.0
+      ],
+      "box_font": [
+        64,
+        -80,
+        544,
+        760
+      ],
+      "contours": 2,
+      "name": "uni20B5"
+    },
+    "20B6": {
+      "char": "₶",
+      "advance": 546,
+      "ink_width": 450,
+      "lsb": 47,
+      "rsb": 49,
+      "design_bbox": [
+        0.0,
+        6.0,
+        22.5,
+        40.0
+      ],
+      "box_font": [
+        47,
+        0,
+        497,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20B6"
+    },
+    "20B7": {
+      "char": "₷",
+      "advance": 522,
+      "ink_width": 404,
+      "lsb": 56,
+      "rsb": 62,
+      "design_bbox": [
+        0.0,
+        6.0,
+        20.2,
+        40.2
+      ],
+      "box_font": [
+        56,
+        -4,
+        460,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20B7"
+    },
+    "20B8": {
+      "char": "₸",
+      "advance": 524,
+      "ink_width": 420,
+      "lsb": 52,
+      "rsb": 52,
+      "design_bbox": [
+        0.0,
+        6.0,
+        21.0,
+        40.0
+      ],
+      "box_font": [
+        52,
+        0,
+        472,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20B8"
+    },
+    "20B9": {
+      "char": "₹",
+      "advance": 526,
+      "ink_width": 420,
+      "lsb": 55,
+      "rsb": 51,
+      "design_bbox": [
+        0.0,
+        6.0,
+        21.0,
+        40.0
+      ],
+      "box_font": [
+        55,
+        0,
+        475,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20B9"
+    },
+    "20BA": {
+      "char": "₺",
+      "advance": 545,
+      "ink_width": 440,
+      "lsb": 50,
+      "rsb": 55,
+      "design_bbox": [
+        0.0,
+        6.0,
+        22.0,
+        40.0
+      ],
+      "box_font": [
+        50,
+        0,
+        490,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20BA"
+    },
+    "20BB": {
+      "char": "₻",
+      "advance": 684,
+      "ink_width": 550,
+      "lsb": 67,
+      "rsb": 67,
+      "design_bbox": [
+        0.0,
+        7.2,
+        27.5,
+        42.5
+      ],
+      "box_font": [
+        67,
+        -50,
+        617,
+        656
+      ],
+      "contours": 1,
+      "name": "uni20BB"
+    },
+    "20BC": {
+      "char": "₼",
+      "advance": 612,
+      "ink_width": 480,
+      "lsb": 66,
+      "rsb": 66,
+      "design_bbox": [
+        0.0,
+        6.0,
+        24.0,
+        40.0
+      ],
+      "box_font": [
+        66,
+        0,
+        546,
+        680
+      ],
+      "contours": 1,
+      "name": "uni20BC"
+    },
+    "20BD": {
+      "char": "₽",
+      "advance": 569,
+      "ink_width": 460,
+      "lsb": 51,
+      "rsb": 58,
+      "design_bbox": [
+        0.0,
+        6.0,
+        23.0,
+        40.0
+      ],
+      "box_font": [
+        51,
+        0,
+        511,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20BD"
+    },
+    "20BE": {
+      "char": "₾",
+      "advance": 624,
+      "ink_width": 500,
+      "lsb": 68,
+      "rsb": 56,
+      "design_bbox": [
+        0.0,
+        4.0,
+        25.0,
+        40.0
+      ],
+      "box_font": [
+        68,
+        0,
+        568,
+        720
+      ],
+      "contours": 1,
+      "name": "uni20BE"
+    },
+    "20BF": {
+      "char": "₿",
+      "advance": 544,
+      "ink_width": 420,
+      "lsb": 71,
+      "rsb": 53,
+      "design_bbox": [
+        0.0,
+        0.5,
+        21.0,
+        45.5
+      ],
+      "box_font": [
+        71,
+        -110,
+        491,
+        790
+      ],
+      "contours": 3,
+      "name": "uni20BF"
+    },
+    "20C0": {
+      "char": "⃀",
+      "advance": 563,
+      "ink_width": 440,
+      "lsb": 67,
+      "rsb": 56,
+      "design_bbox": [
+        0.0,
+        6.0,
+        22.0,
+        41.8
+      ],
+      "box_font": [
+        67,
+        -36,
+        507,
+        680
+      ],
+      "contours": 2,
+      "name": "uni20C0"
+    },
     "2100": {
       "char": "℀",
       "advance": 742,
@@ -7766,7 +8468,7 @@
         533,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni2104"
     },
     "2105": {
@@ -7850,7 +8552,7 @@
         493,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni2108"
     },
     "2109": {
@@ -7997,7 +8699,7 @@
         506,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni210F"
     },
     "2110": {
@@ -8102,7 +8804,7 @@
         578,
         680
       ],
-      "contours": 4,
+      "contours": 2,
       "name": "uni2114"
     },
     "2115": {
@@ -8228,7 +8930,7 @@
         546,
         680
       ],
-      "contours": 4,
+      "contours": 3,
       "name": "uni211A"
     },
     "211B": {
@@ -8312,7 +9014,7 @@
         557,
         680
       ],
-      "contours": 4,
+      "contours": 2,
       "name": "prescription"
     },
     "211F": {
@@ -8333,7 +9035,7 @@
         550,
         680
       ],
-      "contours": 3,
+      "contours": 2,
       "name": "uni211F"
     },
     "2120": {
@@ -8417,7 +9119,7 @@
         529,
         680
       ],
-      "contours": 2,
+      "contours": 1,
       "name": "uni2123"
     },
     "2124": {
@@ -8795,7 +9497,7 @@
         485,
         680
       ],
-      "contours": 3,
+      "contours": 1,
       "name": "aleph"
     },
     "2136": {
@@ -8900,7 +9602,7 @@
         548,
         760
       ],
-      "contours": 3,
+      "contours": 2,
       "name": "uni213A"
     },
     "213B": {
@@ -8921,7 +9623,7 @@
         650,
         680
       ],
-      "contours": 5,
+      "contours": 4,
       "name": "uni213B"
     },
     "213C": {
