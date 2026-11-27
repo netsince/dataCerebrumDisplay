@@ -24,7 +24,7 @@ METRICS = ROOT / "fonts" / "metrics.json"
 BLOCKS = [
     ("Basic Latin", 0x0020, 0x007E, "已交付"),
     ("Latin-1 Supplement", 0x00A0, 0x00FF, "已交付"),
-    ("Latin Extended-A", 0x0100, 0x017F, "下一步"),
+    ("Latin Extended-A", 0x0100, 0x017F, "已交付"),
     ("General Punctuation", 0x2000, 0x206F, "已交付"),
     ("Currency Symbols", 0x20A0, 0x20CF, "已交付"),
     ("Letterlike Symbols", 0x2100, 0x214F, "已交付"),

@@ -9,7 +9,7 @@
 把它们编译成可安装、可上网页、可喂给字幕软件的轮廓字体。
 
 ```text
-字符集      U+0020 .. U+214F     413 个码位
+字符集      U+0020 .. U+214F     541 个码位
 字族        dataCerebrum Display（另有 " Display Debug"）
 字重        Thin / Regular / Bold
 格式        TrueType (.ttf)、WOFF2 (.woff2)
@@ -19,9 +19,9 @@
 
 ![样张](docs/specimen.png)
 
-目前覆盖 Basic Latin、Latin-1 Supplement、General Punctuation、Currency Symbols
-与 Letterlike Symbols——413 个码位，包含带重音字母、排版引号与破折号、全部已分配的
-货币符号（`€ £ ¥ ₹ ₽ ₿ ₺ ₴`…）、不可见的间距/格式字符，以及技术排版用的字母类符号（`™ ℃ № ℂ ℊ ℓ`、双线大写、Å/Ω/K 那批）。接下来要加哪些区块
+目前覆盖 Basic Latin、Latin-1 Supplement、Latin Extended-A、General Punctuation、
+Currency Symbols 与 Letterlike Symbols——541 个码位，包含欧洲语言排版需要的整套重音字母、
+排版引号与破折号、全部已分配的货币符号（`€ £ ¥ ₹ ₽ ₿ ₺ ₴`…）、不可见的间距/格式字符，以及技术排版用的字母类符号（`™ ℃ № ℂ ℊ ℓ`、双线大写、Å/Ω/K 那批）。接下来要加哪些区块
 （Latin Extended-A、等宽终端字符集）以及逐码位清单都在 [TODO.md](TODO.md)；
 当前二进制里到底有什么，跑 `python tools/coverage.py` 看。
 
@@ -268,7 +268,7 @@ cap/x-height）在构建时从 `fonts/metrics.json` 读取，海报不会和字�
 ## 已知取舍
 
 - **只有 ASCII**：`U+0020`–`U+007E`，没有 `·` `—` `“”`；范围外会落到系统回退字体。
-- **kerning 逐对写**（约 2000 对，`GPOS` PairPos format 1），没有做类压缩，
+- **kerning 逐对写**（Latin Extended-A 进来后约 7000 对，`GPOS` PairPos format 1），没有做类压缩，
   二进制比无 kern 版本大；不做 RTL、竖排、上下文定位。
 - **光学边距是量出来的**，不是眼睛调的：一致、可复现，但替代不了专业字体设计师的
   逐字判断——`docs/spacing-variants.png` 就是留给人工复核的。

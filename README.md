@@ -8,7 +8,7 @@ Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
 into the OS, load in a browser, or feed to a subtitle renderer.
 
 ```text
-CHARACTERS  U+0020 .. U+214F     413 code points
+CHARACTERS  U+0020 .. U+214F     541 code points
 FAMILY      dataCerebrum Display (+ " Display Debug")
 WEIGHTS     Thin / Regular / Bold
 FORMATS     TrueType (.ttf), WOFF2 (.woff2)
@@ -18,8 +18,9 @@ SPACING     proportional, optical side bearings + computed kerning
 
 ![Specimen](docs/specimen.png)
 
-Coverage today: Basic Latin, Latin-1 Supplement, General Punctuation, Currency
-Symbols and Letterlike Symbols — 413 code points, including accented letters,
+Coverage today: Basic Latin, Latin-1 Supplement, Latin Extended-A, General
+Punctuation, Currency Symbols and Letterlike Symbols — 541 code points, including
+all of the Latin accents a European text needs,
 typographic quotes and dashes, the full assigned currency set (`€ £ ¥ ₹ ₽ ₿ ₺ ₴`
 …), the invisible spacing/format characters, and the technical letterlike set (`™ ℃ № ™ ℂ ℊ ℓ № ⅓`-style symbols, double-struck
 capitals, degree/ohm/angstrom signs). What comes next (Latin Extended-A, the
@@ -306,7 +307,8 @@ The same artifact was loaded through four independent stacks:
 
 - **ASCII only.** No `·`, `—`, `“”`. Anything outside `U+0020`–`U+007E` falls back
   to a system font.
-- **Kerning is written pair by pair** (~2000 pairs, `GPOS` PairPos format 1), not
+- **Kerning is written pair by pair** (~7000 pairs now that Latin Extended-A is in,
+  `GPOS` PairPos format 1), not
   class-based; the binaries are larger than a kern-less build. No RTL, vertical or
   contextual positioning.
 - **Optical bearings are measured, not eyed.** They are consistent and geometric,

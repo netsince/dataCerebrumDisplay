@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 512" width="784" height="512">
+  <!-- 数据表：只放字形，构建时只读 <g id="uXXXX">。容器与分组上的 transform 只是排版位置，不参与设计坐标；设计坐标约定为 y 向下、基线 y=40、大写高 6..40。 当前 128 个字形。 <defs> 里的部件供 <use> 引用。 -->
+  <defs>
+    <path id="x-A" fill-rule="evenodd" d="M 9.5,6 L 15.5,6 L 25,40 L 20.2,40 L 18.13,32.6 L 6.87,32.6 L 4.8,40 L 0,40 Z M 12.5,12.44 L 8.15,28 L 16.85,28 Z" />
+    <path id="x-C" d="M 22,6 L 7.5,6 A 7.5,7.5 0 0,0 0,13.5 L 0,32.5 A 7.5,7.5 0 0,0 7.5,40 L 22,40 L 22,35.4 L 7.5,35.4 A 2.9,2.9 0 0,1 4.6,32.5 L 4.6,13.5 A 2.9,2.9 0 0,1 7.5,10.6 L 22,10.6 Z" />
+    <path id="x-D" fill-rule="evenodd" d="M 0,6 L 14.5,6 A 7.5,7.5 0 0,1 22,13.5 L 22,32.5 A 7.5,7.5 0 0,1 14.5,40 L 0,40 Z M 4.6,10.6 L 14.5,10.6 A 2.9,2.9 0 0,1 17.4,13.5 L 17.4,32.5 A 2.9,2.9 0 0,1 14.5,35.4 L 4.6,35.4 Z" />
+    <path id="x-E" d="M 0,6 L 19.5,6 L 19.5,10.6 L 4.6,10.6 L 4.6,20.4 L 17.5,20.4 L 17.5,25 L 4.6,25 L 4.6,35.4 L 19.5,35.4 L 19.5,40 L 0,40 Z" />
+    <path id="x-G" d="M 22,6 L 7.5,6 A 7.5,7.5 0 0,0 0,13.5 L 0,32.5 A 7.5,7.5 0 0,0 7.5,40 L 22.5,40 L 22.5,21.5 L 11.5,21.5 L 11.5,26.1 L 17.9,26.1 L 17.9,35.4 L 7.5,35.4 A 2.9,2.9 0 0,1 4.6,32.5 L 4.6,13.5 A 2.9,2.9 0 0,1 7.5,10.6 L 22,10.6 Z" />
+    <path id="x-H" d="M 0,6 L 4.6,6 L 4.6,20.4 L 16.9,20.4 L 16.9,6 L 21.5,6 L 21.5,40 L 16.9,40 L 16.9,25 L 4.6,25 L 4.6,40 L 0,40 Z" />
+    <path id="x-I" d="M 0,6 L 14,6 L 14,10.6 L 9.3,10.6 L 9.3,35.4 L 14,35.4 L 14,40 L 0,40 L 0,35.4 L 4.7,35.4 L 4.7,10.6 L 0,10.6 Z" />
+    <path id="x-J" d="M 12.4,6 L 17,6 L 17,33.5 A 6.5,6.5 0 0,1 10.5,40 L 0,40 L 0,35.4 L 10.5,35.4 A 1.9,1.9 0 0,0 12.4,33.5 Z" />
+    <path id="x-K" d="M 0,6 L 4.6,6 L 4.6,17.5 L 15.5,6 L 22,6 L 11.8,16.8 L 22,40 L 17,40 L 8.44,20.38 L 4.6,24.4 L 4.6,40 L 0,40 Z" />
+    <path id="x-L" d="M 0,6 L 4.6,6 L 4.6,35.4 L 18,35.4 L 18,40 L 0,40 Z" />
+    <path id="x-N" d="M 0,6 L 4.4,6 L 17.6,30.7 L 17.6,6 L 22,6 L 22,40 L 17.6,40 L 4.4,15.3 L 4.4,40 L 0,40 Z" />
+    <path id="x-O" fill-rule="evenodd" d="M 7.5,6 L 15.5,6 A 7.5,7.5 0 0,1 23,13.5 L 23,32.5 A 7.5,7.5 0 0,1 15.5,40 L 7.5,40 A 7.5,7.5 0 0,1 0,32.5 L 0,13.5 A 7.5,7.5 0 0,1 7.5,6 Z M 7.5,10.6 L 15.5,10.6 A 2.9,2.9 0 0,1 18.4,13.5 L 18.4,32.5 A 2.9,2.9 0 0,1 15.5,35.4 L 7.5,35.4 A 2.9,2.9 0 0,1 4.6,32.5 L 4.6,13.5 A 2.9,2.9 0 0,1 7.5,10.6 Z" />
+    <path id="x-R" fill-rule="evenodd" d="M 0,6 L 14.7,6 A 5.8,5.8 0 0,1 20.5,11.8 L 20.5,19.8 A 5.8,5.8 0 0,1 15.2,25.55 L 21.5,40 L 16.4,40 L 9.7,25.6 L 4.6,25.6 L 4.6,40 L 0,40 Z M 4.6,10.6 L 14.7,10.6 A 1.2,1.2 0 0,1 15.9,11.8 L 15.9,19.8 A 1.2,1.2 0 0,1 14.7,21.0 L 4.6,21.0 Z" />
+    <path id="x-S" d="M 20,6 L 6.5,6 A 6.5,6.5 0 0,0 0,12.5 L 0,18.8 A 6.5,6.5 0 0,0 6.5,25.3 L 14,25.3 A 1.9,1.9 0 0,1 15.9,27.2 L 15.9,33.5 A 1.9,1.9 0 0,1 14,35.4 L 0.5,35.4 L 0.5,40 L 14,40 A 6.5,6.5 0 0,0 20.5,33.5 L 20.5,27.2 A 6.5,6.5 0 0,0 14,20.7 L 6.5,20.7 A 1.9,1.9 0 0,1 4.6,18.8 L 4.6,12.5 A 1.9,1.9 0 0,1 6.5,10.6 L 20,10.6 Z" />
+    <path id="x-T" d="M 0,6 L 21,6 L 21,10.6 L 12.8,10.6 L 12.8,40 L 8.2,40 L 8.2,10.6 L 0,10.6 Z" />
+    <path id="x-U" d="M 0,6 L 4.6,6 L 4.6,32.5 A 2.9,2.9 0 0,0 7.5,35.4 L 14.5,35.4 A 2.9,2.9 0 0,0 17.4,32.5 L 17.4,6 L 22,6 L 22,32.5 A 7.5,7.5 0 0,1 14.5,40 L 7.5,40 A 7.5,7.5 0 0,1 0,32.5 Z" />
+    <path id="x-W" d="M 0,6 L 4.6,6 L 8.8,31.5 L 13.4,13.5 L 17.6,13.5 L 22.2,31.5 L 26.4,6 L 31,6 L 24.5,40 L 19.7,40 L 15.5,21.5 L 11.3,40 L 6.5,40 Z" />
+    <path id="x-Y" d="M 0,6 L 5.2,6 L 11,19.2 L 16.8,6 L 22,6 L 13.3,24.5 L 13.3,40 L 8.7,40 L 8.7,24.5 Z" />
+    <path id="x-Z" d="M 0,6 L 21,6 L 21,10.6 L 5.8,35.4 L 21,35.4 L 21,40 L 0,40 L 0,35.4 L 15.2,10.6 L 0,10.6 Z" />
+    <path id="x-a" fill-rule="evenodd" d="M 1.5,16 L 11.5,16 A 5.5,5.5 0 0,1 17,21.5 L 17,40 L 5.5,40 A 5.5,5.5 0 0,1 0,34.5 L 0,31.2 A 5.5,5.5 0 0,1 5.5,25.7 L 12.8,25.7 L 12.8,21.5 A 1.3,1.3 0 0,0 11.5,20.2 L 1.5,20.2 Z M 12.8,29.7 L 5.5,29.7 A 1.3,1.3 0 0,0 4.2,31.0 L 4.2,34.7 A 1.3,1.3 0 0,0 5.5,36.0 L 12.8,36.0 Z" />
+    <path id="x-c" d="M 17,16 L 6.5,16 A 6.5,6.5 0 0,0 0,22.5 L 0,33.5 A 6.5,6.5 0 0,0 6.5,40 L 17,40 L 17,35.6 L 6.5,35.6 A 2.1,2.1 0 0,1 4.4,33.5 L 4.4,22.5 A 2.1,2.1 0 0,1 6.5,20.4 L 17,20.4 Z" />
+    <path id="x-d" fill-rule="evenodd" d="M 14.9,6 L 19.5,6 L 19.5,40 L 6.5,40 A 6.5,6.5 0 0,1 0,33.5 L 0,22.5 A 6.5,6.5 0 0,1 6.5,16 L 14.9,16 Z M 14.9,20.4 L 6.5,20.4 A 1.9,1.9 0 0,0 4.6,22.3 L 4.6,33.7 A 1.9,1.9 0 0,0 6.5,35.6 L 14.9,35.6 Z" />
+    <path id="x-e" fill-rule="evenodd" d="M 19,30.2 L 4.6,30.2 L 4.6,33.5 A 2.1,2.1 0 0,0 6.7,35.6 L 18.5,35.6 L 18.5,40 L 6.5,40 A 6.5,6.5 0 0,1 0,33.5 L 0,22.5 A 6.5,6.5 0 0,1 6.5,16 L 12.5,16 A 6.5,6.5 0 0,1 19,22.5 Z M 4.6,26.2 L 14.4,26.2 L 14.4,22.5 A 2.1,2.1 0 0,0 12.3,20.4 L 6.7,20.4 A 2.1,2.1 0 0,0 4.6,22.5 Z" />
+    <path id="x-g" fill-rule="evenodd" d="M 15.1,16 L 19.5,16 L 19.5,42 A 6,6 0 0,1 13.5,48 L 1.5,48 L 1.5,43.6 L 13.5,43.6 A 1.6,1.6 0 0,0 15.1,42 L 15.1,38 L 6,38 A 6,6 0 0,1 0,32 L 0,22 A 6,6 0 0,1 6,16 Z M 15.1,20.4 L 6,20.4 A 1.6,1.6 0 0,0 4.4,22 L 4.4,32 A 1.6,1.6 0 0,0 6,33.6 L 15.1,33.6 Z" />
+    <path id="x-h" d="M 0,6 L 4.6,6 L 4.6,16 L 13,16 A 6,6 0 0,1 19,22 L 19,40 L 14.4,40 L 14.4,22 A 1.4,1.4 0 0,0 13,20.6 L 4.6,20.6 L 4.6,40 L 0,40 Z" />
+    <path id="x-i" d="M 0,7.5 L 4.6,7.5 L 4.6,12.1 L 0,12.1 Z M 0,16 L 4.6,16 L 4.6,40 L 0,40 Z" />
+    <path id="x-id" d="M 0,16 L 4.6,16 L 4.6,40 L 0,40 Z" />
+    <path id="x-jd" d="M 5.9,16 L 10.5,16 L 10.5,42.5 A 5.5,5.5 0 0,1 5,48 L 0,48 L 0,43.4 L 5,43.4 A 0.9,0.9 0 0,0 5.9,42.5 Z" />
+    <path id="x-k" d="M 0,6 L 4.6,6 L 4.6,25.2 L 12.4,16 L 17.8,16 L 10.5,24.4 L 18,40 L 13,40 L 7.5,27.86 L 4.6,31.2 L 4.6,40 L 0,40 Z" />
+    <path id="x-l" d="M 0,6 L 4.6,6 L 4.6,34.2 A 1.2,1.2 0 0,0 5.8,35.4 L 10,35.4 L 10,40 L 5.8,40 A 5.8,5.8 0 0,1 0,34.2 Z" />
+    <path id="x-n" d="M 0,16 L 13,16 A 6,6 0 0,1 19,22 L 19,40 L 14.4,40 L 14.4,22 A 1.4,1.4 0 0,0 13,20.6 L 4.6,20.6 L 4.6,40 L 0,40 Z" />
+    <path id="x-o" fill-rule="evenodd" d="M 6.5,16 L 13,16 A 6.5,6.5 0 0,1 19.5,22.5 L 19.5,33.5 A 6.5,6.5 0 0,1 13,40 L 6.5,40 A 6.5,6.5 0 0,1 0,33.5 L 0,22.5 A 6.5,6.5 0 0,1 6.5,16 Z M 6.5,20.4 L 13,20.4 A 2.1,2.1 0 0,1 15.1,22.5 L 15.1,33.5 A 2.1,2.1 0 0,1 13,35.6 L 6.5,35.6 A 2.1,2.1 0 0,1 4.4,33.5 L 4.4,22.5 A 2.1,2.1 0 0,1 6.5,20.4 Z" />
+    <path id="x-r" d="M 0,16 L 12.5,16 L 12.5,20.6 L 9.5,20.6 A 4.9,4.9 0 0,0 4.6,25.5 L 4.6,40 L 0,40 Z" />
+    <path id="x-s" d="M 16.5,16 L 5,16 A 5,5 0 0,0 0,21 L 0,25.1 A 5,5 0 0,0 5,30.1 L 12,30.1 A 0.8,0.8 0 0,1 12.8,30.9 L 12.8,35 A 0.8,0.8 0 0,1 12,35.8 L 0.5,35.8 L 0.5,40 L 12,40 A 5,5 0 0,0 17,35 L 17,30.9 A 5,5 0 0,0 12,25.9 L 5,25.9 A 0.8,0.8 0 0,1 4.2,25.1 L 4.2,21 A 0.8,0.8 0 0,1 5,20.2 L 16.5,20.2 Z" />
+    <path id="x-t" d="M 3.6,9 L 8,9 L 8,16 L 13,16 L 13,20.2 L 8,20.2 L 8,34.5 A 1.1,1.1 0 0,0 9.1,35.6 L 13,35.6 L 13,40 L 9.1,40 A 5.5,5.5 0 0,1 3.6,34.5 L 3.6,20.2 L 0,20.2 L 0,16 L 3.6,16 Z" />
+    <path id="x-u" d="M 0,16 L 4.6,16 L 4.6,33.5 A 1.9,1.9 0 0,0 6.5,35.4 L 13,35.4 A 1.9,1.9 0 0,0 14.9,33.5 L 14.9,16 L 19.5,16 L 19.5,40 L 6.5,40 A 6.5,6.5 0 0,1 0,33.5 Z" />
+    <path id="x-w" d="M 0,16 L 4.4,16 L 7.4,32.5 L 11.2,18.5 L 15.3,18.5 L 19.1,32.5 L 22.1,16 L 26.5,16 L 21.4,40 L 17,40 L 13.25,25.5 L 9.5,40 L 5.1,40 Z" />
+    <path id="x-y" d="M 0,16 L 4.7,16 L 9.5,32.5 L 14.3,16 L 19,16 L 7.2,48 L 2.2,48 L 6.22,37.37 Z" />
+    <path id="x-z" d="M 0,16 L 17.5,16 L 17.5,20.2 L 5.5,35.8 L 17.5,35.8 L 17.5,40 L 0,40 L 0,35.8 L 12,20.2 L 0,20.2 Z" />
+    <path id="d-mac" d="M 0,6.5 L 14,6.5 L 14,10.1 L 0,10.1 Z" />
+    <path id="d-brv" d="M 0,5.0 L 3.4,5.0 A 3.6,3.6 0 0,0 7,8.6 A 3.6,3.6 0 0,0 10.6,5.0 L 14,5.0 A 7,7 0 0,1 7,12.0 A 7,7 0 0,1 0,5.0 Z" />
+    <path id="d-dot" d="M 0,6.2 L 4.4,6.2 L 4.4,10.6 L 0,10.6 Z" />
+    <path id="d-acute" d="M 4.1,4 L 8.5,4 L 4.2,11.5 L 0,11.5 Z" />
+    <path id="d-circ" d="M 5.0,4 L 8.0,4 L 13,11.5 L 8.8,11.5 L 6.5,7.8 L 4.2,11.5 L 0,11.5 Z" />
+    <path id="d-caron" d="M 0,4 L 4.2,4 L 6.5,7.7 L 8.8,4 L 13,4 L 8.0,11.5 L 5.0,11.5 Z" />
+    <path id="d-tilde" d="M 0,8.2 L 3.8,4.5 L 10.6,8.4 L 14.5,4.7 L 14.5,8.0 L 10.7,11.7 L 3.9,7.8 L 0,11.5 Z" />
+    <path id="d-dia" d="M 0,6 L 4.2,6 L 4.2,10.2 L 0,10.2 Z M 8.4,6 L 12.6,6 L 12.6,10.2 L 8.4,10.2 Z" />
+    <path id="d-dac" d="M 3.6,4 L 7.4,4 L 3.8,11.5 L 0,11.5 Z M 10.2,4 L 14.0,4 L 10.4,11.5 L 6.6,11.5 Z" />
+    <path id="d-ring" fill-rule="evenodd" d="M 3,3.5 L 7.5,3.5 A 3,3 0 0,1 10.5,6.5 L 10.5,9.5 A 3,3 0 0,1 7.5,12.5 L 3,12.5 A 3,3 0 0,1 0,9.5 L 0,6.5 A 3,3 0 0,1 3,3.5 Z M 3,6.3 L 7.5,6.3 A 0.2,0.2 0 0,1 7.7,6.5 L 7.7,9.5 A 0.2,0.2 0 0,1 7.5,9.7 L 3,9.7 A 0.2,0.2 0 0,1 2.8,9.5 L 2.8,6.5 A 0.2,0.2 0 0,1 3,6.3 Z" />
+    <path id="d-ced" d="M 2.0,40 L 5.2,40 L 5.2,42.2 L 5.0,42.2 A 2.5,2.5 0 0,1 7.5,44.7 L 7.5,46.5 A 2.5,2.5 0 0,1 5.0,49 L 0.2,49 L 0.2,46.0 L 4.4,46.0 L 4.4,44.8 L 2.0,44.8 Z" />
+    <path id="d-ogo" d="M 2.5,40 L 5.8,40 L 3.4,44.2 A 1.2,1.2 0 0,0 4.5,45.8 L 8.0,45.8 L 8.0,48.6 L 3.8,48.6 A 3.5,3.5 0 0,1 0.5,43.8 Z" />
+    <path id="d-apos" d="M 0,6 L 4.0,6 L 4.0,11.5 L 1.8,16.5 L 0,16.5 L 1.2,11.5 L 0,11.5 Z" />
+  </defs>
+  <g id="glyphs" fill="#000000">
+    <g id="u0100" transform="translate(24, 24)">
+      <use href="#x-A" />
+      <use href="#d-mac" x="5.5" y="-9.5" />
+    </g>
+    <g id="u0101" transform="translate(70, 24)">
+      <use href="#x-a" />
+      <use href="#d-mac" x="1.5" y="0" />
+    </g>
+    <g id="u0102" transform="translate(116, 24)">
+      <use href="#x-A" />
+      <use href="#d-brv" x="5.5" y="-9.5" />
+    </g>
+    <g id="u0103" transform="translate(162, 24)">
+      <use href="#x-a" />
+      <use href="#d-brv" x="1.5" y="0" />
+    </g>
+    <g id="u0104" transform="translate(208, 24)">
+      <use href="#x-A" />
+      <use href="#d-ogo" x="19" y="0" />
+    </g>
+    <g id="u0105" transform="translate(254, 24)">
+      <use href="#x-a" />
+      <use href="#d-ogo" x="12.5" y="0" />
+    </g>
+    <g id="u0106" transform="translate(300, 24)">
+      <use href="#x-C" />
+      <use href="#d-acute" x="6.75" y="-9.5" />
+    </g>
+    <g id="u0107" transform="translate(346, 24)">
+      <use href="#x-c" />
+      <use href="#d-acute" x="4.25" y="0" />
+    </g>
+    <g id="u0108" transform="translate(392, 24)">
+      <use href="#x-C" />
+      <use href="#d-circ" x="4.5" y="-9.5" />
+    </g>
+    <g id="u0109" transform="translate(438, 24)">
+      <use href="#x-c" />
+      <use href="#d-circ" x="2" y="0" />
+    </g>
+    <g id="u010A" transform="translate(484, 24)">
+      <use href="#x-C" />
+      <use href="#d-dot" x="8.8" y="-9.5" />
+    </g>
+    <g id="u010B" transform="translate(530, 24)">
+      <use href="#x-c" />
+      <use href="#d-dot" x="6.3" y="0" />
+    </g>
+    <g id="u010C" transform="translate(576, 24)">
+      <use href="#x-C" />
+      <use href="#d-caron" x="4.5" y="-9.5" />
+    </g>
+    <g id="u010D" transform="translate(622, 24)">
+      <use href="#x-c" />
+      <use href="#d-caron" x="2" y="0" />
+    </g>
+    <g id="u010E" transform="translate(668, 24)">
+      <use href="#x-D" />
+      <use href="#d-caron" x="4.5" y="-9.5" />
+    </g>
+    <g id="u010F" transform="translate(714, 24)">
+      <use href="#x-d" />
+      <use href="#d-apos" x="21" y="0" />
+    </g>
+    <g id="u0110" transform="translate(24, 82)">
+      <use href="#x-D" x="2" />
+      <path d="M 0,21.2 L 11.5,21.2 L 11.5,24.8 L 0,24.8 Z" />
+    </g>
+    <g id="u0111" transform="translate(70, 82)">
+      <use href="#x-d" />
+      <path d="M 10.5,9.5 L 21.5,9.5 L 21.5,13.0 L 10.5,13.0 Z" />
+    </g>
+    <g id="u0112" transform="translate(116, 82)">
+      <use href="#x-E" />
+      <use href="#d-mac" x="2.75" y="-9.5" />
+    </g>
+    <g id="u0113" transform="translate(162, 82)">
+      <use href="#x-e" />
+      <use href="#d-mac" x="2.5" y="0" />
+    </g>
+    <g id="u0114" transform="translate(208, 82)">
+      <use href="#x-E" />
+      <use href="#d-brv" x="2.75" y="-9.5" />
+    </g>
+    <g id="u0115" transform="translate(254, 82)">
+      <use href="#x-e" />
+      <use href="#d-brv" x="2.5" y="0" />
+    </g>
+    <g id="u0116" transform="translate(300, 82)">
+      <use href="#x-E" />
+      <use href="#d-dot" x="7.55" y="-9.5" />
+    </g>
+    <g id="u0117" transform="translate(346, 82)">
+      <use href="#x-e" />
+      <use href="#d-dot" x="7.3" y="0" />
+    </g>
+    <g id="u0118" transform="translate(392, 82)">
+      <use href="#x-E" />
+      <use href="#d-ogo" x="12.5" y="0" />
+    </g>
+    <g id="u0119" transform="translate(438, 82)">
+      <use href="#x-e" />
+      <use href="#d-ogo" x="12" y="0" />
+    </g>
+    <g id="u011A" transform="translate(484, 82)">
+      <use href="#x-E" />
+      <use href="#d-caron" x="3.25" y="-9.5" />
+    </g>
+    <g id="u011B" transform="translate(530, 82)">
+      <use href="#x-e" />
+      <use href="#d-caron" x="3" y="0" />
+    </g>
+    <g id="u011C" transform="translate(576, 82)">
+      <use href="#x-G" />
+      <use href="#d-circ" x="4.75" y="-9.5" />
+    </g>
+    <g id="u011D" transform="translate(622, 82)">
+      <use href="#x-g" />
+      <use href="#d-circ" x="3.25" y="0" />
+    </g>
+    <g id="u011E" transform="translate(668, 82)">
+      <use href="#x-G" />
+      <use href="#d-brv" x="4.25" y="-9.5" />
+    </g>
+    <g id="u011F" transform="translate(714, 82)">
+      <use href="#x-g" />
+      <use href="#d-brv" x="2.75" y="0" />
+    </g>
+    <g id="u0120" transform="translate(24, 140)">
+      <use href="#x-G" />
+      <use href="#d-dot" x="9.05" y="-9.5" />
+    </g>
+    <g id="u0121" transform="translate(70, 140)">
+      <use href="#x-g" />
+      <use href="#d-dot" x="7.55" y="0" />
+    </g>
+    <g id="u0122" transform="translate(116, 140)">
+      <use href="#x-G" />
+      <use href="#d-ced" x="7.5" y="0" />
+    </g>
+    <g id="u0123" transform="translate(162, 140)">
+      <use href="#x-g" />
+      <path d="M 7.8,11.5 L 11.2,11.5 L 11.2,6.5 L 13.0,3.0 L 9.8,3.0 L 7.8,7.0 Z" />
+    </g>
+    <g id="u0124" transform="translate(208, 140)">
+      <use href="#x-H" />
+      <use href="#d-circ" x="4.25" y="-9.5" />
+    </g>
+    <g id="u0125" transform="translate(254, 140)">
+      <use href="#x-h" />
+      <use href="#d-circ" x="2" y="-8.5" />
+    </g>
+    <g id="u0126" transform="translate(300, 140)">
+      <use href="#x-H" x="1.5" />
+      <path d="M 0,12.5 L 24.5,12.5 L 24.5,16.1 L 0,16.1 Z" />
+    </g>
+    <g id="u0127" transform="translate(346, 140)">
+      <use href="#x-h" x="2" />
+      <path d="M 0,9.5 L 12,9.5 L 12,13.0 L 0,13.0 Z" />
+    </g>
+    <g id="u0128" transform="translate(392, 140)">
+      <use href="#x-I" />
+      <use href="#d-tilde" x="-0.25" y="-9.5" />
+    </g>
+    <g id="u0129" transform="translate(438, 140)">
+      <use href="#x-id" />
+      <use href="#d-tilde" x="-4.95" y="0" />
+    </g>
+    <g id="u012A" transform="translate(484, 140)">
+      <use href="#x-I" />
+      <use href="#d-mac" x="0" y="-9.5" />
+    </g>
+    <g id="u012B" transform="translate(530, 140)">
+      <use href="#x-id" />
+      <use href="#d-mac" x="-4.7" y="0" />
+    </g>
+    <g id="u012C" transform="translate(576, 140)">
+      <use href="#x-I" />
+      <use href="#d-brv" x="0" y="-9.5" />
+    </g>
+    <g id="u012D" transform="translate(622, 140)">
+      <use href="#x-id" />
+      <use href="#d-brv" x="-4.7" y="0" />
+    </g>
+    <g id="u012E" transform="translate(668, 140)">
+      <use href="#x-I" />
+      <use href="#d-ogo" x="7" y="0" />
+    </g>
+    <g id="u012F" transform="translate(714, 140)">
+      <use href="#x-i" />
+      <use href="#d-ogo" x="1" y="0" />
+    </g>
+    <g id="u0130" transform="translate(24, 198)">
+      <use href="#x-I" />
+      <use href="#d-dot" x="4.8" y="-9.5" />
+    </g>
+    <g id="u0131" transform="translate(70, 198)">
+      <use href="#x-id" />
+    </g>
+    <g id="u0132" transform="translate(116, 198)">
+      <use href="#x-I" />
+      <use href="#x-J" x="16" />
+    </g>
+    <g id="u0133" transform="translate(162, 198)">
+      <use href="#x-i" />
+      <path d="M 12.9,7.5 L 17.5,7.5 L 17.5,12.1 L 12.9,12.1 Z" />
+      <use href="#x-jd" x="7" />
+    </g>
+    <g id="u0134" transform="translate(208, 198)">
+      <use href="#x-J" />
+      <use href="#d-circ" x="5.5" y="-9.5" />
+    </g>
+    <g id="u0135" transform="translate(254, 198)">
+      <use href="#x-jd" />
+      <use href="#d-circ" x="1.7" y="0" />
+    </g>
+    <g id="u0136" transform="translate(300, 198)">
+      <use href="#x-K" />
+      <use href="#d-ced" x="7.25" y="0" />
+    </g>
+    <g id="u0137" transform="translate(346, 198)">
+      <use href="#x-k" />
+      <use href="#d-ced" x="5.25" y="0" />
+    </g>
+    <g id="u0138" transform="translate(392, 198)">
+      <path d="M 0,16 L 4.6,16 L 4.6,25.2 L 12.4,16 L 17.8,16 L 10.5,24.4 L 18,40 L 13,40 L 7.5,27.86 L 4.6,31.2 L 4.6,40 L 0,40 Z" />
+    </g>
+    <g id="u0139" transform="translate(438, 198)">
+      <use href="#x-L" />
+      <use href="#d-acute" x="1" y="-9.5" />
+    </g>
+    <g id="u013A" transform="translate(484, 198)">
+      <use href="#x-l" />
+      <use href="#d-acute" x="-1" y="-8.5" />
+    </g>
+    <g id="u013B" transform="translate(530, 198)">
+      <use href="#x-L" />
+      <use href="#d-ced" x="5.25" y="0" />
+    </g>
+    <g id="u013C" transform="translate(576, 198)">
+      <use href="#x-l" />
+      <use href="#d-ced" x="1.25" y="0" />
+    </g>
+    <g id="u013D" transform="translate(622, 198)">
+      <use href="#x-L" />
+      <use href="#d-apos" x="9.5" y="0" />
+    </g>
+    <g id="u013E" transform="translate(668, 198)">
+      <use href="#x-l" />
+      <use href="#d-apos" x="7.2" y="0" />
+    </g>
+    <g id="u013F" transform="translate(714, 198)">
+      <use href="#x-L" />
+      <path d="M 9.5,19.5 L 14.1,19.5 L 14.1,24.1 L 9.5,24.1 Z" />
+    </g>
+    <g id="u0140" transform="translate(24, 256)">
+      <use href="#x-l" />
+      <path d="M 7.2,19.5 L 11.8,19.5 L 11.8,24.1 L 7.2,24.1 Z" />
+    </g>
+    <g id="u0141" transform="translate(70, 256)">
+      <use href="#x-L" x="2" />
+      <path d="M 0,25.5 L 12.5,16.5 L 14.3,19.1 L 1.8,28.1 Z" />
+    </g>
+    <g id="u0142" transform="translate(116, 256)">
+      <use href="#x-l" x="2" />
+      <path d="M 0,24.5 L 10.5,16.5 L 12.3,19.1 L 1.8,27.1 Z" />
+    </g>
+    <g id="u0143" transform="translate(162, 256)">
+      <use href="#x-N" />
+      <use href="#d-acute" x="6.75" y="-9.5" />
+    </g>
+    <g id="u0144" transform="translate(208, 256)">
+      <use href="#x-n" />
+      <use href="#d-acute" x="5.25" y="0" />
+    </g>
+    <g id="u0145" transform="translate(254, 256)">
+      <use href="#x-N" />
+      <use href="#d-ced" x="7.25" y="0" />
+    </g>
+    <g id="u0146" transform="translate(300, 256)">
+      <use href="#x-n" />
+      <use href="#d-ced" x="5.75" y="0" />
+    </g>
+    <g id="u0147" transform="translate(346, 256)">
+      <use href="#x-N" />
+      <use href="#d-caron" x="4.5" y="-9.5" />
+    </g>
+    <g id="u0148" transform="translate(392, 256)">
+      <use href="#x-n" />
+      <use href="#d-caron" x="3" y="0" />
+    </g>
+    <g id="u0149" transform="translate(438, 256)">
+      <path d="M 0,6 L 4.4,6 L 4.4,11.5 L 2.0,16.5 L 0,16.5 L 1.2,11.5 L 0,11.5 Z" />
+      <use href="#x-n" x="6.5" />
+    </g>
+    <g id="u014A" transform="translate(484, 256)">
+      <path d="M 0,6 L 4.4,6 L 17.6,30.7 L 17.6,6 L 22,6 L 22,42.5 A 5.5,5.5 0 0,1 16.5,48 L 10.5,48 L 10.5,43.6 L 16.5,43.6 A 1.1,1.1 0 0,0 17.6,42.5 L 17.6,40 L 4.4,15.3 L 4.4,40 L 0,40 Z" />
+    </g>
+    <g id="u014B" transform="translate(530, 256)">
+      <path d="M 0,16 L 13,16 A 6,6 0 0,1 19,22 L 19,42.5 A 5.5,5.5 0 0,1 13.5,48 L 8,48 L 8,43.4 L 13.5,43.4 A 0.9,0.9 0 0,0 14.4,42.5 L 14.4,22 A 1.4,1.4 0 0,0 13,20.6 L 4.6,20.6 L 4.6,40 L 0,40 Z" />
+    </g>
+    <g id="u014C" transform="translate(576, 256)">
+      <use href="#x-O" />
+      <use href="#d-mac" x="4.5" y="-9.5" />
+    </g>
+    <g id="u014D" transform="translate(622, 256)">
+      <use href="#x-o" />
+      <use href="#d-mac" x="2.75" y="0" />
+    </g>
+    <g id="u014E" transform="translate(668, 256)">
+      <use href="#x-O" />
+      <use href="#d-brv" x="4.5" y="-9.5" />
+    </g>
+    <g id="u014F" transform="translate(714, 256)">
+      <use href="#x-o" />
+      <use href="#d-brv" x="2.75" y="0" />
+    </g>
+    <g id="u0150" transform="translate(24, 314)">
+      <use href="#x-O" />
+      <use href="#d-dac" x="4.5" y="-9.5" />
+    </g>
+    <g id="u0151" transform="translate(70, 314)">
+      <use href="#x-o" />
+      <use href="#d-dac" x="2.75" y="0" />
+    </g>
+    <g id="u0152" transform="translate(116, 314)">
+      <path fill-rule="evenodd" d="M 33,6 L 8.5,6 A 8.5,8.5 0 0,0 0,14.5 L 0,31.5 A 8.5,8.5 0 0,0 8.5,40 L 33,40 L 33,35.8 L 18,35.8 L 18,24.6 L 30.5,24.6 L 30.5,20.4 L 18,20.4 L 18,10.2 L 33,10.2 Z M 8.5,10.2 L 13.8,10.2 L 13.8,35.8 L 8.5,35.8 A 4.3,4.3 0 0,1 4.2,31.5 L 4.2,14.5 A 4.3,4.3 0 0,1 8.5,10.2 Z" />
+    </g>
+    <g id="u0153" transform="translate(162, 314)">
+      <path fill-rule="evenodd" d="M 6.5,16 L 8.9,16 A 6.5,6.5 0 0,1 15.4,22.5 L 15.4,33.5 A 6.5,6.5 0 0,1 8.9,40 L 6.5,40 A 6.5,6.5 0 0,1 0,33.5 L 0,22.5 A 6.5,6.5 0 0,1 6.5,16 Z M 6.5,20.2 L 8.9,20.2 A 2.3,2.3 0 0,1 11.2,22.5 L 11.2,33.5 A 2.3,2.3 0 0,1 8.9,35.8 L 6.5,35.8 A 2.3,2.3 0 0,1 4.2,33.5 L 4.2,22.5 A 2.3,2.3 0 0,1 6.5,20.2 Z" />
+      <path fill-rule="evenodd" transform="translate(11.2, 0)" d="M 16.8,30.2 L 4.2,30.2 L 4.2,33.5 A 2.3,2.3 0 0,0 6.5,35.8 L 16.5,35.8 L 16.5,40 L 6.5,40 A 6.5,6.5 0 0,1 0,33.5 L 0,22.5 A 6.5,6.5 0 0,1 6.5,16 L 10.3,16 A 6.5,6.5 0 0,1 16.8,22.5 Z M 4.2,26.2 L 12.6,26.2 L 12.6,22.5 A 2.3,2.3 0 0,0 10.3,20.2 L 6.5,20.2 A 2.3,2.3 0 0,0 4.2,22.5 Z" />
+    </g>
+    <g id="u0154" transform="translate(208, 314)">
+      <use href="#x-R" />
+      <use href="#d-acute" x="6" y="-9.5" />
+    </g>
+    <g id="u0155" transform="translate(254, 314)">
+      <use href="#x-r" />
+      <use href="#d-acute" x="1.5" y="0" />
+    </g>
+    <g id="u0156" transform="translate(300, 314)">
+      <use href="#x-R" />
+      <use href="#d-ced" x="6.5" y="0" />
+    </g>
+    <g id="u0157" transform="translate(346, 314)">
+      <use href="#x-r" />
+      <use href="#d-ced" x="1.5" y="0" />
+    </g>
+    <g id="u0158" transform="translate(392, 314)">
+      <use href="#x-R" />
+      <use href="#d-caron" x="3.75" y="-9.5" />
+    </g>
+    <g id="u0159" transform="translate(438, 314)">
+      <use href="#x-r" />
+      <use href="#d-caron" x="-0.5" y="0" />
+    </g>
+    <g id="u015A" transform="translate(484, 314)">
+      <use href="#x-S" />
+      <use href="#d-acute" x="6" y="-9.5" />
+    </g>
+    <g id="u015B" transform="translate(530, 314)">
+      <use href="#x-s" />
+      <use href="#d-acute" x="4.25" y="0" />
+    </g>
+    <g id="u015C" transform="translate(576, 314)">
+      <use href="#x-S" />
+      <use href="#d-circ" x="3.75" y="-9.5" />
+    </g>
+    <g id="u015D" transform="translate(622, 314)">
+      <use href="#x-s" />
+      <use href="#d-circ" x="2" y="0" />
+    </g>
+    <g id="u015E" transform="translate(668, 314)">
+      <use href="#x-S" />
+      <use href="#d-ced" x="6.5" y="0" />
+    </g>
+    <g id="u015F" transform="translate(714, 314)">
+      <use href="#x-s" />
+      <use href="#d-ced" x="4.75" y="0" />
+    </g>
+    <g id="u0160" transform="translate(24, 372)">
+      <use href="#x-S" />
+      <use href="#d-caron" x="3.75" y="-9.5" />
+    </g>
+    <g id="u0161" transform="translate(70, 372)">
+      <use href="#x-s" />
+      <use href="#d-caron" x="2" y="0" />
+    </g>
+    <g id="u0162" transform="translate(116, 372)">
+      <use href="#x-T" />
+      <use href="#d-ced" x="6.75" y="0" />
+    </g>
+    <g id="u0163" transform="translate(162, 372)">
+      <use href="#x-t" />
+      <use href="#d-ced" x="3.5" y="0" />
+    </g>
+    <g id="u0164" transform="translate(208, 372)">
+      <use href="#x-T" />
+      <use href="#d-caron" x="4" y="-9.5" />
+    </g>
+    <g id="u0165" transform="translate(254, 372)">
+      <use href="#x-t" />
+      <use href="#d-apos" x="10" y="0" />
+    </g>
+    <g id="u0166" transform="translate(300, 372)">
+      <use href="#x-T" />
+      <path d="M 3,20.5 L 18,20.5 L 18,24.1 L 3,24.1 Z" />
+    </g>
+    <g id="u0167" transform="translate(346, 372)">
+      <use href="#x-t" />
+      <path d="M 0,25 L 12.5,25 L 12.5,28.5 L 0,28.5 Z" />
+    </g>
+    <g id="u0168" transform="translate(392, 372)">
+      <use href="#x-U" />
+      <use href="#d-tilde" x="3.75" y="-9.5" />
+    </g>
+    <g id="u0169" transform="translate(438, 372)">
+      <use href="#x-u" />
+      <use href="#d-tilde" x="2.5" y="0" />
+    </g>
+    <g id="u016A" transform="translate(484, 372)">
+      <use href="#x-U" />
+      <use href="#d-mac" x="4" y="-9.5" />
+    </g>
+    <g id="u016B" transform="translate(530, 372)">
+      <use href="#x-u" />
+      <use href="#d-mac" x="2.75" y="0" />
+    </g>
+    <g id="u016C" transform="translate(576, 372)">
+      <use href="#x-U" />
+      <use href="#d-brv" x="4" y="-9.5" />
+    </g>
+    <g id="u016D" transform="translate(622, 372)">
+      <use href="#x-u" />
+      <use href="#d-brv" x="2.75" y="0" />
+    </g>
+    <g id="u016E" transform="translate(668, 372)">
+      <use href="#x-U" />
+      <use href="#d-ring" x="5.75" y="-9" />
+    </g>
+    <g id="u016F" transform="translate(714, 372)">
+      <use href="#x-u" />
+      <use href="#d-ring" x="4.5" y="0" />
+    </g>
+    <g id="u0170" transform="translate(24, 430)">
+      <use href="#x-U" />
+      <use href="#d-dac" x="4" y="-9.5" />
+    </g>
+    <g id="u0171" transform="translate(70, 430)">
+      <use href="#x-u" />
+      <use href="#d-dac" x="2.75" y="0" />
+    </g>
+    <g id="u0172" transform="translate(116, 430)">
+      <use href="#x-U" />
+      <use href="#d-ogo" x="15" y="0" />
+    </g>
+    <g id="u0173" transform="translate(162, 430)">
+      <use href="#x-u" />
+      <use href="#d-ogo" x="15" y="0" />
+    </g>
+    <g id="u0174" transform="translate(208, 430)">
+      <use href="#x-W" />
+      <use href="#d-circ" x="9" y="-9.5" />
+    </g>
+    <g id="u0175" transform="translate(254, 430)">
+      <use href="#x-w" />
+      <use href="#d-circ" x="6.75" y="0" />
+    </g>
+    <g id="u0176" transform="translate(300, 430)">
+      <use href="#x-Y" />
+      <use href="#d-circ" x="4.5" y="-9.5" />
+    </g>
+    <g id="u0177" transform="translate(346, 430)">
+      <use href="#x-y" />
+      <use href="#d-circ" x="3" y="0" />
+    </g>
+    <g id="u0178" transform="translate(392, 430)">
+      <use href="#x-Y" />
+      <use href="#d-dia" x="4.7" y="-8.5" />
+    </g>
+    <g id="u0179" transform="translate(438, 430)">
+      <use href="#x-Z" />
+      <use href="#d-acute" x="6.25" y="-9.5" />
+    </g>
+    <g id="u017A" transform="translate(484, 430)">
+      <use href="#x-z" />
+      <use href="#d-acute" x="4.5" y="0" />
+    </g>
+    <g id="u017B" transform="translate(530, 430)">
+      <use href="#x-Z" />
+      <use href="#d-dot" x="8.3" y="-9.5" />
+    </g>
+    <g id="u017C" transform="translate(576, 430)">
+      <use href="#x-z" />
+      <use href="#d-dot" x="6.55" y="0" />
+    </g>
+    <g id="u017D" transform="translate(622, 430)">
+      <use href="#x-Z" />
+      <use href="#d-caron" x="4" y="-9.5" />
+    </g>
+    <g id="u017E" transform="translate(668, 430)">
+      <use href="#x-z" />
+      <use href="#d-caron" x="2.25" y="0" />
+    </g>
+    <g id="u017F" transform="translate(714, 430)">
+      <path d="M 12,6 L 7.5,6 A 5.5,5.5 0 0,0 2,11.5 L 2,16 L 0,16 L 0,20.2 L 2,20.2 L 2,40 L 6.4,40 L 6.4,11.5 A 1.1,1.1 0 0,1 7.5,10.4 L 12,10.4 Z" />
+    </g>
+  </g>
+</svg>

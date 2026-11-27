@@ -1,7 +1,7 @@
 # TODO — 字符集路线图
 
-已交付：**Basic Latin**、**Latin-1 Supplement**、**General Punctuation**、**Currency
-Symbols**、**Letterlike Symbols** —— 413 个码位；
+已交付：**Basic Latin**、**Latin-1 Supplement**、**Latin Extended-A**、**General
+Punctuation**、**Currency Symbols**、**Letterlike Symbols** —— 541 个码位；
 **Thin / Regular / Bold 三个字重**（Regular 为母版，另两个由轮廓均匀偏移派生）。
 实时数字用 `python tools/coverage.py` 查看（读 `fonts/metrics.json`，不从本文档手抄）。
 
@@ -16,7 +16,7 @@ Symbols**、**Letterlike Symbols** —— 413 个码位；
 | General Punctuation | `U+2000–206F` | 112 | 71 | ✅ 可见字形全有（余 41 见 §3） | `general-punctuation.svg` |
 | Currency Symbols | `U+20A0–20CF` | 48（已分配 33） | 33 | ✅ 已分配的全有 | `currency-symbols.svg` |
 | Letterlike Symbols | `U+2100–214F` | 80 | 80 | ✅ | `letterlike-symbols.svg` |
-| Latin Extended-A | `U+0100–017F` | 128 | 0 | ⬜ 组件大半可复用 | — |
+| Latin Extended-A | `U+0100–017F` | 128 | 128 | ✅ | `latin-extended-a.svg` |
 | Box Drawing | `U+2500–257F` | 128 | 0 | ⬜ 需等宽变体 | — |
 | Block Elements | `U+2580–259F` | 32 | 0 | ⬜ 需等宽变体 | — |
 | Geometric Shapes | `U+25A0–25FF` | 96 | 0 | ⬜ 挑常用 | — |
@@ -121,7 +121,11 @@ Symbols**、**Letterlike Symbols** —— 413 个码位；
 
 - [x] 在 README / coverage 输出里标注为「按设计不做」，并由 `UNENCODED` + F 检查强制
 
-## 4. 下一步：Latin Extended-A（128 个）
+## 4. Latin Extended-A（128 个）✅ 已交付
+
+全部 128 个码位：整套上标记（macron / breve / caron / ogonek / dot above / double
+acute / cedilla / stroke）、`Ĳ ĳ Œ œ Ŀ ŀ ŉ Ŋ ŋ ſ ı` 等无法合成的字母。设计稿用 231 处
+`<use>` 组件拼装，管线按 SVG 语义解析。
 
 ### 4.1 可复用组件（Latin-1 稿里已有）
 
@@ -178,8 +182,9 @@ Symbols**、**Letterlike Symbols** —— 413 个码位；
 - [ ] **长横类字形的边距**：`—` `–` `_` 走通用光学模型，实际排版看一眼是否过松
       （若要特例，就是在 `optical_bearing()` 里给宽墨迹字形单独规则）
 - [ ] **`U+00A4` `¤`** 与 `€ £ ¥ ¢` 的统一性（见 §2）
-- [ ] **kerning 规模**：现在 2095 对。若继续加区块（Latin Ext-A 会让字母数翻倍），
-      考虑改成按类（`GPOS` PairPos format 2）压缩，否则字体会线性膨胀
+- [x] **kerning 规模（已触发）**：Latin Extended-A 让字母数翻倍，kern 从 2080 涨到 7501 对，
+      字体 55.6 → 71.3 KB，其中 GPOS 占 22 KB；传统 16 位 `kern` 表已超预算（构建自动跳过，
+      只剩 GPOS）。**下一步该做类压缩**（PairPos format 2），否则再加区块会线性膨胀
 
 ## 8. 工程债 / 观察项
 
