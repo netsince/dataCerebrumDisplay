@@ -58,7 +58,7 @@ tools/svgfont.py                 共享几何层：SVG 解析、矩阵、轮廓
 tools/coverage.py                按区块报告当前覆盖（字体里到底有什么）
 fonts/                           构建产物（已提交，见「可重复构建」）
                                  <字族>-Thin/-Regular/-Bold.ttf + metrics-<字重>.json
-docs/                            样张、字重对照、比较图、校验报告
+docs/                            样张、字重对照、海报、比较图、校验报告
 docs/reference/<表名>.png        每张数据表的浏览器渲染（校验基准）
 build_all.ps1                    Windows 一条命令跑全流程
 Makefile                         非浏览器步骤的可移植等价物
@@ -214,6 +214,15 @@ advance 的卡尺，控制符画成带标记的方框。它存在的理由很简
 
 宽度同样取自同一张表，只有一处刻意例外：25 个零宽控制符在 debug 字体里按墨迹给宽度，
 否则方框会盖在相邻字符上。这个例外只用于显示——文字字体里它们仍是 0。
+
+## 海报
+
+`docs/poster.svg` 是一张用这套字本身排的宣传页。里面的文字**是轮廓而不是 `<text>`**：
+`tools/poster_build.py` 先用 HarfBuzz 排好版（所以 kerning 生效），再把每个字形写成路径，
+因此即使读者机器上没装这套字，打开也一样。上面的数字（码位数、kern 对数、区块构成、
+cap/x-height）在构建时从 `fonts/metrics.json` 读取，海报不会和字体脱节。
+
+`make specimen` 会连同样张一起重出。
 
 ## 校验
 

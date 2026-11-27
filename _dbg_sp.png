@@ -1,0 +1,40 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path("tools").resolve()))
+import poster as P
+from fontTools.ttLib import TTFont
+
+f = TTFont("fonts/dataCerebrumDisplay-Regular.ttf")
+cmap = f.getBestCmap()
+hmtx = f["hmtx"].metrics
+glyf = f["glyf"]
+
+s = "£¥¢¤€₹₽₿₺₴₩₪₫₦₸₼₾₵₭₮₱₲₳"
+print("%-6s %-12s %5s %5s %5s %5s" % ("cp", "name", "adv", "xMin", "xMax", "ink"))
+prev_end = None
+for ch in s:
+    cp = ord(ch)
+    n = cmap[cp]
+    g = glyf[n]
+    adv, lsb = hmtx[n]
+    ink = (g.xMax - g.xMin) if g.numberOfContours else 0
+    xmin = getattr(g, "xMin", 0)
+    xmax = getattr(g, "xMax", 0)
+    flag = ""
+    if prev_end is not None and xmin + (adv - ink) < prev_end:
+        flag = "  <-- 与前一个字重叠"
+    print("%-6s %-12s %5d %5d %5d %5d%s" % ("%04X" % cp, n, adv, xmin, xmax, ink, flag))
+    prev_end = xmin + ink - (adv - ink) if False else xmin + ink
+f.close()
+
+# 直接量两个相邻字的字形位置
+glyphs, total = P.shape("regular", s, 24, tracking=0)
+print("\n每个字形的绘制 x 与宽度（size 24）:")
+x_prev_end = None
+for ch, g in zip(s, glyphs):
+    w = g["adv"]
+    if x_prev_end is not None and g["x"] + 0.5 < x_prev_end:
+        print("   %r x=%.2f adv=%.2f  <-- 起点早于前字推进量" % (ch, g["x"], w))
+    x_prev_end = g["x"] + w
+print("总宽 %.2f（%d 字）" % (total, len(glyphs)))

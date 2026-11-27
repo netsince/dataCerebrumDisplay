@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env pwsh
+﻿﻿#!/usr/bin/env pwsh
 # build_all.ps1 — 从 sources/glyphs/*.svg 一条命令重跑全部产物，并且**必须**校验通过。
 #
 #   ./build_all.ps1                        # 用现有的数据表
@@ -113,8 +113,12 @@ try {
         Write-Warning "没有 Edge，跳过探针"
     }
 
-    Write-Host "`n== 5/5 样张 ==" -ForegroundColor Cyan
+    Write-Host "`n== 5/5 样张与海报 ==" -ForegroundColor Cyan
     python tools\specimen.py
+    if ($LASTEXITCODE -ne 0) { throw "tools/specimen.py 失败" }
+    # 海报里的文字全部转成路径（HarfBuzz 排版 + 字体轮廓），所以不依赖读者装字体
+    python tools\poster_build.py
+    if ($LASTEXITCODE -ne 0) { throw "tools/poster_build.py 失败" }
     if ($LASTEXITCODE -ne 0) { throw "tools/specimen.py 失败" }
 
     Write-Host "`n完成。fonts/ 是字体，docs/ 是样张与校验证据。" -ForegroundColor Green

@@ -60,7 +60,7 @@ tools/svgfont.py                 shared geometry: SVG parsing, matrices, outline
 tools/coverage.py                per-block coverage report (what is in the font today)
 fonts/                           build output (committed, see "Reproducible builds")
                                  <family>-Thin/-Regular/-Bold.ttf + metrics-<weight>.json
-docs/                            specimen, weight sheet, comparison figures, verification report
+docs/                            specimen, weight sheet, poster, comparison figures, verification report
 docs/reference/<sheet>.png       browser render of each data sheet (verification oracle)
 build_all.ps1                    one-shot Windows pipeline (build -> reference -> verify -> probe -> specimen)
 Makefile                         portable equivalent of the non-browser steps
@@ -246,6 +246,17 @@ Its widths come from the same table, with one deliberate exception: the 25 zero-
 controls are given their inked width in the debug font, otherwise their boxes would
 paint over the neighbouring characters. That exception is for display only — in the
 text font they are 0.
+
+## Poster
+
+`docs/poster.svg` is a promotional sheet set entirely in the typeface it advertises.
+Its text is **outlines, not `<text>`**: `tools/poster_build.py` shapes each line with
+HarfBuzz (so kerning applies), then writes every glyph as a path, which means the
+file renders identically on a machine that has never seen the font. Numbers on it
+(codepoints, kern pairs, block composition, cap/x-height) are read from
+`fonts/metrics.json` at build time, so the poster cannot drift from the binaries.
+
+`make specimen` regenerates it alongside the specimen.
 
 ## Verification
 
