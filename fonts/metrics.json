@@ -14,7 +14,7 @@
     {
       "path": "sources/glyphs/latin-1-supplement.svg",
       "glyphs": 95,
-      "sha256": "1474c3a57048e1e602f72ed7dfd2e004cef31015a803827c1ad7429fb6e3ff37"
+      "sha256": "9c8da2727b6a0cc9f3ecba2f0f333652c87f446291c0ddad7e564b3898ec3533"
     }
   ],
   "coverage": {
@@ -60,8 +60,8 @@
       32,
       8286
     ],
-    "ttf_bytes": 42088,
-    "woff2_bytes": 11320
+    "ttf_bytes": 42076,
+    "woff2_bytes": 11396
   },
   "kerning": {
     "enabled": true,
@@ -4583,23 +4583,23 @@
     },
     "00B6": {
       "char": "¶",
-      "advance": 525,
-      "ink_width": 390,
-      "lsb": 55,
+      "advance": 432,
+      "ink_width": 272,
+      "lsb": 80,
       "rsb": 80,
       "design_bbox": [
         0.0,
         6.0,
-        19.5,
+        13.6,
         40.0
       ],
       "box_font": [
-        55,
+        80,
         0,
-        445,
+        352,
         680
       ],
-      "contours": 1,
+      "contours": 2,
       "name": "paragraph"
     },
     "00B7": {

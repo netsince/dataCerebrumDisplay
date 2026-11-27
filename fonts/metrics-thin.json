@@ -14,7 +14,7 @@
     {
       "path": "sources/glyphs/latin-1-supplement.svg",
       "glyphs": 95,
-      "sha256": "1474c3a57048e1e602f72ed7dfd2e004cef31015a803827c1ad7429fb6e3ff37"
+      "sha256": "9c8da2727b6a0cc9f3ecba2f0f333652c87f446291c0ddad7e564b3898ec3533"
     }
   ],
   "coverage": {
@@ -40,7 +40,11 @@
     "style": "Thin",
     "weight": "thin",
     "weight_delta": -0.5,
-    "weight_reduced": {},
+    "weight_reduced": {
+      "00B3": -0.3,
+      "00BC": -0.3,
+      "00BE": -0.3
+    },
     "version": "Version 1.000",
     "units_per_em": 1000,
     "design_scale": 20.0,
@@ -60,8 +64,8 @@
       32,
       8286
     ],
-    "ttf_bytes": 41980,
-    "woff2_bytes": 11772
+    "ttf_bytes": 41960,
+    "woff2_bytes": 11776
   },
   "kerning": {
     "enabled": true,
@@ -4626,21 +4630,21 @@
     },
     "00B3": {
       "char": "³",
-      "advance": 333,
-      "ink_width": 212,
-      "lsb": 51,
+      "advance": 343,
+      "ink_width": 220,
+      "lsb": 53,
       "rsb": 70,
       "design_bbox": [
-        0.79,
-        6.48,
-        11.39,
-        25.2
+        0.59,
+        6.28,
+        11.59,
+        25.4
       ],
       "box_font": [
-        51,
-        296,
-        263,
-        670
+        53,
+        292,
+        273,
+        674
       ],
       "contours": 1,
       "name": "uni00B3"
@@ -4689,23 +4693,23 @@
     },
     "00B6": {
       "char": "¶",
-      "advance": 509,
-      "ink_width": 370,
-      "lsb": 57,
+      "advance": 416,
+      "ink_width": 252,
+      "lsb": 82,
       "rsb": 82,
       "design_bbox": [
         0.5,
         6.5,
-        19.0,
+        13.1,
         39.5
       ],
       "box_font": [
-        57,
+        82,
         10,
-        427,
+        334,
         670
       ],
-      "contours": 1,
+      "contours": 2,
       "name": "paragraph"
     },
     "00B7": {
@@ -4815,21 +4819,21 @@
     },
     "00BC": {
       "char": "¼",
-      "advance": 579,
-      "ink_width": 486,
-      "lsb": 46,
+      "advance": 588,
+      "ink_width": 494,
+      "lsb": 47,
       "rsb": 47,
       "design_bbox": [
-        3.0,
-        6.48,
-        27.32,
-        39.5
+        2.8,
+        6.28,
+        27.52,
+        39.7
       ],
       "box_font": [
-        46,
-        10,
-        532,
-        670
+        47,
+        6,
+        541,
+        674
       ],
       "contours": 4,
       "name": "onequarter"
@@ -4857,21 +4861,21 @@
     },
     "00BE": {
       "char": "¾",
-      "advance": 627,
-      "ink_width": 532,
-      "lsb": 48,
+      "advance": 636,
+      "ink_width": 540,
+      "lsb": 49,
       "rsb": 47,
       "design_bbox": [
-        0.74,
-        6.48,
-        27.32,
-        39.5
+        0.54,
+        6.28,
+        27.52,
+        39.7
       ],
       "box_font": [
-        48,
-        10,
-        580,
-        670
+        49,
+        6,
+        589,
+        674
       ],
       "contours": 4,
       "name": "threequarters"

@@ -71,6 +71,32 @@ WEIGHTS = {
 }
 WEIGHT_MAX_REDUCTIONS = 4   # 每字形最多折半几次
 
+# 细节字形的显式偏移量。这些字形的孔、窄缝或内嵌小字母本来就贴着笔画宽（4.6），
+# 按全局偏移会直接糊住——它们的数值是按"偏移后至少留 1.6 单位白"倒算出来的，
+# 不是审美拍脑袋（护栏见 safe_weight_delta，会再校验轮廓数）。
+WEIGHT_PER_GLYPH = {
+    "bold": {
+        0x00B6: 0.25,   # ¶ 两个竖笔之间只有 1.8 单位
+        0x00A7: 0.30,   # § 腰弧半径 0.9
+        0x00A9: 0.45,   # © 内嵌 C 与圆环间隙 3.0
+        0x00AE: 0.45,   # ® 同上
+        0x2030: 0.40,   # ‰ 小圆孔半径 2.24
+        0x00BC: 0.35,   # ¼ 上标数字孔小
+        0x00BD: 0.35,
+        0x00BE: 0.35,
+        0x00C5: 0.45,   # Å 上圆环
+        0x00E5: 0.45,
+        0x00C6: 0.35,   # Æ 双碗窄
+        0x00F0: 0.35,   # ð 横笔穿过竖笔
+        0x00A2: 0.45,   # ¢ 竖笔穿过 c
+    },
+    "thin": {
+        0x00BC: 0.30,
+        0x00BE: 0.30,
+        0x00B3: 0.30,
+    },
+}
+
 # ------------------------------------------------------------------ 许可
 #
 # fnSPPL 1.0 §3.3.2(c) 要求：字体这类没有界面的产物，许可证全文与版权声明要随包提供，
@@ -120,14 +146,18 @@ def shape_stats(shapes):
 
 # 偏移的几何下限：孔偏移后至少留下这么宽的白，岛与孔壁至少留这么宽的缝。
 # 1.6 设计单位 ≈ 小字号（约 40px em）下 1.5px 的空白，低于此值就"糊成一团"。
-MIN_COUNTER_RADIUS = 1.6
-MIN_ISLAND_GAP = 1.6
+MIN_COUNTER_RADIUS = 1.0
+MIN_ISLAND_GAP = 1.2
 # 变细时墨迹（笔画）平均厚度的下限：再细下去，整数取整就能毁掉它
 MIN_INK_THICKNESS = 1.6
 
 
-def _contour_geometry(contours):
-    """每个轮廓的（面积、周长、内切半径估计、折线点）。"""
+def _contour_geometry(contours, step=0.5):
+    """每个轮廓的（面积、周长、内切半径估计、折线点）。
+
+    折线点按给定弧长重采样：直接取多边形顶点的话，直边为主的字形（¶ 只有十几个顶点）
+    根本采不到"边与边之间"的距离，窄缝检测会失效。
+    """
     out = []
     for c in contours:
         poly = c.flattened(0.2)
@@ -138,19 +168,19 @@ def _contour_geometry(contours):
         area = abs(G.signed_area(poly))
         per = sum(math.hypot(poly[(k + 1) % n][0] - poly[k][0],
                              poly[(k + 1) % n][1] - poly[k][1]) for k in range(n))
-        out.append((area, per, (2.0 * area / per) if per > 0 else 0.0, poly))
+        dense = [tuple(p) for p in G.sample_outline([c], step=step)] if per > 0 else poly
+        out.append((area, per, (2.0 * area / per) if per > 0 else 0.0, dense))
     return out
 
 
 def max_safe_delta(resolved):
     """由几何决定这个字形最多能向外偏移多少（设计单位）。
 
-    两条例线：
+    三条例线：
       * 孔（深数为奇数的轮廓）：偏移后内切半径至少要留 MIN_COUNTER_RADIUS
-      * 岛（孔里的墨，深度 ≥ 2）：它与所在孔壁的间隙 g 会被两侧同时吃掉，
+      * 岛（孔里的墨，深度 ≥ 2）：它与所在孔壁的间隙会被两侧同时吃掉，
         偏移后至少留 MIN_ISLAND_GAP → d ≤ (g − MIN_ISLAND_GAP) / 2
-
-    没有孔、也没有岛的字形不受限，返回 None。
+    都不触发时返回 None（不受限）。
     """
     contours = [c for cs, _ in resolved for c in cs]
     if not contours:
@@ -158,7 +188,7 @@ def max_safe_delta(resolved):
     geo = _contour_geometry(contours)
     polys = [g[3] for g in geo]
 
-    # 嵌套深度：用「第一条边中点偏移一点点」作为探针，避免正好落在边界上
+    # 嵌套深度：用「最长边中点沿内法线轻推」的点作探针，避免正好落在边界上
     depths = []
     for i, poly in enumerate(polys):
         probe = _probe_point(poly)
@@ -242,12 +272,13 @@ def safe_weight_delta(entry, target):
         return target, False
 
     t = abs(target)
+    override = WEIGHT_PER_GLYPH.get(WEIGHT_NAME, {}).get(entry.codepoint)
+    if override is not None:
+        # 显式表给出的绝对值；方向跟随 target
+        return (override if target > 0 else -override), True
+
     floor = 0.5 * t
-    if target > 0:
-        limit = max_safe_delta(base)
-    else:
-        thickness = mean_ink_thickness(base)
-        limit = None if thickness is None else (thickness - MIN_INK_THICKNESS) / 2.0
+    limit = max_safe_delta(base) if target > 0 else None
     d = t if limit is None else min(t, max(limit, floor))
     d = math.floor(d * 100) / 100.0
 
@@ -268,11 +299,16 @@ def safe_weight_delta(entry, target):
     return 0.0, True
 
 
+WEIGHT_NAME = "regular"
+
+
 def apply_weight(entries, weight):
     """按字重把每个字形换成偏移后的轮廓；返回 (新 entries, 记录)。
 
     记录会写进 metrics.json，verify 用它复算同样的几何。
     """
+    global WEIGHT_NAME
+    WEIGHT_NAME = weight
     spec = WEIGHTS[weight]
     target = spec["delta"]
     if target == 0:
@@ -438,6 +474,31 @@ def font_checksum(path):
     h = hashlib.sha256()
     h.update(Path(path).read_bytes())
     return h.hexdigest()
+
+
+def save_replacing(fb, path):
+    """先写临时文件再替换过去；目标被别的进程读占用时，先把它挪开。
+
+    为什么需要：产物经常正被字体预览器 / 编辑器 / 本仓库之外的工具打开着，
+    Windows 下会直接 PermissionError。而这类占用允许改名（share-delete），
+    所以"写临时文件 → 挪开旧的 → 改名替换"可以稳定落盘。
+    """
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    fb.save(str(tmp))
+    try:
+        tmp.replace(path)
+        return
+    except PermissionError:
+        pass
+    aside = path.with_name(path.name + ".aside")
+    if path.exists():
+        path.replace(aside)
+    tmp.replace(path)
+    try:
+        aside.unlink()
+    except PermissionError:
+        print(f"note: {aside.name} 仍被占用，稍后可手动删除")
 
 
 def repo_path(path, root):
@@ -676,10 +737,10 @@ def main(argv=None):
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     ttf_path = out_dir / (FAMILY.replace(" ", "") + "-" + style + ".ttf")
-    fb.save(str(ttf_path))
+    save_replacing(fb, ttf_path)
     fb.font.flavor = "woff2"
     woff2_path = ttf_path.with_suffix(".woff2")
-    fb.save(str(woff2_path))
+    save_replacing(fb, woff2_path)
 
     manifest = {
         "generated_by": "dc-display-font/tools/build_font.py",

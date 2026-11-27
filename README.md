@@ -188,6 +188,11 @@ gap: the browser cross-check (C2) compares against a render of the *master* shee
 it is **skipped** for derived weights; C1/C1b still prove the compiled outline matches
 the geometry that weight should have (0.66 units max deviation at Bold).
 
+One glyph had to be redrawn for the weights to work: `¶` was a single contour with a
+solid bowl and only 1.8 units between its stems — at Bold that closes to 0.4 and the
+glyph reads as a blob. It is now a proper counter with 4.6-wide stems and a 4.6 slot
+(19.5 → 13.6 units wide), in both the design sheet and the data sheet.
+
 Because the offsets come out of boolean operations, the three weights are **separate
 static families** rather than a variable font: interpolation needs point-compatible
 outlines, which offsetting does not preserve.
