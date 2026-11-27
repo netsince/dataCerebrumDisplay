@@ -11,10 +11,10 @@
 | --- | --- | --- | --- | --- | --- |
 | Basic Latin | `U+0020–007E` | 95 | 95 | ✅ | `basic-latin.svg` |
 | Latin-1 Supplement | `U+00A0–00FF` | 96 | 96（95 轮廓 + NBSP 别名） | ✅ | `latin-1-supplement.svg` |
-| General Punctuation | `U+2000–206F` | 112 | 71 | ✅ 可见字形全有，余 41 为空白/格式字符 | `general-punctuation.svg` |
+| General Punctuation | `U+2000–206F` | 112 | 71 | ✅ 可见字形全有（余 41 见 §3） | `general-punctuation.svg` |
 | Currency Symbols | `U+20A0–20CF` | 48 | 0 | ⬜ 至少补 `€` | — |
 | Letterlike Symbols | `U+2100–214F` | 80 | 0 | ⬜ 至少补 `™` | — |
-| Latin Extended-A | `U+0100–017F` | 128 | 0 | ⬜ | — |
+| Latin Extended-A | `U+0100–017F` | 128 | 0 | ⬜ 组件大半可复用 | — |
 | Box Drawing | `U+2500–257F` | 128 | 0 | ⬜ 需等宽变体 | — |
 | Block Elements | `U+2580–259F` | 32 | 0 | ⬜ 需等宽变体 | — |
 | Geometric Shapes | `U+25A0–25FF` | 96 | 0 | ⬜ 挑常用 | — |
@@ -22,61 +22,138 @@
 | Greek / Cyrillic | `U+0370–04FF` | ~400 | 0 | ⛔ | — |
 | CJK / Hangul / Emoji | — | 2 万+ | 0 | ⛔ | — |
 
-## 已完成（记录用）
+## 1. 已交付（含为此做过的工程改动）
 
-- [x] **数据表与版面解耦**：`sources/glyphs/*.svg` 纯数据表，多表合并，重复码位报错
-- [x] **校验范围从 sources 推导**，样张同理；不再写死 `U+0020..007E`
-- [x] **每张数据表的参考渲染**：`build_all.ps1` 遍历 `sources/glyphs/*.svg` → `docs/reference/<表名>.png`
-- [x] **`<use>` / `<defs>` 支持**：设计稿用组件拼带变音符号的字母（`É` = `b-E` + `m-acute`），
-      解析器现在按 SVG 语义解析引用并保留 defs
-- [x] **码位别名**：`U+00A0` → 空格字形（cmap 一对多）；verify 检查别名不带轮廓
-- [x] **传统 kern 表容量守卫**：字对太多时自动只写 GPOS，避免 16 位长度字段溢出
-- [x] **kerning 只对「排印相邻」的字符生成**：字母 + 少数标点；`´ ⁄ ′ ‾` 这类符号不再对全表生成字对
-- [x] Latin-1 Supplement 整块（95 字形，含 `¢ £ ¥ § © ® ° ± ¶ · × ÷ « » ¼ ½ ¾ ¿ ¡ ² ³ µ` 与 62 个带符号字母）
-- [x] General Punctuation 可见字形（71 个：引号、破折、剑号、项目符号、省略号、千分号、素数、书名号…）
+### 字符集
 
-## 下一步
+- [x] **Basic Latin** 95 个码位（94 字形 + 空格）
+- [x] **Latin-1 Supplement** 整块 96 个：`¢ £ ¥ ¤ § ¨ © ª « ¬ ­® ¯ ° ± ² ³ ´ µ ¶ · ¸ ¹ º » ¼ ½ ¾ ¿ × ÷`
+      + 62 个带变音符号的字母（`À Á Â … ÿ`）+ `U+00AD` 软连字符
+- [x] **General Punctuation** 可见字形 71 个：`‐‑‒–—―‖‗‘’‚‛“”„‟†‡•‣․‥…‧‰‱′″‴⁗‹›⁄⁏⁐⁑⁒` 等
+- [x] `U+00A0` 不换行空格 → 空格字形（别名，无轮廓）
 
-### 1. 补齐 T1 剩下的两个符号（最小改动）
+### 管线（这些是加字符集时一并补的）
 
-- [ ] `U+20AC` `€` EURO —— 由 `C` + 双横笔（Currency Symbols 区块）
-- [ ] `U+2122` `™` TRADE MARK —— 缩小 `T` + `M`（Letterlike Symbols 区块）
-- [ ] 顺手：`U+00A4` `¤` 已在 Latin-1 表里，确认它和 `€ £ ¥ ¢` 的笔画粗细一致
+- [x] **数据表与版面解耦**：`sources/glyphs/*.svg` 只放 `<g id="uXXXX">`；设计原稿归档在
+      `sources/design-sheets/*.svg`（仅供参考，不参与构建）
+- [x] **`<use>` / `<defs>` 支持**：设计稿用组件拼字（`É` = `b-E` + `m-acute`、`²` = `d-2` 缩放平移），
+      解析器按 SVG 语义处理 `href` + `x/y` + `transform`，带循环引用保护
+- [x] **`import_sheet.py` 连 `<defs>` 一起搬**，否则合成字形全部悬空
+- [x] **码位别名**：`cmap` 一对多，`metrics.json` 记录，verify 检查「别名不带轮廓」
+- [x] **校验范围从 sources 推导**（不再写死 `U+0020..007E`），样张同理
+- [x] **每张数据表一份参考渲染**：`build_all.ps1` 遍历 `sources/glyphs/*.svg` → `docs/reference/<表名>.png`
+- [x] **`hhea` 撑到墨迹极值**（910 / −200）：加了重音后上伸超过 800，不撑开会被裁
+- [x] **kerning 只对「排印相邻」字符生成**：字母 + 挨着字母的标点；`´ ⁄ ′ ‾` 这类符号不再对全表生成字对
+- [x] **kerning 阈值 1.5% em**（15 单位），低于此值肉眼不可辨，不进表
+- [x] **传统 kern 表容量守卫**：字对多到撑爆它的 16 位长度字段时自动只写 GPOS
+- [x] **C2 亚像素细化方向修正**（掩膜位移 vs 窗口位移搞反了），`⁜` 从 0.834 → 0.881
 
-### 2. 空格类码位（General Punctuation 剩下的 41 个）
+## 2. 下一步：补两个符号（最小改动）
 
-这批不是"没画"，而是**宽度不同的空白**，需要「别名 + 自定义 advance」：
+- [ ] `U+20AC` `€` EURO —— 由 `C` + 双横笔（Currency Symbols 区块开张）
+- [ ] `U+2122` `™` TRADE MARK —— 缩小 `T` + `M`（Letterlike Symbols 区块开张）
+- [ ] 顺手核对：`¤`（已在 Latin-1）与 `¢ £ ¥ €` 的横笔位置/粗细是否一致
 
-- [ ] `U+2002` en space（0.5 em）· `U+2003` em space（1 em）· `U+2009` thin space · `U+200A` hair space
-- [ ] `U+2000–2001` · `U+2004–2008` 其余固定宽度空格
-- [ ] `U+200B` ZWSP / `U+200C` ZWNJ / `U+200D` ZWJ / `U+2060` WORD JOINER → 零宽别名
-- [ ] `U+202F` NNBSP · `U+205F` 中数学空格 → 别名到空格
-- [ ] `U+2028–202E`、`U+2061–206F` 为分隔符/双向控制/不可见算子，**不做字形**
-- 工程：`ALIASES` 需要支持「同一字形、不同 advance」，实现方式是在别名表里带宽度覆盖
+> Currency Symbols 区块共 48 个码位，除 `€` 外都是 `₽ ₩ ₺ ₴ ₦ …` 这类；建议只补 `€`，
+> 其余按需。Letterlike Symbols 共 80 个，`™` 之外多为数学花体字母（`ℂ ℊ ℋ`），不建议做。
 
-### 3. Latin Extended-A（128 个）
+## 3. 下一步：General Punctuation 剩下的 41 个
 
-- [ ] 依赖 Latin-1 表里已有的组件（`m-acute` `m-circ` `m-ring` `m-ced` 等），按同样的 `<use>` 方式拼
-- [ ] 需要新增组件：caron `ˇ`、macron `¯`、breve `˘`、ogonek `˛`、dot above `˙`、stroke
-- [ ] 必须单独设计的：`Ł ł Ħ ħ Đ đ Ŧ ŧ ı ſ Ŋ ŋ` 等约 12 个
+这 41 个**不是漏画**，而是空白与不可见控制符。按类别处理：
 
-### 4. T3 等宽变体（另发 `DataCerebrum Display Mono`）
+### 3.1 固定宽度空格（13 个）—— 需要「别名 + 自定义 advance」
 
-前提：**必须等宽**，否则方块拼不上。`--spacing mono --mono-cell 680` 已有引擎。
+现在别名只能共用目标字形的宽度，这批各自宽度不同，得给别名表加一个宽度覆盖字段。
 
-- [ ] Box Drawing `U+2500–257F`（128）—— 线要落在字格中线/边缘
+| 码位 | 名称 | 目标宽度 |
+| --- | --- | --- |
+| `U+2000` | EN QUAD | 0.5 em |
+| `U+2001` | EM QUAD | 1 em |
+| `U+2002` | EN SPACE | 0.5 em |
+| `U+2003` | EM SPACE | 1 em |
+| `U+2004` | THREE-PER-EM SPACE | 1/3 em |
+| `U+2005` | FOUR-PER-EM SPACE | 1/4 em |
+| `U+2006` | SIX-PER-EM SPACE | 1/6 em |
+| `U+2007` | FIGURE SPACE | = 数字 advance（由 `metrics.json` 里的 `0` 取值） |
+| `U+2008` | PUNCTUATION SPACE | = `.` 的 advance |
+| `U+2009` | THIN SPACE | 1/5 em |
+| `U+200A` | HAIR SPACE | 1/12 em |
+| `U+202F` | NARROW NO-BREAK SPACE | 1/5 em |
+| `U+205F` | MEDIUM MATHEMATICAL SPACE | 2/9 em |
+
+- [ ] 给 `ALIASES` 加宽度覆盖（`{码位: (目标码位, 宽度或 None)}`）
+- [ ] verify 增加一项：空格类别名的 advance 必须等于目标宽度
+- [ ] `U+2007` / `U+2008` 由 metrics 现场取值，不写死数字
+
+### 3.2 零宽与格式字符（25 个）—— 只做零宽别名，不画
+
+`U+200B` ZWSP · `U+200C` ZWNJ · `U+200D` ZWJ · `U+200E/F` LRM/RLM ·
+`U+202A–202E` 双向嵌入/覆盖 · `U+2060` WORD JOINER · `U+2061–2064` 不可见算子 ·
+`U+2066–2069` 双向隔离 · `U+206A–206F` 已弃用的格式开关
+
+- [ ] 映射到零宽空字形（advance = 0）。**注意**：`U+200C/D` 在连写语言里影响成形，
+      本字体是拉丁显示字体，做零宽即可，不做 ZWJ 序列
+
+### 3.3 分隔符与未分配（3 个）—— 不做字形
+
+`U+2028` LINE SEPARATOR · `U+2029` PARAGRAPH SEPARATOR · `U+2065`（未分配）
+
+- [ ] 在 README / coverage 输出里标注为「按设计不做」，避免以后有人当成漏洞
+
+## 4. 下一步：Latin Extended-A（128 个）
+
+### 4.1 可复用组件（Latin-1 稿里已有）
+
+`b-A b-C b-E b-I b-N b-O b-U b-Y b-a b-c b-e b-id b-n b-o b-u b-y` ·
+`m-acute m-ced m-circ m-dia m-grave m-ring m-tilde` · `d-1 d-2 d-3 d-4`
+
+### 4.2 需要新画的组件（约 7 个）
+
+- [ ] caron `ˇ`（`Č č Š š Ž ž Ř ř Ň ň`）
+- [ ] macron `¯`（`Ā ā Ē ē Ī ī Ō ō Ū ū`）
+- [ ] breve `˘`（`Ă ă Ĕ ĕ Ğ ğ Ĭ ĭ Ŏ ŏ Ŭ ŭ`）
+- [ ] ogonek `˛`（`Ą ą Ę ę Į į Ų ų`）
+- [ ] dot above `˙`（`Ċ ċ Ė ė Ġ ġ Ż ż`）
+- [ ] double acute `˝`（`Ő ő Ű ű`）
+- [ ] stroke（`Đ đ Ħ ħ Ł ł Ŧ ŧ`）—— 不是上标记，是穿过字母的横/斜笔，要单独处理
+
+### 4.3 必须单独设计、合成不出来的字母（约 12 个）
+
+`Ĳ ĳ Œ œ ĸ Ŀ ŀ ŉ Ŋ ŋ ſ ı`
+
+- [ ] 先做组件，再扫一遍 128 个码位看有多少能拼出来（预计 ~110 个）
+
+## 5. 下一步：T3 等宽变体（另发 `DataCerebrum Display Mono`）
+
+前提：**必须等宽**，否则方块拼不上。`--spacing mono --mono-cell 680` 引擎已有。
+
+- [ ] Box Drawing `U+2500–257F`（128）—— 线要落在字格中线/边缘，不能有半像素缝
 - [ ] Block Elements `U+2580–259F`（32）—— `█ ▓ ▒ ░` 必须满格无缝
-- [ ] Geometric Shapes `U+25A0–25FF`（挑常用约 40）
-- [ ] Arrows `U+2190–21FF`（挑常用约 30）
+- [ ] Geometric Shapes `U+25A0–25FF`（挑常用约 40）—— `■ ▲ ● ◆ ○ ◇ □ △`
+- [ ] Arrows `U+2190–21FF`（挑常用约 30）—— `← → ↑ ↓ ↔ ↕`
+- [ ] 等宽变体配套：改族名（`dataCerebrum Display Mono`）、样张出两份、`name` 表区分
 
-### 5. 待验证 / 可能的技术债
+## 6. 待决策 / 设计复核
 
-- [ ] **长横类字形的边距**：`—` `–` `_` 的边距目前走通用光学模型，需要实际排版看一眼是否过松
-- [ ] **kerning 规模**：2095 对（过滤+阈值后）。若继续加区块，考虑改成按类（GPOS PairPos format 2）压缩
-- [ ] **Latin-1 里 `© ®` 的圆环粗细**（4.0）比正文笔画（4.6）略细，设计上是否接受
-- [ ] **`§`、`¶` 与 `*` 的比例**：新表里这几个的视觉重量需要和 ASCII 段对齐复核
+- [ ] **`© ®` 的圆环壁厚 4.0**，比正文笔画 4.6 略细（`°` 是 3.4，否则孔会堵死）。
+      是设计选择，还是导入时统一加粗？—— 需要设计侧确认
+- [ ] **`§` `¶` `*` 的视觉重量**：新表这几个和 ASCII 段的比例要对齐复核
+- [ ] **长横类字形的边距**：`—` `–` `_` 走通用光学模型，实际排版看一眼是否过松
+      （若要特例，就是在 `optical_bearing()` 里给宽墨迹字形单独规则）
+- [ ] **`U+00A4` `¤`** 与 `€ £ ¥ ¢` 的统一性（见 §2）
+- [ ] **kerning 规模**：现在 2095 对。若继续加区块（Latin Ext-A 会让字母数翻倍），
+      考虑改成按类（`GPOS` PairPos format 2）压缩，否则字体会线性膨胀
 
-## 每个区块的 Definition of Done
+## 7. 工程债 / 观察项
+
+- [ ] **verify 耗时**：260 字形约 21 秒（94 字形时约 5 秒）。C1/C2 是逐字形光栅化，
+      字形到 500+ 时要考虑并行或抽样
+- [ ] **`docs/compare.png` 体积**：262 字形已 760 KB，字符集到 500 时会很大；
+      可按区块分文件输出
+- [ ] **`sources/design-sheets/` 与数据表的一致性**：原稿改了要重跑 `import_sheet.py`，
+      目前没有自动检查（可以在 verify 里比对原稿和派生物的几何）
+
+## 8. 每个区块的 Definition of Done
 
 - [ ] `make fonts` 通过，`fonts/metrics.json` 的 `coverage` 更新
 - [ ] `make verify` 八项全过（含新码位的 C1/C1b/C2）

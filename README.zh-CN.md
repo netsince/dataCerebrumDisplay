@@ -219,5 +219,5 @@ python tools/build_font.py --spacing mono --mono-cell 680  # 等宽
 
 ## 致谢
 
-- 字形设计：`dataCerebrum`（`sources/design-sheet.svg`）
+- 字形设计：`dataCerebrum`（`sources/design-sheets/`）
 - 构建流水线与校验：netSince.com

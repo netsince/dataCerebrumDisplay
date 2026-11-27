@@ -243,5 +243,5 @@ not an oversight.
 
 ## Credits
 
-- Glyph designs: `dataCerebrum` (`sources/design-sheet.svg`)
+- Glyph designs: `dataCerebrum` (`sources/design-sheets/`)
 - Build pipeline and verification: netSince.com
