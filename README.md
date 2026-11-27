@@ -101,6 +101,13 @@ appears in two sheets is a hard error.
    when building; anything outside a `uXXXX` group (grid lines, labels, a title) is
    ignored too.
 
+   A glyph may be drawn as a **stroke** instead of a fill — `fill="none"` plus
+   `stroke` / `stroke-width` / `stroke-linecap` / `stroke-linejoin` (the per sign `⅌`
+   is). Strokes are converted to outlines at build time: the SVG defines the line
+   unambiguously, so no guessing is involved, and open paths stay open. A stroked
+   element with `stroke-dasharray` is treated as decoration and skipped, because a
+   dashed outline carries no meaning for a glyph.
+
 2. `make fonts` — coverage, `cmap`, advances, side bearings and kerning all follow the
    sheets. No codepoint is listed anywhere in the code.
 3. `make verify` — the expected coverage is derived from the sheets, so a new glyph is

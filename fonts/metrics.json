@@ -24,7 +24,7 @@
     {
       "path": "sources/glyphs/letterlike-symbols.svg",
       "glyphs": 80,
-      "sha256": "edcdb896d0f6dcabc43accd51cb9ae8c989925691d3b0d3ffccb7e4e5d0911ca"
+      "sha256": "1ab04cdc215b93f73c5beb3cf4ab55b897691a7c8307b08a61813ac1255cb84d"
     }
   ],
   "coverage": {
@@ -122,8 +122,8 @@
       32,
       8527
     ],
-    "ttf_bytes": 55624,
-    "woff2_bytes": 17188
+    "ttf_bytes": 56400,
+    "woff2_bytes": 17864
   },
   "kerning": {
     "enabled": true,
@@ -8452,20 +8452,20 @@
     },
     "2104": {
       "char": "℄",
-      "advance": 581,
-      "ink_width": 470,
-      "lsb": 63,
+      "advance": 602,
+      "ink_width": 490,
+      "lsb": 64,
       "rsb": 48,
       "design_bbox": [
         0.0,
         6.0,
-        23.5,
+        24.5,
         40.0
       ],
       "box_font": [
-        63,
+        64,
         0,
-        533,
+        554,
         680
       ],
       "contours": 1,
@@ -8536,20 +8536,20 @@
     },
     "2108": {
       "char": "℈",
-      "advance": 542,
-      "ink_width": 440,
+      "advance": 510,
+      "ink_width": 390,
       "lsb": 53,
-      "rsb": 49,
+      "rsb": 67,
       "design_bbox": [
         0.0,
         6.0,
-        22.0,
+        19.5,
         40.0
       ],
       "box_font": [
         53,
         0,
-        493,
+        443,
         680
       ],
       "contours": 1,
@@ -8704,23 +8704,23 @@
     },
     "2110": {
       "char": "ℐ",
-      "advance": 599,
-      "ink_width": 505,
-      "lsb": 47,
-      "rsb": 47,
+      "advance": 538,
+      "ink_width": 442,
+      "lsb": 48,
+      "rsb": 48,
       "design_bbox": [
-        -8.502,
+        -0.079,
         6.0,
-        16.725,
+        22.0,
         40.0
       ],
       "box_font": [
-        47,
+        48,
         0,
-        552,
+        490,
         680
       ],
-      "contours": 1,
+      "contours": 2,
       "name": "uni2110"
     },
     "2111": {
@@ -8788,20 +8788,20 @@
     },
     "2114": {
       "char": "℔",
-      "advance": 640,
-      "ink_width": 520,
-      "lsb": 58,
+      "advance": 649,
+      "ink_width": 540,
+      "lsb": 47,
       "rsb": 62,
       "design_bbox": [
         -1.0,
         6.0,
-        25.0,
+        26.0,
         40.0
       ],
       "box_font": [
-        58,
+        47,
         0,
-        578,
+        587,
         680
       ],
       "contours": 2,
@@ -8872,21 +8872,21 @@
     },
     "2118": {
       "char": "℘",
-      "advance": 549,
-      "ink_width": 440,
-      "lsb": 52,
-      "rsb": 57,
+      "advance": 557,
+      "ink_width": 449,
+      "lsb": 54,
+      "rsb": 54,
       "design_bbox": [
-        0.0,
-        6.0,
-        22.0,
-        44.0
+        0.4,
+        6.628,
+        22.868,
+        39.1
       ],
       "box_font": [
-        52,
-        -80,
-        492,
-        680
+        54,
+        18,
+        503,
+        667
       ],
       "contours": 2,
       "name": "weierstrass"
@@ -9000,18 +9000,18 @@
       "char": "℞",
       "advance": 604,
       "ink_width": 480,
-      "lsb": 77,
-      "rsb": 47,
+      "lsb": 78,
+      "rsb": 46,
       "design_bbox": [
         0.0,
         6.0,
         24.0,
-        43.0
+        41.8
       ],
       "box_font": [
-        77,
-        -60,
-        557,
+        78,
+        -36,
+        558,
         680
       ],
       "contours": 2,
@@ -9019,23 +9019,23 @@
     },
     "211F": {
       "char": "℟",
-      "advance": 598,
-      "ink_width": 470,
-      "lsb": 80,
+      "advance": 552,
+      "ink_width": 430,
+      "lsb": 74,
       "rsb": 48,
       "design_bbox": [
         0.0,
-        6.0,
-        23.5,
-        40.0
+        3.0,
+        21.5,
+        44.0
       ],
       "box_font": [
-        80,
-        0,
-        550,
-        680
+        74,
+        -80,
+        504,
+        740
       ],
-      "contours": 2,
+      "contours": 3,
       "name": "uni211F"
     },
     "2120": {
@@ -9103,21 +9103,21 @@
     },
     "2123": {
       "char": "℣",
-      "advance": 576,
+      "advance": 572,
       "ink_width": 480,
-      "lsb": 49,
-      "rsb": 47,
+      "lsb": 46,
+      "rsb": 46,
       "design_bbox": [
         0.0,
-        6.0,
+        2.5,
         24.0,
-        40.0
+        43.5
       ],
       "box_font": [
-        49,
-        0,
-        529,
-        680
+        46,
+        -70,
+        526,
+        750
       ],
       "contours": 1,
       "name": "uni2123"
@@ -9208,20 +9208,20 @@
     },
     "2128": {
       "char": "ℨ",
-      "advance": 523,
+      "advance": 522,
       "ink_width": 420,
-      "lsb": 46,
-      "rsb": 57,
+      "lsb": 47,
+      "rsb": 55,
       "design_bbox": [
-        0.0,
+        1.0,
         6.0,
-        21.0,
-        41.0
+        22.0,
+        42.0
       ],
       "box_font": [
-        46,
-        -20,
-        466,
+        47,
+        -40,
+        467,
         680
       ],
       "contours": 1,
@@ -9313,23 +9313,23 @@
     },
     "212D": {
       "char": "ℭ",
-      "advance": 537,
-      "ink_width": 420,
-      "lsb": 70,
-      "rsb": 47,
+      "advance": 536,
+      "ink_width": 440,
+      "lsb": 48,
+      "rsb": 48,
       "design_bbox": [
-        1.0,
+        0.0,
         6.0,
         22.0,
         40.0
       ],
       "box_font": [
-        70,
+        48,
         0,
-        490,
+        488,
         680
       ],
-      "contours": 1,
+      "contours": 2,
       "name": "uni212D"
     },
     "212E": {
@@ -9355,20 +9355,20 @@
     },
     "212F": {
       "char": "ℯ",
-      "advance": 539,
-      "ink_width": 433,
+      "advance": 522,
+      "ink_width": 416,
       "lsb": 53,
       "rsb": 53,
       "design_bbox": [
-        -7.267,
+        -7.362,
         16.0,
-        14.364,
+        13.459,
         40.0
       ],
       "box_font": [
         53,
         0,
-        486,
+        469,
         480
       ],
       "contours": 2,
@@ -9439,20 +9439,20 @@
     },
     "2133": {
       "char": "ℳ",
-      "advance": 727,
-      "ink_width": 630,
+      "advance": 769,
+      "ink_width": 669,
       "lsb": 47,
-      "rsb": 50,
+      "rsb": 53,
       "design_bbox": [
         -7.053,
         6.0,
-        24.442,
+        26.379,
         40.0
       ],
       "box_font": [
         47,
         0,
-        677,
+        716,
         680
       ],
       "contours": 1,
@@ -9460,21 +9460,21 @@
     },
     "2134": {
       "char": "ℴ",
-      "advance": 615,
-      "ink_width": 513,
+      "advance": 658,
+      "ink_width": 556,
       "lsb": 54,
       "rsb": 48,
       "design_bbox": [
         -7.267,
-        16.0,
-        18.399,
+        14.5,
+        20.523,
         40.0
       ],
       "box_font": [
         54,
         0,
-        567,
-        480
+        610,
+        510
       ],
       "contours": 2,
       "name": "uni2134"
@@ -9586,41 +9586,41 @@
     },
     "213A": {
       "char": "℺",
-      "advance": 601,
-      "ink_width": 480,
-      "lsb": 68,
-      "rsb": 53,
+      "advance": 641,
+      "ink_width": 530,
+      "lsb": 64,
+      "rsb": 47,
       "design_bbox": [
         0.0,
-        2.0,
-        24.0,
-        40.0
+        3.0,
+        26.5,
+        38.0
       ],
       "box_font": [
-        68,
-        0,
-        548,
-        760
+        64,
+        40,
+        594,
+        740
       ],
       "contours": 2,
       "name": "uni213A"
     },
     "213B": {
       "char": "℻",
-      "advance": 701,
-      "ink_width": 570,
+      "advance": 769,
+      "ink_width": 640,
       "lsb": 80,
-      "rsb": 51,
+      "rsb": 49,
       "design_bbox": [
         0.0,
         6.0,
-        28.5,
-        40.0
+        32.0,
+        40.04
       ],
       "box_font": [
         80,
-        0,
-        650,
+        -1,
+        720,
         680
       ],
       "contours": 4,
@@ -9628,20 +9628,20 @@
     },
     "213C": {
       "char": "ℼ",
-      "advance": 558,
-      "ink_width": 460,
+      "advance": 598,
+      "ink_width": 500,
       "lsb": 49,
       "rsb": 49,
       "design_bbox": [
         0.0,
         16.0,
-        23.0,
+        25.0,
         40.0
       ],
       "box_font": [
         49,
         0,
-        509,
+        549,
         480
       ],
       "contours": 2,
@@ -9649,21 +9649,21 @@
     },
     "213D": {
       "char": "ℽ",
-      "advance": 514,
-      "ink_width": 420,
-      "lsb": 47,
-      "rsb": 47,
+      "advance": 516,
+      "ink_width": 424,
+      "lsb": 46,
+      "rsb": 46,
       "design_bbox": [
         0.0,
-        16.0,
-        21.0,
-        40.0
+        14.0,
+        21.2,
+        44.8
       ],
       "box_font": [
-        47,
-        0,
-        467,
-        480
+        46,
+        -96,
+        470,
+        520
       ],
       "contours": 2,
       "name": "uni213D"
@@ -9712,9 +9712,9 @@
     },
     "2140": {
       "char": "⅀",
-      "advance": 545,
+      "advance": 544,
       "ink_width": 440,
-      "lsb": 54,
+      "lsb": 53,
       "rsb": 51,
       "design_bbox": [
         0.0,
@@ -9723,9 +9723,9 @@
         40.0
       ],
       "box_font": [
-        54,
+        53,
         0,
-        494,
+        493,
         680
       ],
       "contours": 2,
@@ -9922,21 +9922,21 @@
     },
     "214A": {
       "char": "⅊",
-      "advance": 569,
-      "ink_width": 440,
-      "lsb": 80,
-      "rsb": 49,
+      "advance": 588,
+      "ink_width": 480,
+      "lsb": 57,
+      "rsb": 51,
       "design_bbox": [
         0.0,
-        6.0,
-        22.0,
+        5.0,
+        24.0,
         40.0
       ],
       "box_font": [
-        80,
+        57,
         0,
-        520,
-        680
+        537,
+        700
       ],
       "contours": 2,
       "name": "uni214A"
@@ -9964,23 +9964,23 @@
     },
     "214C": {
       "char": "⅌",
-      "advance": 521,
-      "ink_width": 380,
-      "lsb": 80,
-      "rsb": 61,
+      "advance": 613,
+      "ink_width": 504,
+      "lsb": 53,
+      "rsb": 56,
       "design_bbox": [
-        0.0,
-        6.0,
-        19.0,
-        44.0
+        0.65,
+        6.275,
+        25.85,
+        41.35
       ],
       "box_font": [
-        80,
-        -80,
-        460,
-        680
+        53,
+        -27,
+        557,
+        675
       ],
-      "contours": 2,
+      "contours": 6,
       "name": "uni214C"
     },
     "214D": {
@@ -10027,23 +10027,23 @@
     },
     "214F": {
       "char": "⅏",
-      "advance": 610,
-      "ink_width": 456,
-      "lsb": 77,
-      "rsb": 77,
+      "advance": 747,
+      "ink_width": 646,
+      "lsb": 49,
+      "rsb": 52,
       "design_bbox": [
-        0.0,
-        6.0,
-        22.8,
-        40.0
+        -0.9,
+        15.85,
+        31.419,
+        33.9
       ],
       "box_font": [
-        77,
-        0,
-        533,
-        680
+        49,
+        122,
+        695,
+        483
       ],
-      "contours": 2,
+      "contours": 4,
       "name": "uni214F"
     }
   }

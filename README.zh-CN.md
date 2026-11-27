@@ -93,6 +93,11 @@ Windows 上用 `./build_all.ps1`：它会额外用无头 Edge 重画
    </g>
    ```
 
+   字形可以用**描边**画而不是填充——`fill="none"` 配 `stroke` / `stroke-width` /
+   `stroke-linecap` / `stroke-linejoin`（`⅌` 就是这样画的）。构建时把描边换算成轮廓：
+   SVG 已经把线定义清楚了，不需要猜；开路径保持开放。带 `stroke-dasharray` 的描边
+   元素按装饰跳过，因为虚线轮廓对字形没有意义。
+
    设计坐标：y 向下，基线 `y=40`，大写高 `6..40`。分组上的 `transform` 只是它在这张
    表里摆在哪，构建时会忽略；`uXXXX` 分组以外的内容（网格线、标签、标题）也一律忽略。
 

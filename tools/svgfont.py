@@ -250,6 +250,58 @@ def _dispatch_qcurve(cur, args):
 def transform_all(contours, m):
     return [c.transformed(m) for c in contours]
 
+# ------------------------------------------------------------------ 描边
+#
+# 设计稿里既有"面"（fill）也有"线"（fill="none" + stroke）。字体只认面，所以线要按
+# stroke-width / stroke-linecap / stroke-linejoin 加粗成轮廓。文件本身把几何写死了，
+# 这里只做换算，不做猜测。
+
+_STROKE_CAPS = {"butt": "BUTT_CAP", "round": "ROUND_CAP", "square": "SQUARE_CAP"}
+_STROKE_JOINS = {"miter": "MITER_JOIN", "round": "ROUND_JOIN", "bevel": "BEVEL_JOIN"}
+
+
+def _centerline_d(tag, el):
+    """把可描边的图元换算成中心线路径（d 字符串）。"""
+    if tag == "path":
+        return el.get("d") or ""
+    if tag == "line":
+        return "M %s,%s L %s,%s" % (el.get("x1") or 0, el.get("y1") or 0,
+                                    el.get("x2") or 0, el.get("y2") or 0)
+    if tag == "rect":
+        x, y = float(el.get("x") or 0), float(el.get("y") or 0)
+        w, h = float(el.get("width") or 0), float(el.get("height") or 0)
+        if w <= 0 or h <= 0:
+            return ""
+        return "M %g,%g H %g V %g H %g Z" % (x, y, x + w, y + h, x)
+    if tag in ("circle", "ellipse"):
+        cx, cy = float(el.get("cx") or 0), float(el.get("cy") or 0)
+        if tag == "circle":
+            rx = ry = float(el.get("r") or 0)
+        else:
+            rx, ry = float(el.get("rx") or 0), float(el.get("ry") or 0)
+        if rx <= 0 or ry <= 0:
+            return ""
+        return ("M %g,%g A %g,%g 0 1,0 %g,%g A %g,%g 0 1,0 %g,%g Z"
+                % (cx - rx, cy, rx, ry, cx + rx, cy, rx, ry, cx - rx, cy))
+    raise ValueError("描边只支持 path/line/rect/circle/ellipse，遇到 <%s>" % tag)
+
+
+def stroke_to_contours(d, width, cap="butt", join="miter", miter_limit=4.0):
+    """路径 → 描边轮廓。开路径保持开放（用 parse_path，尊重 Z）。"""
+    import pathops
+
+    center = pathops.Path()
+    parse_path(d, center.getPen())
+    cap_enum = getattr(pathops.LineCap, _STROKE_CAPS.get((cap or "butt").strip(), "BUTT_CAP"))
+    join_enum = getattr(pathops.LineJoin, _STROKE_JOINS.get((join or "miter").strip(), "MITER_JOIN"))
+    center.convertConicsToQuads()
+    center.stroke(float(width), cap_enum, join_enum, float(miter_limit))
+    center.convertConicsToQuads()
+    rec = RecordingPen()
+    center.draw(rec)
+    return contours_from_recording(rec.value)
+
+
 # ------------------------------------------------------------------ 图元形状
 
 _KAPPA = 4.0 * (math.sqrt(2.0) - 1.0) / 3.0
@@ -321,10 +373,27 @@ def collect_shapes(el, m, out, resolver=None, depth=0):
         # SVG 语义：被引用内容先按 x/y 平移，再受 use 自身 transform 影响
         collect_shapes(target, mat_mul(m2, (1.0, 0.0, 0.0, 1.0, x, y)), out, resolver, depth + 1)
         return
-    if tag in ("text", "line", "title", "desc", "style", "defs", "metadata"):
-        return  # 字面无贡献（线只有描边，本字体只取填充）
+    if tag in ("text", "title", "desc", "style", "defs", "metadata"):
+        return  # 字面无贡献（<line> 不在此列：它只有描边，交给下面的描边分支）
     odd = (el.get("fill-rule") or "").strip() == "evenodd"
     if el.get("fill", "").strip().lower() == "none":
+        stroke = (el.get("stroke") or "").strip()
+        if not stroke or stroke.lower() == "none":
+            return  # 既无填充也无描边：表格线、辅助框之类，不是字形
+        if (el.get("stroke-dasharray") or "").strip():
+            # 虚线框是占位/装饰标记（控制符稿里用它示意"这里有个不可见字符"），
+            # 虚线在字形里没有意义，直接跳过——否则它会变成一圈碎块进字体
+            return
+        width = float(el.get("stroke-width") or 1.0)
+        cap = el.get("stroke-linecap") or "butt"
+        join = el.get("stroke-linejoin") or "miter"
+        d = _centerline_d(tag, el)
+        if not d:
+            return
+        stroked = stroke_to_contours(d, width, cap, join)
+        stroked = [c for c in stroked if len(c.segs) >= 2]
+        if stroked:
+            out.append((transform_all(stroked, m2), False))
         return
     contours = []
     if tag == "path":
