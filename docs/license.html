@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>font.netSince.com Project Public License (fnSPPL) Version 1</title>
+<style>
+  @font-face {
+    font-family: "dataCerebrum Display";
+    src: url("../fonts/dataCerebrumDisplay-Regular.woff2") format("woff2");
+    font-weight: 400; font-display: block;
+  }
+  @font-face {
+    font-family: "dataCerebrum Display";
+    src: url("../fonts/dataCerebrumDisplay-Bold.woff2") format("woff2");
+    font-weight: 700; font-display: block;
+  }
+  @font-face {
+    font-family: "dataCerebrum Display";
+    src: url("../fonts/dataCerebrumDisplay-Thin.woff2") format("woff2");
+    font-weight: 300; font-display: block;
+  }
+  :root { --ink: #111111; --dim: #787878; --line: #E1E1E1; --paper: #FAFAF7; --acc: #E8382A; }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--paper); color: var(--ink); margin: 0;
+    font-family: "dataCerebrum Display", ui-monospace, monospace;
+    font-size: 15px; line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1180px; margin: 0 auto; padding: 64px 56px 96px; }
+  .meta {
+    display: flex; justify-content: space-between; gap: 24px;
+    font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim);
+    border-bottom: 1.5px solid var(--ink); padding-bottom: 10px;
+  }
+  .masthead { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: end;
+               margin: 46px 0 12px; }
+  .mark { font-weight: 700; font-size: clamp(64px, 11vw, 132px); line-height: .92;
+           letter-spacing: -.03em; margin: 0; }
+  .ver { font-weight: 300; font-size: 28px; letter-spacing: .06em; color: var(--dim); }
+  .fullname { font-size: 19px; margin: 14px 0 0; max-width: 34em; }
+  .facts { font-size: 11px; letter-spacing: .04em; }
+  .facts div { display: flex; justify-content: space-between; gap: 16px;
+                border-bottom: 1px solid var(--line); padding: 5px 0; }
+  .facts span:first-child { color: var(--dim); letter-spacing: .16em; text-transform: uppercase;
+                             font-size: 9px; }
+  .lede { font-size: 17px; max-width: 46em; margin: 26px 0 0; }
+  .lede b { font-weight: 700; }
+  nav { margin: 42px 0 8px; border-top: 1.5px solid var(--ink); padding-top: 14px; }
+  nav p { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--acc);
+           margin: 0 0 10px; }
+  nav ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 56px; }
+  nav li { margin: 0 0 7px; font-size: 12px; }
+  nav a { color: var(--ink); text-decoration: none; display: flex; gap: 12px; }
+  nav a:hover { color: var(--acc); }
+  nav .n { color: var(--dim); font-size: 10px; letter-spacing: .08em; min-width: 18px; }
+  main { margin-top: 34px; }
+  section { margin: 0 0 34px; }
+  h2 {
+    font-size: 12px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700;
+    margin: 34px 0 14px; padding-top: 12px; border-top: 1px solid var(--line);
+    display: flex; gap: 16px; align-items: baseline;
+  }
+  h2 .num { color: var(--acc); font-size: 10px; letter-spacing: .12em; }
+  p { margin: 0 0 12px; max-width: 62em; }
+  p.cl { padding-left: 54px; text-indent: -54px; }
+  p.cl .cn { color: var(--dim); font-size: 12px; letter-spacing: .06em;
+              display: inline-block; width: 54px; text-indent: 0; }
+  footer {
+    margin-top: 56px; border-top: 1.5px solid var(--ink); padding-top: 14px;
+    display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    font-size: 10px; color: var(--dim); letter-spacing: .1em;
+  }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .bib { font-size: 10px; color: var(--dim); letter-spacing: .1em; margin-top: 8px; }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    .page { padding: 0; max-width: none; }
+    nav, .facts { break-inside: avoid; }
+    section { break-inside: auto; }
+    h2 { break-after: avoid; }
+    a { color: var(--ink); }
+  }
+  @media (max-width: 820px) {
+    .masthead { grid-template-columns: 1fr; gap: 24px; }
+    nav ol { columns: 1; }
+    .page { padding: 36px 22px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="meta">
+    <span>fnSPPL · Font Software License</span>
+    <span>Version 1</span>
+    <span>© 2026 AIXIAOJI, ROKO, Yang borui, netSince.com</span>
+  </div>
+
+  <div class="masthead">
+    <div>
+      <h1 class="mark">fnSPPL</h1>
+      <p class="fullname">font.netSince.com Project Public License (fnSPPL)<br><span class="ver">Version 1</span></p>
+    </div>
+    <div class="facts">
+      <div><span>Publisher</span><span>netSince.com</span></div>
+      <div><span>Applies to</span><span>Font Software</span></div>
+      <div><span>Derived from</span><span>nSPPL 3</span></div>
+      <div><span>Text</span><span>licenses.netsince.com/fnSPPL-1.0</span></div>
+    </div>
+  </div>
+
+  <p class="lede">An official derivative license of the netSince.com Project Public License (nSPPL), published by netSince.com for font.netSince.com projects.</p>
+  <p class="bib">Requests for reinstatement under Section 6.2 and other notices to the copyright holders may be sent to support@netsince.com.</p>
+
+  <nav>
+    <p>Contents</p>
+    <ol><li><a href="#s0"><span class="n">01</span>PREAMBLE</a></li>
+<li><a href="#s1"><span class="n">02</span>DEFINITIONS</a></li>
+<li><a href="#s2"><span class="n">03</span>GRANT OF COPYRIGHT LICENSE</a></li>
+<li><a href="#s3"><span class="n">04</span>CONDITIONS</a></li>
+<li><a href="#s4"><span class="n">05</span>PATENT LICENSE</a></li>
+<li><a href="#s5"><span class="n">06</span>NO TRADEMARK LICENSE</a></li>
+<li><a href="#s6"><span class="n">07</span>TERM AND TERMINATION</a></li>
+<li><a href="#s7"><span class="n">08</span>DISCLAIMER OF WARRANTY</a></li>
+<li><a href="#s8"><span class="n">09</span>LIMITATION OF LIABILITY</a></li>
+<li><a href="#s9"><span class="n">10</span>MISCELLANEOUS</a></li></ol>
+  </nav>
+
+  <main>
+  <section id="s0">
+<h2><span class="num">01</span>PREAMBLE</h2>
+<p>This License is published by netSince.com as an official derivative of the netSince.com Project Public License (nSPPL) Version 3. It is intended for Font Software projects hosted at or associated with font.netSince.com. It retains the structure and core principles of nSPPL while adapting them to Font Software, including Font Source forms, Font Object forms, Font Embedding, Subsetting, and web font serving.</p>
+<p>The copyright holders of nSPPL authorize the publication of this License under a name and short name distinct from &quot;nSPPL&quot;. This License is not a version of nSPPL and does not modify or replace nSPPL. Software distributed under nSPPL remains governed by nSPPL. Software distributed under this License is governed by this License.</p>
+</section>
+<section id="s1">
+<h2><span class="num">02</span>DEFINITIONS</h2>
+<p class="cl"><span class="cn">1.1</span>&quot;You&quot; (or &quot;Your&quot;) means an individual or Legal Entity exercising permissions granted by this License.</p>
+<p class="cl"><span class="cn">1.2</span>&quot;Legal Entity&quot; means the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, &quot;control&quot; means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity. An individual acting in the course of his or her employment or engagement with a Legal Entity acts on behalf of that Legal Entity for the purposes of this License.</p>
+<p class="cl"><span class="cn">1.3</span>&quot;Font Source form&quot; means the preferred form for making modifications to the Font Software, including but not limited to design source files (such as .glyphs, .ufo, .sfd, .designspace, .vfb, .fontforge, .plist, .fea, .xml, .json, .yaml), build scripts, configuration files, documentation source, and any other files needed to build, generate, or modify the Font Software.</p>
+<p class="cl"><span class="cn">1.4</span>&quot;Font Object form&quot; means any form resulting from mechanical transformation or translation of a Font Source form, including but not limited to compiled font binaries (such as .otf, .ttf, .woff, .woff2, .eot, .ttc, .dfont, .pfb, .pfm, .afm, .pfa), subsetted fonts, web font packages, embedded font resources, installers, packaged applications, firmware images, and generated documentation. &quot;Font Object form&quot; includes any binary, compiled, executable, packaged, or installer form of the Font Software.</p>
+<p class="cl"><span class="cn">1.5</span>&quot;the Font Software&quot; means the Font Source form, Font Object form, and associated documentation files made available by the copyright holders under this License, in any form.</p>
+<p class="cl"><span class="cn">1.6</span>&quot;Derivative Works&quot; means any work, whether in Font Source form or Font Object form, that is based on (or derived from) the Font Software and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Font Software and Derivative Works thereof.</p>
+<p class="cl"><span class="cn">1.7</span>&quot;Modified Version&quot; means the work in which You use the Font Software (for example, a typeface project, repository, font family, application, website, document, or product), once You have added to, deleted from, or changed any file of the Font Software, together with every file that You add to that work, whether or not such file contains any part of the Font Software. The exclusion in Section 1.6 for works that merely link or bind by name to the interfaces of the Font Software does not limit the scope of a Modified Version under this definition.</p>
+<p class="cl"><span class="cn">1.8</span>&quot;Contribution&quot; means any work of authorship, including the original version of the Font Software and any modifications or additions to the Font Software, that is intentionally submitted to the copyright holders for inclusion in the Font Software by the copyright holder or by an individual or Legal Entity authorized to submit on behalf of the copyright holder.</p>
+<p class="cl"><span class="cn">1.9</span>&quot;Submitted&quot; means any form of electronic, verbal, or written communication sent to the copyright holders or their representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the copyright holders for the purpose of discussing and improving the Font Software, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright holder as &quot;Not a Contribution.&quot;</p>
+<p class="cl"><span class="cn">1.10</span>&quot;Contributor&quot; means the copyright holders and any individual or Legal Entity on behalf of whom a Contribution has been received by the copyright holders and subsequently incorporated within the Font Software.</p>
+<p class="cl"><span class="cn">1.11</span>&quot;Larger Work&quot; means a work that combines the Font Software with material that is not governed by this License, in one or more separate files that do not themselves contain any part of the Font Software, where You have not added to, deleted from, or changed any file of the Font Software.</p>
+<p class="cl"><span class="cn">1.12</span>&quot;Distribute&quot; (and &quot;Distribution&quot;) means providing a copy of the Font Software, a Modified Version, or a Font Object form thereof to a third party, or making such a copy available to a third party to obtain, including by network download, web font serving, embedding in documents or applications, or by physical media. Distribution does not include (a) use of the Font Software by You alone or within Your Legal Entity, or (b) making the functionality of the Font Software available to third parties over a network without providing them a copy of the Font Software or a Modified Version.</p>
+<p class="cl"><span class="cn">1.13</span>&quot;Original Font Name&quot; means the name of the Font Software, including, without limitation, every representation and variant thereof, in any language, script, capitalization, spelling, abbreviation, transliteration, translation, contraction, combination, graphical form, domain name, package name, application identifier, font family name, font subfamily name, PostScript name, full font name, unique font identifier, typographic family name, typographic subfamily name, WWS family name, WWS subfamily name, or any other form, whether registered or unregistered, and whether used by the copyright holders as a trademark, service mark, trade name, logo, or otherwise.</p>
+<p class="cl"><span class="cn">1.14</span>&quot;NOTICE&quot; means a text file named &quot;NOTICE&quot; distributed with the Font Software that contains attribution notices.</p>
+<p class="cl"><span class="cn">1.15</span>&quot;Public Release&quot; means making the Font Source form of the Font Software, of a Modified Version, or of any part of either available to any person outside Your Legal Entity, other than under an obligation of confidentiality owed to You.</p>
+<p class="cl"><span class="cn">1.16</span>&quot;Font Embedding&quot; means incorporating a Font Object form into a document, application, website, ebook, presentation, PDF, video, game, or other work in a manner that allows the Font Object form to be rendered, displayed, or used by a recipient of that work.</p>
+<p class="cl"><span class="cn">1.17</span>&quot;Subsetting&quot; means creating a Font Object form that contains only a subset of the glyphs, characters, features, or tables of the Font Software.</p>
+</section>
+<section id="s2">
+<h2><span class="num">03</span>GRANT OF COPYRIGHT LICENSE</h2>
+<p class="cl"><span class="cn">2.1</span>Subject to the terms and conditions of this License, each copyright holder hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, use, copy, modify, merge, publish, Distribute, and/or sell copies of the Font Software and Derivative Works thereof, and to permit persons to whom the Font Software is furnished to do so.</p>
+<p class="cl"><span class="cn">2.2</span>This License grants no right to sublicense. Nothing in this License constitutes a sublicense from You to any third party. In respect of a copy that is licensed under this License, every person or Legal Entity that receives that copy receives its rights under this License directly from the copyright holders, and not by way of sublicense from You. A copy that You Distribute under other terms, as permitted by Section 3.3.1, does not become licensed under this License by reason only of that Distribution.</p>
+<p class="cl"><span class="cn">2.3</span>Font Embedding and Subsetting. Font Embedding and Subsetting of a Font Object form are permitted under this License. Where You Distribute a Font Object form through Font Embedding or Subsetting, You must comply with Sections 3.3, 3.4, and 3.7. Nothing in this Section requires You to license the document, application, website, or other work into which the Font Object form is embedded under this License.</p>
+</section>
+<section id="s3">
+<h2><span class="num">04</span>CONDITIONS</h2>
+<p class="cl"><span class="cn">3.1</span>Notices. The copyright notice set out above and the full text of this License must be included in all copies of the Font Software, of Modified Versions, and of Font Object forms that You Distribute, and must be retained in all Font Source forms. With respect to Font Object forms, this Section is satisfied by compliance with Section 3.3.</p>
+<p class="cl"><span class="cn">3.2</span>Font Source form. If You Distribute any part of the Font Source form of the Font Software or of a Modified Version, that part must be Distributed only under the terms of this License, and must be capable of being built and run by a recipient of that part: it must include every file, build script, design source file, feature file, configuration file, and documentation needed for that purpose. You may delete or omit any feature, glyph, module, implementation, or logic, and You may replace any implementation with a placeholder, provided that the part You Distribute can still be built and run. You are not required to Distribute the complete functionality of a Modified Version, or any other part of it. You may not distribute that part under any other license or terms, and You may not impose any terms on it that restrict the rights granted by this License.</p>
+<p class="cl"><span class="cn">3.3</span>Font Object form and license display.</p>
+<p class="cl"><span class="cn">3.3.1</span>Font Object forms are not required to be licensed under this License, and You may Distribute them under terms of Your choosing, provided that You comply with Sections 3.3.2, 3.4, and 3.7.</p>
+<p class="cl"><span class="cn">3.3.2</span>Every Font Object form that You Distribute must make the full text of this License and the copyright notice reachable by an ordinary end user without network access, without additional download, without administrator privileges, and without developer or otherwise hidden modes. This requirement is satisfied if at least one of the following is provided:</p>
+<p>(a) a permanently available page, dialog, or menu item within the user interface of the Font Software (for example, &quot;Settings - About - Licenses&quot;) that displays the full text of this License and the copyright notice as plain, scrollable, selectable, and copyable text; or</p>
+<p>(b) where the Font Software has no user interface but has a command-line entry point of its own, a dedicated command-line parameter (for example, &quot;--license&quot;) that prints the full text of this License and the copyright notice to standard output and exits successfully; or</p>
+<p>(c) where the Font Object form has no user interface, no command-line entry point of its own, and no other interactive surface accessible to an ordinary end user, such as a font binary, web font package, embedded font resource, library, component, SDK, plugin, firmware image, or background service, the full text of this License and the copyright notice are included as a plainly named file in every package, archive, or other distribution medium through which that Font Object form is delivered, and are reproduced in the documentation delivered with it. For a standalone font binary distributed without a package or documentation, this requirement is satisfied if the full text of this License and the copyright notice are included in the font&#x27;s embedded license metadata (for example, the name table ID 13 and ID 14 fields, or an accompanying .txt file in the same archive), and are also made available at a plainly named URL included in that metadata.</p>
+<p class="cl"><span class="cn">3.3.3</span>Except where Section 3.3.2(c) applies, the requirement of Section 3.3.2 is not satisfied by placing the text only in a file or archive within the installation directory, by a notification that disappears without user action, or by a link or reference to an external website.</p>
+<p class="cl"><span class="cn">3.3.4</span>If You receive a Font Object form from a third party and Distribute it further, the obligations of this Section apply to You.</p>
+<p class="cl"><span class="cn">3.4</span>NOTICE. If the Font Software includes a NOTICE file, any Modified Version that You Distribute must include a readable copy of the attribution notices contained within that NOTICE file, excluding those notices that do not pertain to any part of the Modified Version, in at least one of the following places: (a) within a NOTICE text file distributed as part of the Modified Version; (b) within the Font Source form or documentation, if provided along with the Modified Version; or (c) within a display generated by the Modified Version, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify this License. You may add Your own attribution notices alongside or as an addendum to the NOTICE text, provided that such additional attribution notices cannot be construed as modifying this License.</p>
+<p class="cl"><span class="cn">3.5</span>Larger Works. This Section applies only where You have not added to, deleted from, or changed any file of the Font Software. This License then covers the Font Software only. If You combine the Font Software with other material in one or more separate files that contain no part of the Font Software, the resulting Larger Work may be Distributed under terms of Your choosing, provided that this License is complied with in respect of the Font Software contained in the Larger Work.</p>
+<p class="cl"><span class="cn">3.6</span>Modified Versions.</p>
+<p>(a) Any addition to, deletion from, or change to any file of the Font Software, including a change of formatting, whitespace, comments, glyph outlines, kerning, metadata, or font names only, makes Your Work a Modified Version under Section 1.7, and makes every file of Your Work a part of it, including every file that You add and whether or not any such file contains any part of the Font Software. Making such a change does not, by itself, license any file of Your Work under this License.</p>
+<p>(b) If You, or a person acting with Your authorization, makes a Public Release of the Font Source form of a Modified Version or of any part of it, then from the time of that Public Release every file of Your Work is licensed under this License, and You hereby grant to every recipient of such a file the rights set out in Section 2 in respect of that file.</p>
+<p>(c) A Public Release made without Your authorization, including a disclosure of the Font Source form in breach of an obligation of confidentiality, does not itself trigger paragraph (b).</p>
+<p>(d) If You Distribute any part of the Font Source form of a Modified Version, that part must be provided in accordance with Section 3.2, and You are not required to Distribute any other part of it.</p>
+<p>(e) This License does not require You to disclose, publish, or otherwise make available the Font Source form of any Modified Version or of any file of it, and Your failure to do so does not affect the licensing status of any file under this Section.</p>
+<p>(f) You may supply a Modified Version only in Font Object form and under terms of Your choosing, as provided in Section 3.3.</p>
+<p class="cl"><span class="cn">3.7</span>Names and marks.</p>
+<p>(a) Derivative Works and Modified Versions must use a name clearly distinct from the Original Font Name as their primary identifier, including the font family name, font subfamily name, PostScript name, full font name, unique font identifier, and any other font name field, and must not imply endorsement by or affiliation with the copyright holders.</p>
+<p>(b) You may refer to the Original Font Name in documentation, README files, font metadata, or attribution notices solely for the purpose of indicating the origin or basis of Your Derivative Work or Modified Version, provided that such reference is factual and does not suggest endorsement by, affiliation with, or sponsorship from the copyright holders.</p>
+<p>(c) Under no circumstances may the Original Font Name, the names of the copyright holders, or any trademarks, service marks, logos, or brand identifiers associated with the Font Software be used as the primary name, title, or identifier of any Derivative Work or Modified Version without prior written permission from the copyright holders.</p>
+<p>(d) Reserved Font Names. If the Font Software includes a Reserved Font Name notice, You must not use any Reserved Font Name as the primary identifier of a Modified Version. If no Reserved Font Name notice is included, the Original Font Name is treated as a Reserved Font Name for the purposes of this Section.</p>
+<p class="cl"><span class="cn">3.8</span>Legal Entity. Your obligations under this License apply to You and to every entity that is part of Your Legal Entity, and any act or omission of such an entity in respect of the Font Software, a Modified Version, or a Font Object form is deemed an act or omission of You. Providing a copy of the Font Software, a Modified Version, or a Font Object form to an entity that is part of Your Legal Entity is not Distribution.</p>
+<p class="cl"><span class="cn">3.9</span>Web Font Serving. Serving a Font Object form as a web font to end users for rendering text is Distribution if the Font Object form is made available to those end users to obtain. If You serve a Font Object form as a web font, You must comply with Sections 3.3, 3.4, and 3.7. A web font service that merely renders text using the Font Object form without providing the Font Object form to end users is not Distribution under this License.</p>
+</section>
+<section id="s4">
+<h2><span class="num">05</span>PATENT LICENSE</h2>
+<p>Each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Font Software, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Font Software to which such Contribution(s) was Submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Font Software or a Contribution incorporated within the Font Software constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Font Software shall terminate as of the date such litigation is filed.</p>
+</section>
+<section id="s5">
+<h2><span class="num">06</span>NO TRADEMARK LICENSE</h2>
+<p>This License does not grant permission to use the trade names, trademarks, service marks, logos, or brand identifiers of the copyright holders or of the Font Software, except as expressly permitted by Section 3.7(b) and as required for reasonable and customary use in describing the origin of the Font Software and reproducing the content of the NOTICE file.</p>
+</section>
+<section id="s6">
+<h2><span class="num">07</span>TERM AND TERMINATION</h2>
+<p class="cl"><span class="cn">6.1</span>The rights granted to You under this License terminate automatically if You fail to comply with any of its terms.</p>
+<p class="cl"><span class="cn">6.2</span>If You cease all violation of this License within thirty (30) days after receiving written notice of the violation from the copyright holders, Your rights under this License are reinstated automatically as of the date on which You ceased the violation. If this is not Your first violation, or if You do not cease all violation within that period, Your rights are reinstated only by express written reinstatement from the copyright holders.</p>
+<p class="cl"><span class="cn">6.3</span>Termination applies only to the party in violation, which means You and every entity that is part of Your Legal Entity. Any person or Legal Entity outside Your Legal Entity that received the Font Software, a Modified Version, or a Font Object form from You and remains in compliance with this License retains its rights under this License.</p>
+<p class="cl"><span class="cn">6.4</span>Sections 5, 7, 8, and 9 survive termination, and any rights granted with respect to copies Distributed in compliance with this License before termination are not affected by termination.</p>
+<p class="cl"><span class="cn">6.5</span>After Your rights under this License terminate, no entity that is part of Your Legal Entity may exercise any right under this License in respect of the Font Software, and any copy of the Font Software, a Modified Version, or a Font Object form acquired by such an entity after that termination is not licensed under this License.</p>
+</section>
+<section id="s7">
+<h2><span class="num">08</span>DISCLAIMER OF WARRANTY</h2>
+<p>THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. NO COPYRIGHT HOLDER OR CONTRIBUTOR WARRANTS THAT THE FONT SOFTWARE WILL MEET YOUR REQUIREMENTS OR THAT ITS OPERATION WILL BE UNINTERRUPTED OR ERROR-FREE.</p>
+</section>
+<section id="s8">
+<h2><span class="num">09</span>LIMITATION OF LIABILITY</h2>
+<p>IN NO EVENT AND UNDER NO LEGAL THEORY, WHETHER IN TORT (INCLUDING NEGLIGENCE), CONTRACT, OR OTHERWISE, UNLESS REQUIRED BY APPLICABLE LAW, SHALL ANY COPYRIGHT HOLDER OR CONTRIBUTOR BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES OF ANY CHARACTER ARISING AS A RESULT OF THIS LICENSE OR OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE, EVEN IF SUCH COPYRIGHT HOLDER OR CONTRIBUTOR HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.</p>
+</section>
+<section id="s9">
+<h2><span class="num">10</span>MISCELLANEOUS</h2>
+<p class="cl"><span class="cn">9.1</span>Severability. If any provision of this License is held to be invalid, illegal, or unenforceable by a court of competent jurisdiction, such provision shall be modified to the minimum extent necessary to make it valid and enforceable, or if modification is not possible, severed from this License, and the remaining provisions shall remain in full force and effect.</p>
+<p class="cl"><span class="cn">9.2</span>Entire license. This License constitutes the complete agreement concerning the licensing of the Font Software and supersedes any prior licensing terms for the Font Software. Except as expressly provided in Section 3.3.1, You may not impose any further restrictions on the exercise of the rights granted under this License.</p>
+<p class="cl"><span class="cn">9.3</span>Versions. This is Version 1 of this License and the current version. Software Distributed under an earlier version of this License remains governed by the version under which it was Distributed. A reference to this License that specifies no version refers to the version under which the Font Software was Distributed or, if none is specified, to Version 1.</p>
+<p class="cl"><span class="cn">9.4</span>The text of this License may not be modified and republished under the same name or short name. New versions of this License may be published only by the copyright holders.</p>
+<p class="cl"><span class="cn">9.5</span>Relationship to nSPPL. This License is an official derivative license of the netSince.com Project Public License (nSPPL) Version 3, published by netSince.com for Font Software projects associated with font.netSince.com. It is a new and separate license under a name and short name distinct from &quot;nSPPL&quot;. It does not modify, replace, or supersede nSPPL, and it does not incorporate the nSPPL text by reference. The nSPPL copyright holders authorize its publication as an official derivative license. Software distributed under nSPPL remains governed by nSPPL; software distributed under this License is governed by this License.</p>
+</section>
+  </main>
+
+  <footer>
+    <span>Set in dataCerebrum Display — a geometric display face built from vector glyph sheets.</span>
+    <span><a href="https://licenses.netsince.com/fnSPPL-1.0">https://licenses.netsince.com/fnSPPL-1.0</a></span>
+    <span>Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com</span>
+  </footer>
+</div>
+</body>
+</html>

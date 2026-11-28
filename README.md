@@ -114,6 +114,7 @@ tools/build_font.py              sheets -> TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             structural / geometric / kerning verification
 tools/specimen.py                renders docs/specimen.svg (vector), docs/specimen.html, docs/weights.svg
 tools/readme_status.py           writes the generated character-set / font-file / roadmap sections
+tools/license_page.py            typesets LICENSE as docs/license.html + docs/license-cover.svg
 tools/probe_browser.py           proves the browser actually applies the kerning
 tools/svgfont.py                 shared geometry: SVG parsing, matrices, outlines
 tools/coverage.py                per-block coverage report (what is in the font today)
@@ -419,6 +420,13 @@ The same artifact was loaded through four independent stacks:
   two compatible masters, so the three styles ship as static files.
 
 ## License
+
+The license is also presented in the typeface it covers: `docs/license.html` sets the
+full text in dataCerebrum Display (real text — selectable, searchable, readable by
+screen readers, with a generated table of contents and print styles), and
+`docs/license-cover.svg` is an outlined cover sheet. Both are generated from
+`LICENSE` by `tools/license_page.py`, so the presented text cannot drift from the
+binding file.
 
 Licensed under the **font.netSince.com Project Public License (fnSPPL) Version 1**.
 Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com.

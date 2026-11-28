@@ -110,6 +110,7 @@ tools/build_font.py              数据表 → TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             结构 / 几何 / 字距校验
 tools/specimen.py                生成矢量样张 docs/specimen.svg、活页面 docs/specimen.html、字重对照 docs/weights.svg
 tools/readme_status.py           把「字符集 / 字体文件用途 / 后续规划」三节写进 README（数字现场生成）
+tools/license_page.py            用这套字呈现许可：docs/license.html + docs/license-cover.svg
 tools/probe_browser.py           证明浏览器真的应用了 kerning
 tools/svgfont.py                 共享几何层：SVG 解析、矩阵、轮廓
 tools/coverage.py                按区块报告当前覆盖（字体里到底有什么）
@@ -352,6 +353,8 @@ cap/x-height）在构建时从 `fonts/metrics.json` 读取，海报不会和字�
   可变字体需要两个控制点兼容的母版，所以三个字重以静态文件发布。
 
 ## 许可
+
+许可证也用这套字呈现了一遍：`docs/license.html` 用 dataCerebrum Display 排全文（**真文字**——可选中、可搜索、读屏可读，带自动生成的目录与打印样式），`docs/license-cover.svg` 是一张轮廓封面。两件都由 `tools/license_page.py` 从 `LICENSE` 生成，所以呈现的文本不会和具有法律效力的文件脱节。
 
 采用 **font.netSince.com Project Public License (fnSPPL) Version 1**。
 版权所有 (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com。

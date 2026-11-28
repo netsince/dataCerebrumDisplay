@@ -1,4 +1,4 @@
-﻿﻿﻿﻿#!/usr/bin/env pwsh
+﻿﻿﻿﻿﻿#!/usr/bin/env pwsh
 # build_all.ps1 — 从 sources/glyphs/*.svg 一条命令重跑全部产物，并且**必须**校验通过。
 #
 #   ./build_all.ps1                        # 用现有的数据表
@@ -126,6 +126,9 @@ try {
     # README 里的「字符集 / 文件用途 / 后续规划」三节由工具写入，数字现场生成
     python tools\readme_status.py
     if ($LASTEXITCODE -ne 0) { throw "tools/readme_status.py 失败" }
+    # 许可证也在用这套字呈现：HTML 是真文字，封面是轮廓
+    python tools\license_page.py
+    if ($LASTEXITCODE -ne 0) { throw "tools/license_page.py 失败" }
     if ($LASTEXITCODE -ne 0) { throw "tools/specimen.py 失败" }
 
     Write-Host "`n完成。fonts/ 是字体，docs/ 是样张与校验证据。" -ForegroundColor Green

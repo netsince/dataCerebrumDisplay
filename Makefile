@@ -36,6 +36,7 @@ specimen:
 	$(PY) tools/poster_terminal.py
 	$(PY) tools/poster_swiss.py
 	$(PY) tools/readme_status.py
+	$(PY) tools/license_page.py
 
 coverage:
 	$(PY) tools/coverage.py
