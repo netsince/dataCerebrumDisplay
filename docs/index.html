@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dataCerebrum Display — geometric display typeface</title>
+<meta name="description" content="A geometric display typeface for code signage, terminal banners and titles. 877 codepoints, three weights, TrueType and WOFF2.">
+<style>
+  @font-face {
+    font-family: "dataCerebrum Display";
+    src: url("fonts/dataCerebrumDisplay-Regular.woff2") format("woff2");
+    font-weight: 400; font-display: block;
+  }
+  @font-face {
+    font-family: "dataCerebrum Display";
+    src: url("fonts/dataCerebrumDisplay-Bold.woff2") format("woff2");
+    font-weight: 700; font-display: block;
+  }
+  @font-face {
+    font-family: "dataCerebrum Display";
+    src: url("fonts/dataCerebrumDisplay-Thin.woff2") format("woff2");
+    font-weight: 300; font-display: block;
+  }
+  :root { --ink:#111; --dim:#787878; --line:#e1e1e1; --paper:#fafaf7; --acc:#e8382a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "dataCerebrum Display", ui-monospace, monospace;
+    font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 56px 40px 90px; }
+  .meta { display: flex; justify-content: space-between; gap: 20px;
+          font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+          color: var(--dim); border-bottom: 1.5px solid var(--ink); padding-bottom: 10px; }
+  h1 { font-size: clamp(54px, 11vw, 132px); line-height: .92; letter-spacing: -.03em;
+       margin: 40px 0 10px; }
+  .pitch { font-size: 21px; max-width: 30em; margin: 0 0 8px; }
+  .specs { display: flex; gap: 34px; flex-wrap: wrap; font-size: 11px; color: var(--dim);
+           letter-spacing: .12em; text-transform: uppercase; margin: 18px 0 0; }
+  .specs b { display: block; font-size: 15px; letter-spacing: .02em; color: var(--ink);
+             text-transform: none; font-weight: 700; margin-top: 2px; }
+  .weights { margin: 34px 0 0; border-top: 1px solid var(--line); padding-top: 26px; }
+  .weights div { font-size: 30px; margin: 0 0 6px; }
+  .weights span { font-size: 10px; color: var(--acc); letter-spacing: .16em;
+                  display: inline-block; width: 46px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+           gap: 14px; margin: 42px 0 0; }
+  a.card { display: block; border: 1.5px solid var(--ink); padding: 16px 18px 18px;
+           text-decoration: none; color: var(--ink); transition: background .12s, color .12s; }
+  a.card:hover { background: var(--ink); color: var(--paper); }
+  a.card b { display: block; font-size: 17px; margin-bottom: 4px; }
+  a.card span { font-size: 12px; color: var(--dim); }
+  a.card:hover span { color: #bbb; }
+  footer { margin-top: 54px; border-top: 1.5px solid var(--ink); padding-top: 14px;
+           display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+           font-size: 10px; color: var(--dim); letter-spacing: .1em; }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  @media (max-width: 640px) { .wrap { padding: 32px 20px 60px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="meta">
+    <span>dataCerebrum Display</span>
+    <span>geometric display typeface</span>
+    <span>2026</span>
+  </div>
+
+  <h1>dataCerebrum</h1>
+  <p class="pitch">A geometric display face for code signage, terminal banners, titles
+  and interface copy.</p>
+
+  <div class="specs">
+    <span>Weights<b>Thin 300 · Regular 400 · Bold 700</b></span>
+    <span>Coverage<b>877 codepoints · 9 blocks</b></span>
+    <span>Formats<b>TrueType · WOFF2</b></span>
+    <span>License<b>fnSPPL 1.0</b></span>
+  </div>
+
+  <div class="weights">
+    <div><span>300</span>Handgloves 0123 §4</div>
+    <div><span>400</span>Handgloves 0123 §4</div>
+    <div><span>700</span>Handgloves 0123 §4</div>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="specimen.html"><b>Specimen</b>
+      <span>Live page, loads the WOFF2 — the “as installed” check</span></a>
+    <a class="card" href="specimen.svg"><b>Specimen (vector)</b>
+      <span>877 glyphs by block, outlined paths</span></a>
+    <a class="card" href="poster-swiss.svg"><b>Swiss poster</b>
+      <span>White paper, 12-column grid, one red accent</span></a>
+    <a class="card" href="poster-terminal.svg"><b>Terminal poster</b>
+      <span>Framed with the font’s own box-drawing characters</span></a>
+    <a class="card" href="poster.svg"><b>Specimen poster</b>
+      <span>Dark sheet with a metric diagram</span></a>
+    <a class="card" href="license.html"><b>License</b>
+      <span>fnSPPL 1.0, typeset in the font it covers</span></a>
+  </div>
+
+  <footer>
+    <span>Copyright © 2026 AIXIAOJI, ROKO, Yang borui, netSince.com</span>
+    <span><a href="https://github.com/netsince/dataCerebrumDisplay">github.com/netsince/dataCerebrumDisplay</a></span>
+    <span><a href="https://licenses.netsince.com/fnSPPL-1.0">fnSPPL 1.0</a></span>
+  </footer>
+</div>
+</body>
+</html>

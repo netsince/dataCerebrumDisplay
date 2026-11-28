@@ -32,6 +32,12 @@ jobs:
         # it fails when fonts/ was hand-edited or the generator drifted.
         run: git diff --exit-code --stat -- fonts/
 
+      - name: The site's copy of the fonts must match fonts/
+        # GitHub Pages serves /docs, so the woff2 files are duplicated there.
+        run: |
+          python tools/sync_site_fonts.py
+          git diff --exit-code --stat -- docs/fonts/
+
       - name: Verify every weight (structure, geometry, kerning)
         run: |
           for t in text/regular text/bold text/thin debug/regular; do

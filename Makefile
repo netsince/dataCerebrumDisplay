@@ -39,6 +39,7 @@ specimen:
 	$(PY) tools/readme_status.py
 	$(PY) tools/license_page.py
 	$(PY) tools/hero.py
+	$(PY) tools/sync_site_fonts.py
 
 coverage:
 	$(PY) tools/coverage.py
