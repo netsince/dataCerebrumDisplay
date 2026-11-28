@@ -1,0 +1,66 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. v1.000)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build every weight from sources/glyphs
+        run: |
+          for w in regular bold thin; do
+            python tools/build_font.py --weight $w
+          done
+          python tools/build_font.py --profile debug
+
+      - name: Committed artifacts must match a fresh build
+        run: git diff --exit-code --stat -- fonts/
+
+      - name: Verify every weight
+        run: |
+          for t in text/regular text/bold text/thin debug/regular; do
+            python tools/verify_font.py --profile ${t%/*} --weight ${t#*/}
+          done
+
+      - name: Package the release
+        run: python tools/make_dist.py --version "${GITHUB_REF_NAME#v}"
+
+      - name: Upload the zip as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*.zip
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [ -z "$tag" ] || [ "$tag" = "main" ]; then
+            tag="${{ github.event.inputs.tag }}"
+          fi
+          notes="$(python tools/make_dist.py --print-notes --version "${tag#v}")"
+          gh release create "$tag" dist/*.zip \
+            --title "dataCerebrum Display ${tag#v}" \
+            --notes "$notes" \
+            --verify-tag

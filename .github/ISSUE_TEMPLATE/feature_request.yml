@@ -1,0 +1,39 @@
+name: Codepoint or feature request
+description: Ask for a block, a codepoint, a weight, or a tooling change.
+title: "[request] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request
+      options:
+        - A Unicode block or codepoints
+        - A weight or a variable font
+        - Tooling / build pipeline
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: |
+        If it is codepoints, list them. If it is a block, note how much of it you
+        actually need — the roadmap in README.md shows what is planned and what is
+        deliberately out of scope.
+    validations:
+      required: true
+  - type: input
+    id: usage
+    attributes:
+      label: Where it would be used
+      placeholder: Terminal UI, a product name, a poster…
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: I read the roadmap in README.md and this is not listed as out of scope.
+        - label: I understand new blocks are drawn as SVG sheets, not generated from code.

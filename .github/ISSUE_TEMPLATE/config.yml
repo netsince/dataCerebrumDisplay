@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about the pipeline or the license
+    url: https://github.com/netsince/dataCerebrumDisplay/blob/main/CONTRIBUTING.md
+    about: How to add a glyph, rebuild, and what the fnSPPL license requires.
+  - name: License text, set in the font
+    url: https://github.com/netsince/dataCerebrumDisplay/blob/main/docs/license.html
+    about: The full fnSPPL 1.0 text, typeset in dataCerebrum Display.

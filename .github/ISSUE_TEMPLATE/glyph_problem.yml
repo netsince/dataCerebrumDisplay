@@ -1,0 +1,47 @@
+name: Glyph or outline problem
+description: A codepoint renders wrong, has a broken outline, or the spacing looks off.
+title: "[glyph] U+XXXX "
+labels: ["glyph"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for looking closely. Glyph issues are easiest to act on when the
+        codepoint and the environment are both known.
+  - type: input
+    id: codepoint
+    attributes:
+      label: Codepoint
+      description: One or more, e.g. `U+00B6` or `U+2500 U+2502`.
+      placeholder: U+00B6
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Overlapping strokes, filled counter, wrong placement, too tight?
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Size and weight where it shows
+      placeholder: Bold at 120 px
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag an image in. A crop at the size you saw it beats a full window.
+  - type: input
+    id: environment
+    attributes:
+      label: Where you saw it
+      placeholder: Windows 11 / Chrome 141 / installed TTF
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before filing
+      options:
+        - label: I am looking at the latest release, not a locally built font.
+        - label: I checked `docs/specimen.svg` — the glyph is the same there.

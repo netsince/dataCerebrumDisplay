@@ -7,3 +7,5 @@ brotli>=1.1.0        # WOFF2 compression
 numpy>=1.26          # rasterizer / geometry helpers
 scipy>=1.11          # KD-tree for outline distance and kerning
 pillow>=10.0         # rendering specimens, FreeType-based checks
+skia-pathops>=0.8    # true curve offsetting: Thin/Bold derivation, stroked glyphs
+uharfbuzz>=0.37      # shaping for the posters, the hero image and kerning checks

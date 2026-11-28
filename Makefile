@@ -6,12 +6,13 @@
 #   make specimen   render docs/specimen.svg, specimen.html, weights.svg, posters,
 #                   and refresh the generated status sections in both READMEs
 #   make coverage   report coverage per Unicode block
+#   make dist       package the release zip into dist/
 #   make all        fonts + verify + specimen
 #   make clean      drop Python caches
 
 PY ?= python3
 
-.PHONY: all fonts import verify specimen coverage clean
+.PHONY: all fonts import verify specimen coverage dist clean
 
 all: fonts verify specimen
 
@@ -37,9 +38,13 @@ specimen:
 	$(PY) tools/poster_swiss.py
 	$(PY) tools/readme_status.py
 	$(PY) tools/license_page.py
+	$(PY) tools/hero.py
 
 coverage:
 	$(PY) tools/coverage.py
+
+dist:
+	$(PY) tools/make_dist.py --version 1.000
 
 clean:
 	$(PY) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('tools/__pycache__', '__pycache__', '_probe')]"

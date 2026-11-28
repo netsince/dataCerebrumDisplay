@@ -1,33 +1,61 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
+  <img alt="dataCerebrum Display — a geometric display typeface shown in Thin, Regular and Bold" src="docs/readme/hero.svg" width="100%">
+</picture>
+
 # dataCerebrum Display
 
-A geometric ASCII display typeface, built from a single SVG glyph sheet into a
-real TrueType font (TTF + WOFF2). Covers `U+0020`–`U+007E`.
+A geometric display typeface for **code signage, terminal banners, titles and
+interface copy**. Three weights from a single master, 877 codepoints across nine
+Unicode blocks, TrueType and WOFF2.
 
-Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
-`tools/build_font.py` compiles them into outline font binaries you can install
-into the OS, load in a browser, or feed to a subtitle renderer.
+[![build](https://img.shields.io/github/actions/workflow/status/netsince/dataCerebrumDisplay/ci.yml?branch=main&label=build)](.github/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/netsince/dataCerebrumDisplay?label=release)](https://github.com/netsince/dataCerebrumDisplay/releases)
+[![license](https://img.shields.io/badge/license-fnSPPL%201.0-E8382A)](LICENSE)
 
-```text
-CHARACTERS  U+0020 .. U+25FF     877 code points
-FAMILY      dataCerebrum Display (+ " Display Debug")
-WEIGHTS     Thin / Regular / Bold
-FORMATS     TrueType (.ttf), WOFF2 (.woff2)
-UNITS/EM    1000   cap 680   x-height 480
-SPACING     proportional, optical side bearings + computed kerning
+| | |
+| --- | --- |
+| **Family** | `dataCerebrum Display` — plus `dataCerebrum Display Debug` |
+| **Weights** | Thin 300 · Regular 400 · Bold 700 |
+| **Coverage** | 877 codepoints, `U+0020–U+25FF`, nine blocks |
+| **Formats** | TrueType (`.ttf`), WOFF2 (`.woff2`) |
+| **Spacing** | optical side bearings · kerning compressed into GPOS classes |
+| **License** | fnSPPL 1.0 — use, modify and redistribute; keep the notices, and the name is reserved |
+
+Every image in this repository is set in outline paths from the shipped binaries, so
+the documentation cannot show a glyph the font does not have.
+
+## Install
+
+**Desktop** — download the zip from [Releases](https://github.com/netsince/dataCerebrumDisplay/releases),
+install `dataCerebrumDisplay-Regular.ttf` (and `-Thin` / `-Bold` if you want them), then
+pick the family `dataCerebrum Display` in any application.
+
+**Web** — copy `fonts/*.woff2` and paste [`css/font-face.css`](fonts) from the release zip:
+
+```css
+@font-face {
+  font-family: "dataCerebrum Display";
+  src: url("dataCerebrumDisplay-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;      /* a display face should not swap mid-flash */
+}
+h1 { font-family: "dataCerebrum Display", ui-monospace, monospace; }
 ```
 
-![Specimen](docs/specimen.svg)
+**Editors and terminals** — pick the family by name; nothing else to configure.
 
-Coverage today: Basic Latin, Latin-1 Supplement, Latin Extended-A, General
-Punctuation, Currency Symbols, Letterlike Symbols and the terminal set (Arrows,
-Box Drawing, Geometric Shapes) — 877 code points, including all of the Latin
-accents a European text needs, and box-drawing that tiles on a fixed cell,
-typographic quotes and dashes, the full assigned currency set (`€ £ ¥ ₹ ₽ ₿ ₺ ₴`
-…), the invisible spacing/format characters, and the technical letterlike set (`™ ℃ № ™ ℂ ℊ ℓ № ⅓`-style symbols, double-struck
-capitals, degree/ohm/angstrom signs). What comes next (Latin Extended-A, the
-monospaced terminal set) and the codepoint-by-codepoint checklist live in
-[TODO.md](TODO.md); `python tools/coverage.py` reports what the binaries
-actually contain.
+| Where | Setting |
+| --- | --- |
+| VS Code | `"editor.fontFamily": "dataCerebrum Display"` |
+| JetBrains IDEs | Settings → Editor → Font → `dataCerebrum Display` |
+| Windows Terminal | `"font": { "face": "dataCerebrum Display" }` |
+| iTerm2 | Profiles → Text → Font → `dataCerebrum Display` |
+| CSS only | `font-family: "dataCerebrum Display", monospace` |
+
+The face is proportional — it is a display face, not a monospace. Box drawing, arrows
+and geometric shapes sit on a fixed 640-unit cell, so terminal art and tables still
+line up; Latin text is spaced optically.
 
 <!-- status:begin -->
 
@@ -85,374 +113,143 @@ What is done, what is next and what is deliberately out of scope. The codepoint-
 
 <!-- status:end -->
 
-## Install / use
+## Gallery
 
-**Desktop** — double-click `fonts/dataCerebrumDisplay-Regular.ttf`, install, then
-pick `dataCerebrum Display` in any application.
+| | |
+| --- | --- |
+| [Type specimen](docs/specimen.svg) | 877 glyphs by block, plus weights, sizes and metrics |
+| [Weight sheet](docs/weights.svg) | Thin / Regular / Bold side by side |
+| [Swiss poster](docs/poster-swiss.svg) | white paper, 12-column grid, one red accent |
+| [Terminal poster](docs/poster-terminal.svg) | framed with the font's own box-drawing characters |
+| [Specimen poster](docs/poster.svg) | dark A-series sheet with a metric diagram |
+| [License as a document](docs/license.html) | fnSPPL 1.0, typeset in the font it covers |
 
-**Web** —
+<details>
+<summary><b>How the conversion works</b></summary>
 
-```css
-@font-face {
-  font-family: "dataCerebrum Display";
-  src: url("fonts/dataCerebrumDisplay-Regular.woff2") format("woff2");
-  font-display: block;
-}
-.title { font-family: "dataCerebrum Display", monospace; }
-```
+SVG glyph sheets go in, TrueType goes out. Nothing is hand-tuned in the binary: every
+number in `fonts/metrics.json` is measured from the outlines that the sheets produce.
 
-A full specimen page lives at `docs/specimen.html`.
+1. **Parse** — `<g id="uXXXX">` groups are collected with their transform stack.
+   `<use>`/`<defs>` are resolved (composite letters are assembled from components),
+   `<path fill-rule="evenodd">` keeps its rule, and stroked paths are converted to
+   outlines with the width, joins, caps and dash arrays the sheet specifies.
+2. **Resolve** — each glyph's paths are unioned into one region, so overlapping paths
+   cannot leave internal edges behind.
+3. **Scale** — one affine maps design space to font units:
+   `x = (x − x_min)·S + lsb`, `y = (baseline − y)·S`, with `S = UPM / 50 = 20`.
+4. **Direction** — TrueType only has the non-zero fill rule, so contour direction is
+   normalized by nesting depth: even depth clockwise, odd depth counter-clockwise.
+5. **Curves** — cubics become quadratics with `Cu2QuPen` (max error 0.6 units).
+6. **Spacing** — a thin band at each side reports how much of it is ink: flat stem 80,
+   round side ≈ 68, diagonal ≈ 47 units. Then kerning measures the actual nearest ink
+   distance and takes back 30% of the surplus, rounded to 5 units and capped at −60.
+7. **Assemble** — `FontBuilder` writes the tables, plus a GPOS `kern` feature.
 
-## Repository layout
+</details>
 
-```text
-sources/glyphs/*.svg             build input: glyph data sheets, one block per file
-sources/controls/*.svg           invisible codepoints drawn as visible boxes (debug build only)
-sources/design-sheets/*.svg      the original presentation sheets (reference only)
-tools/import_sheet.py            presentation sheet -> data sheet
-tools/build_font.py              sheets -> TTF + WOFF2 + fonts/metrics.json
-tools/verify_font.py             structural / geometric / kerning verification
-tools/specimen.py                renders docs/specimen.svg (vector), docs/specimen.html, docs/weights.svg
-tools/readme_status.py           writes the generated character-set / font-file / roadmap sections
-tools/license_page.py            typesets LICENSE as docs/license.html + docs/license-cover.svg
-tools/probe_browser.py           proves the browser actually applies the kerning
-tools/svgfont.py                 shared geometry: SVG parsing, matrices, outlines
-tools/coverage.py                per-block coverage report (what is in the font today)
-fonts/                           build output (committed, see "Reproducible builds")
-                                 <family>-Thin/-Regular/-Bold.ttf + metrics-<weight>.json
-docs/                            specimen, weight sheet, poster, comparison figures, verification report
-docs/reference/<sheet>.png       browser render of each data sheet (verification oracle)
-build_all.ps1                    one-shot Windows pipeline (build -> reference -> verify -> probe -> specimen)
-Makefile                         portable equivalent of the non-browser steps
-TODO.md                          charset roadmap: which blocks, which codepoints, what is next
-```
+<details>
+<summary><b>Weights: one master, two derived</b></summary>
 
-## Rebuild and verify
+`Regular` is the only master. `Thin` (−0.5 design units) and `Bold` (+0.7) are produced
+by offsetting every outline along its normal — the design is monoline, so a uniform
+offset keeps its language.
 
-```bash
-pip install -r requirements.txt
+Per-glyph offsets are not hand-tuned; they are clamped by geometry so delicate glyphs
+survive: counters keep a radius of at least 1.6 units, an island keeps a 1.6-unit gap to
+its wall, and the ink's mean thickness stays above 1.6 units when thinning. The build
+refuses to ship anything whose worst error exceeds the stated bound.
 
-make fonts      # python tools/build_font.py
-make verify     # python tools/verify_font.py
-make specimen   # python tools/specimen.py
-make all        # all three
-```
+Terminal blocks are excluded from the offset entirely: they already encode weight as
+light/heavy pairs, and they must stay on the same cell in all three weights.
 
-On Windows, `./build_all.ps1` also regenerates `docs/reference/*.png` with
-headless Edge and runs the browser probe; it fails the whole run if any check
-fails. `./build_all.ps1 -Svg path/to/new.svg` swaps the design source first.
+Because the offsets come out of boolean operations, the weights are separate static
+files rather than a variable font — interpolation needs point-compatible outlines, which
+offsetting does not preserve.
 
-## Adding a glyph
+</details>
 
-Glyph geometry lives in *data sheets* under `sources/glyphs/` — one file per Unicode
-block, so diffs stay small. Sheets are merged at build time, and a codepoint that
-appears in two sheets is a hard error.
+<details>
+<summary><b>Invisible codepoints and the debug companion</b></summary>
 
-1. Append a group to a sheet (or drop in a new `sources/glyphs/*.svg`):
+Spaces and format controls have no outline, but they do have a width, so they are
+encoded as empty glyphs carrying a declared advance: 13 fixed-width spaces, 25
+zero-width controls (sharing one empty glyph) and the no-break space as an alias of
+`space`. The single source for those widths is a table in `tools/build_font.py`;
+verification recomputes them from it and compares against the binary.
 
-   ```svg
-   <g id="u2014" transform="translate(24, 24)">
-     <path d="M 2,16.5 L 26,16.5 L 26,22.5 L 2,22.5 Z" />
-   </g>
-   ```
+`dataCerebrum Display Debug` contains those 38 codepoints **drawn** — calipers spanning
+exactly their advance, labelled boxes for the controls. Switch a run of text to it and
+you can see which invisible characters are actually there. A codepoint cannot be both
+blank and visible, which is exactly why it is a second font.
 
-   Design coordinates: y grows downwards, baseline is `y=40`, cap height `6..40`.
-   The group's `transform` is only where the glyph sits on the sheet and is ignored
-   when building; anything outside a `uXXXX` group (grid lines, labels, a title) is
-   ignored too.
+Seven codepoints are deliberately **not** encoded: `U+2028`/`U+2029` are line and
+paragraph separators, and `U+2065`, `U+20C1`–`U+20C4` are unassigned. Encoding those
+would squat on future standard space.
 
-   A glyph may be drawn as a **stroke** instead of a fill — `fill="none"` plus
-   `stroke` / `stroke-width` / `stroke-linecap` / `stroke-linejoin` (the per sign `⅌`
-   is). Strokes are converted to outlines at build time: the SVG defines the line
-   unambiguously, so no guessing is involved, and open paths stay open. A stroked
-   element with `stroke-dasharray` is treated as decoration and skipped, because a
-   dashed outline carries no meaning for a glyph.
+</details>
 
-2. `make fonts` — coverage, `cmap`, advances, side bearings and kerning all follow the
-   sheets. No codepoint is listed anywhere in the code.
-3. `make verify` — the expected coverage is derived from the sheets, so a new glyph is
-   verified the moment it exists. The browser cross-check (C1b/C2) needs a reference
-   render: `./build_all.ps1` writes one per sheet into `docs/reference/`. Without one,
-   those two checks skip the glyph and say so in the report instead of silently passing.
-4. `make specimen` to refresh the figures.
+<details>
+<summary><b>Terminal blocks</b></summary>
 
-Starting from a presentation sheet? `python tools/import_sheet.py in.svg
-sources/glyphs/extra.svg` copies the geometry verbatim into a data sheet.
+Arrows, Box Drawing and Geometric Shapes are drawn on one **32 × 40 design-unit cell**
+(light line 2.4 units, heavy 4.8; horizontals on the midline at y=24, verticals at x=16).
+Those codepoints are cell-locked: the advance is exactly `32 × design_scale` = 640 units
+in every weight, and the outlines keep their absolute position in the cell — the optical
+bearing model would push ink toward the middle and adjacent cells would stop meeting.
 
-## How the conversion works
+Gate H checks the grid rather than pixels: advance equals the cell everywhere, the ink
+that reaches an edge sits on that edge's midline with per-stroke thickness in range
+(which is what makes corners and T-junctions join), and the three diagonals cover at
+least 85% of the cell.
 
-1. **Parse** — path data goes through `fontTools.svgLib.path` (arcs become cubics).
-   The per-glyph `translate(...) scale(0.9)` in the sheet is layout, not design, so
-   the matrix stack starts *inside* the glyph group: what we get is the author's
-   design coordinates (baseline y=40, cap height 6..40).
-2. **Map** — one place only: `x_font = (x_design − x_min)·S + lsb`,
-   `y_font = (baseline − y_design)·S`, with `S = UPM/50 = 20`.
-3. **Winding** — several paths per glyph are a union, but TrueType only has the
-   nonzero rule. Contours are re-oriented by nesting depth (even = clockwise outer,
-   odd = counter-clockwise hole) so `#` unions and `B` keeps its counters.
-4. **Curves** — cubic → quadratic (`Cu2QuPen`, error ≤ 0.6 units), coordinates
-   rounded the TrueType way.
-5. **Spacing** — per-side optical bearings measured from how much ink each edge
-   carries (flat stem 80, round ≈ 68, diagonal ≈ 47), then kerning computed from
-   the actual nearest-ink distance. See below.
-6. **Assemble** — `FontBuilder` writes `head/hhea/hmtx/maxp/cmap/name/OS-2/post/glyf`
-   plus a `GPOS` `kern` feature (class-based, see below).
+</details>
 
-## Spacing and kerning
+<details>
+<summary><b>Verification and reproducible builds</b></summary>
 
-Uniform side bearings give every glyph pair the same ink gap (160 units), which
-reads as "each letter in its own box" — worst on diagonals (`AV`, `WA`, `LT`) and
-inside words like `minimum`.
+Ten gates, run per weight: rasterizer self-check, structure, metric mapping, outline
+deviation against the source, coverage IoU against a **browser render of the design
+sheet**, round-trip regression, kerning actually applied (measured with HarfBuzz),
+invisible-codepoint widths, canonical-equivalence shapes, and terminal grid alignment.
+The expected coverage is derived from the source sheets, so a new glyph is verified the
+moment it exists.
 
-- **Optical bearings**: a thin band at each side of the glyph reports how much of it
-  is ink. Flat stem → full 80; round side → ~68; diagonal → ~47. Sides are
-  independent (`L` is 80/49).
-- **Kerning**: after bearings, the *nearest ink distance* is still larger than
-  "left bearing + right bearing" — the extra white comes from edges receding.
-  `kern = −0.30 × (extra)`, rounded to 5 units, capped at −60 per pair. Only
-  typographic neighbours are considered — characters whose Unicode name starts with
-  `LATIN`, plus the punctuation that sits next to them (`ª º µ` are included by
-  hand because they behave like letters in running text). Judging by Unicode
-  *category* instead would pair every technical symbol with the whole alphabet:
-  the 80 Letterlike codepoints alone generated 2676 nonsense pairs like `"ℊ`.
-  Anything under 15 units — 1.5% of the em, imperceptible —
-  is dropped. `HH`/`nn`/`oo` need nothing and get nothing. That keeps the table at
-  a few thousand pairs instead of tens of thousands.
-
-- **Class compression**: with all of Latin Extended-A in, the model produces ~7500
-  pairs, which is a lot of bytes for GPOS. Glyphs whose kern behaviour is identical
-  across every partner within a tolerance are merged into classes, and the class
-  value is the rounded mean of its members. Measured on the current binaries:
-
-  | tolerance | classes (L×R) | GPOS | font | max error | spill |
-  | --- | --- | --- | --- | --- | --- |
-  | 4 | 130 × 113 | 31 KB | 82 KB | 0 | 0 |
-  | 12 (default) | 91 × 79 | 16 KB | 67 KB | 10 units (1% em) | 0 |
-  | 16 | 49 × 45 | 6 KB | 57 KB | 15 units | 6208 pairs |
-  | pair by pair | — | 22 KB | 73 KB | 0 | 0 |
-
-  Tolerance 12 is the last setting with **zero spill** (no pair the model left alone
-  receives kerning); 16 halves the table again but hands ~9% of unmeasured pairs up
-  to 20 units, which is a design change rather than a compression. The build refuses
-  to ship anything whose worst error exceeds `KERN_CLASS_MAX_ERR`, and verification
-  re-derives the model from the same geometry and then *shapes the binary with
-  HarfBuzz* to confirm what the font actually applies.
-- **One table**: `GPOS` only. A legacy `kern` table is written for small pair sets
-  (old desktop software) and skipped once the pairs overflow its 16-bit length
-  field — always the case since Latin Extended-A. `probe_browser.py` measures DOM
-  width with and without kerning in Edge to prove the GPOS feature lands.
-
-Other spacing models are one flag away:
+Builds are byte-reproducible: `SOURCE_DATE_EPOCH` is pinned, and CI runs
+`git diff --exit-code fonts/` after rebuilding, so a hand-edited binary or a generator
+that drifted fails the build.
 
 ```bash
-python tools/build_font.py --bearings uniform --kern off   # plain uniform spacing
-python tools/build_font.py --bearings optical --kern off   # bearings only
-python tools/build_font.py --spacing mono --mono-cell 680  # monospaced
+make fonts verify        # build all weights + debug, then verify
+./build_all.ps1          # full pipeline: reference renders, browser probe, docs
 ```
 
-`docs/spacing-variants.png` shows the three proportional states side by side.
+</details>
 
-## Weights
+## Contributing
 
-`Regular` is the only master. `Thin` and `Bold` are **derived** by offsetting every
-outline along its normal (uniform, since this is a monoline geometric face):
-
-| weight | delta | stroke | usWeightClass |
-| --- | --- | --- | --- |
-| Thin | −0.5 design units | 4.6 → 3.6 | 300 |
-| Regular | 0 (master) | 4.6 | 400 |
-| Bold | +0.7 design units | 4.6 → 6.0 | 700 |
-
-Per-glyph deltas are not hand-tuned; they are **clamped by geometry** so delicate
-glyphs survive:
-
-* a counter must keep a radius of ≥1.6 units, an island (ink inside a counter) must
-  keep a ≥1.6-unit gap to its wall — otherwise the offset is reduced (10 glyphs shrink
-  at Bold, e.g. `‰ © Å ¼`, with a floor of half the target so they still read as bold);
-* when thinning, the ink's mean thickness must stay ≥1.6 units, so `¼ ¾` are not
-  eroded into hairlines;
-* the contour count must not change (a counter that vanishes or a stroke that splits
-  means the offset went too far).
-
-Every applied delta is written to `metrics-<weight>.json`, and verification recomputes
-geometry from that same record — so build and verifier cannot drift apart. One honest
-gap: the browser cross-check (C2) compares against a render of the *master* sheet, so
-it is **skipped** for derived weights; C1/C1b still prove the compiled outline matches
-the geometry that weight should have (0.66 units max deviation at Bold).
-
-One glyph had to be redrawn for the weights to work: `¶` was a single contour with a
-solid bowl and only 1.8 units between its stems — at Bold that closes to 0.4 and the
-glyph reads as a blob. It is now a proper counter with 4.6-wide stems and a 4.6 slot
-(19.5 → 13.6 units wide), in both the design sheet and the data sheet.
-
-Because the offsets come out of boolean operations, the three weights are **separate
-static families** rather than a variable font: interpolation needs point-compatible
-outlines, which offsetting does not preserve.
-
-## Invisible codepoints
-
-Spaces and format controls have no outline, but they do have a width. 38 are encoded:
-
-| group | codepoints | outline | advance |
-| --- | --- | --- | --- |
-| fixed-width spaces | U+2000–2006, 2009, 200A, 202F, 205F | none | `INVISIBLE_SPACES` (em fractions) |
-| figure / punctuation space | U+2007, U+2008 | none | the advance of `0` / `.` — the meaning is "same width as" |
-| zero-width controls | U+200B–200F, 202A–202E, 2060–2064, 2066–206F | none | 0, sharing one empty glyph |
-| no-break space | U+00A0 | none | same as space |
-
-Seven codepoints are deliberately **not** encoded: `U+2028` and `U+2029` are line and
-paragraph separators (line-breaking semantics, not shapes), and `U+2065`, `U+20C1`–`U+20C4`
-are unassigned — encoding those would squat on future standard space. Two independent
-gates enforce it: `import_sheet --assigned-only` drops unassigned codepoints while
-extracting (design sheets often draw placeholder marks for the empty slots), and
-`UNENCODED` makes the build refuse them; verification fails if they ever show up in
-the cmap.
-
-The width table is the single source: it drives the text font's advances and the debug
-build alike, and verification recomputes the expected values from it before comparing
-against the binary — so "table changed, font not rebuilt" is caught
-(`F: U+2003 advance=1000, expected 900`).
-
-### The debug companion font
-
-`dataCerebrum Display Debug` contains those 38 codepoints **drawn**: fixed spaces as
-calipers spanning exactly their advance, controls as labelled boxes. It exists because
-a codepoint cannot be both blank and visible — switch a run of text to this font and
-you can see which invisible characters are actually there.
-
-Its widths come from the same table, with one deliberate exception: the 25 zero-width
-controls are given their inked width in the debug font, otherwise their boxes would
-paint over the neighbouring characters. That exception is for display only — in the
-text font they are 0.
-
-## Terminal blocks
-
-Arrows (U+2190–21FF), Box Drawing (U+2500–257F) and Geometric Shapes (U+25A0–25FF)
-are drawn on one **32 × 40 design-unit cell** (a light line is 2.4 units, heavy 4.8,
-horizontal strokes sit on the cell's midline at y=24 and vertical ones at x=16). They
-are not spaced by the optical-bearing model — that model pushes ink toward the middle
-of the glyph, and adjacent cells would stop meeting. Instead the whole range is
-**cell-locked**: the advance is exactly `32 × design_scale` (640 units) in every
-weight, and the outlines keep their absolute position in the cell.
-
-Gate H enforces it: advance equals the cell everywhere, box-drawing ports (the ink
-that reaches an edge) must sit on that edge's midline with per-stroke thickness in
-range — which is what makes `┌┬┐├┼┤└┴┘` join seamlessly — and the three diagonals
-`╱╲╳` must span the cell corner to corner. Five symbols are deliberately drawn wider
-than the cell (`▬ ▭ ▰ ▱ ◯`, 34–39 units); they are standalone marks rather than
-tiles, so verification reports them as a note instead of failing.
-
-## Poster
-
-`docs/poster.svg` is a promotional sheet set entirely in the typeface it advertises.
-Its text is **outlines, not `<text>`**: `tools/poster_build.py` shapes each line with
-HarfBuzz (so kerning applies), then writes every glyph as a path, which means the
-file renders identically on a machine that has never seen the font. Numbers on it
-(codepoints, kern pairs, block composition, cap/x-height) are read from
-`fonts/metrics.json` at build time, so the poster cannot drift from the binaries.
-
-`docs/poster-terminal.svg` is the second piece: a landscape "terminal edition" whose
-frame, leaders and dividers are drawn with the font's own box-drawing characters —
-it only lines up because of gate H.
-
-`docs/poster-swiss.svg` is the third: white paper, black type, a 12-column grid and a
-single red accent, in the International Typographic Style. All three are typeset from
-`fonts/metrics.json` and regenerate with `make specimen`.
-
-## Verification
-
-`tools/verify_font.py` exits non-zero on any failure, so `build_all.ps1` cannot
-produce an unverified artifact.
-
-| check | what it proves | gate |
-| --- | --- | --- |
-| **S** rasterizer self-test | the verifier's own rasterizer is correct: known-area shapes, both fill rules | area within 1% |
-| **A** structure | tables present, `cmap` equals the codepoints found in `sources/glyphs` plus the synthesized space, every glyph has outlines, `hmtx.lsb == glyf.xMin` | exact |
-| **B** mapping | bounding box read back from the compiled binary equals design bbox × scale + that glyph's `lsb` | ±2 units |
-| **C1** outlines | glyph outlines vs the source SVG, converted back to font units — discrete Hausdorff distance | ≤2 units (0.2% of em) |
-| **C1b** coverage | same pixel grid coverage + ink area against the source geometry (catches filled counters, reversed contours) | IoU ≥0.95, area ≤2% |
-| **C2** independent renderer | overlap with Edge's rendering of the original SVG, tolerant of sub-pixel phase | ≥0.85 |
-| **D** round trip | FreeType renders the whole ASCII range, space is blank, WOFF2 matches TTF | exact |
-| **E** kerning | `kern` and `GPOS` agree pair-for-pair; tightened pairs keep ≥40 units clearance; HarfBuzz width equals `advance + kern` prediction | as stated |
-
-Latest output: `docs/verify-report.txt`. Per-glyph comparison:
-`docs/compare.png` (browser render | our outlines | diff).
-
-The **S** check exists because a broken rasterizer makes B/C pass silently. During
-development it failed first (off-by-one winding index inverted inside/outside), and
-C1 later caught a real bug: TrueType's implicit on-curve midpoints in multi-point
-`qCurveTo` were dropped, giving 5-unit outline error.
-
-## Reproducible builds
-
-`tools/build_font.py` pins `SOURCE_DATE_EPOCH` (2026-01-01T00:00:00Z), so the same
-source produces byte-identical binaries. CI rebuilds and runs
-`git diff --exit-code fonts/` to prove the committed fonts really come from the
-committed sources. Override with your own `SOURCE_DATE_EPOCH` if you prefer a
-different timestamp.
-
-## Compatibility
-
-The same artifact was loaded through four independent stacks:
-
-- **FreeType** (Pillow): renders the full ASCII range, no blank glyphs.
-- **HarfBuzz** (Pillow's Raqm backend; also Chrome/Firefox/Android): shaped width
-  matches the `advance + kern` prediction exactly.
-- **DirectWrite / Skia** (Edge loading `docs/specimen.html` over WOFF2): charset,
-  paragraph and size ladder all come from this font, no system fallback.
-- **GDI+** (`System.Drawing.PrivateFontCollection`): family registers as
-  `dataCerebrum Display`, `MeasureString` and `DrawString` work.
-
-## Known limitations
-
-- **ASCII only.** No `·`, `—`, `“”`. Anything outside `U+0020`–`U+007E` falls back
-  to a system font.
-- **Kerning is written pair by pair** (~7000 pairs now that Latin Extended-A is in,
-  `GPOS` PairPos format 1), not
-  class-based; the binaries are larger than a kern-less build. No RTL, vertical or
-  contextual positioning.
-- **Optical bearings are measured, not eyed.** They are consistent and geometric,
-  but no substitute for a type designer's per-glyph judgment. That is what
-  `docs/spacing-variants.png` is for.
-- **No hinting.** Anti-aliasing only; below ~11 px it goes soft.
-- **Weights are derived, not drawn.** Logical for a monoline geometric face, but no
-  optical compensation for junctions or stroke contrast. A variable font would need
-  two compatible masters, so the three styles ship as static files.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) — adding a glyph, re-importing a design sheet,
+and what the license requires of derived fonts. Issues and pull requests have templates;
+a glyph report is easiest to act on with the codepoint and a screenshot at the size you
+saw it.
 
 ## License
 
-The license is also presented in the typeface it covers: `docs/license.html` sets the
-full text in dataCerebrum Display (real text — selectable, searchable, readable by
-screen readers, with a generated table of contents and print styles), and
-`docs/license-cover.svg` is an outlined cover sheet. Both are generated from
-`LICENSE` by `tools/license_page.py`, so the presented text cannot drift from the
-binding file.
+Released under the **font.netSince.com Project Public License 1.0** — an official
+derivative license of nSPPL written for Font Software. In short: use it, study it,
+modify it, redistribute it, keep the license and copyright notices with every copy, and
+the name **dataCerebrum Display** stays reserved to the copyright holders.
 
-Licensed under the **font.netSince.com Project Public License (fnSPPL) Version 1**.
-Copyright (c) 2026 AIXIAOJI, ROKO, Yang borui, netSince.com.
-
-- Full text: [`LICENSE`](LICENSE) and <https://licenses.netsince.com/fnSPPL-1.0>
-- Attribution: [`NOTICE`](NOTICE)
-- `dataCerebrum Display` is a **Reserved Font Name** (fnSPPL §3.7(d)): modified
-  versions must pick a clearly different name.
-- Practical obligations worth knowing before you ship:
-  - Source form distributes under fnSPPL and must stay buildable (§3.2).
-  - Font binaries must make the license text and copyright notice reachable to end
-    users without network access (§3.3.2). The font therefore carries the copyright
-    notice and the license location in `name` ID 13, the URL in ID 14, and every
-    release ships `LICENSE` — a full 23 KB license text does not fit in the name
-    table's 16-bit string offsets (it overflows at ~70 KB of encoded records), so
-    §3.3.2(c)'s "plainly named file in the same archive" is what satisfies the rest.
-  - Serving the font as a web font counts as Distribution (§3.9), so the same
-    notice duty applies to the site doing it.
-  - Any change to any file makes your work a Modified Version, and a public release
-    of its source form licenses your whole work under fnSPPL (§3.6).
-
-This is a project-specific license, not an OSI- or FSF-recognized one; GitHub will
-not label the repository with a standard license badge. That is a policy choice,
-not an oversight.
+The license is also presented in the typeface it covers: [`docs/license.html`](docs/license.html)
+sets the full text in dataCerebrum Display, with a generated table of contents and print
+styles. It is generated from `LICENSE` and checked word for word against it, so the
+presented text cannot drift from the binding file.
 
 ## Credits
 
-- Glyph designs: `dataCerebrum` (`sources/design-sheets/`)
-- Build pipeline and verification: netSince.com
+- Glyph designs: `dataCerebrum`
+- Copyright © 2026 AIXIAOJI, ROKO, Yang borui, netSince.com
+- Built with [fontTools](https://github.com/fonttools/fonttools),
+  [skia-pathops](https://github.com/fonttools/skia-pathops) and
+  [HarfBuzz](https://github.com/harfbuzz/harfbuzz); every figure in `docs/` is generated
+  from the binaries.

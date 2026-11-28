@@ -1,0 +1,34 @@
+name: Build or verification failure
+description: The pipeline does not build, or a verification gate fails.
+title: "[build] "
+labels: ["build"]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      placeholder: |
+        python tools/build_font.py --weight bold
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Full output
+      description: Paste from the first error, including the traceback.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS
+      placeholder: 3.12.4 / Ubuntu 24.04
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before filing
+      options:
+        - label: I installed everything in requirements.txt (skia-pathops and uharfbuzz included).
+        - label: `git status` is clean — my sources/glyphs are not mid-edit.

@@ -12,6 +12,9 @@ _patch_*.py
 # 临时调试图与脚本（从不在仓库里长期存在）
 _*
 
+# 打包产物（发布时由 make dist 生成，不进版本库）
+dist/
+
 # OS noise
 .DS_Store
 Thumbs.db
