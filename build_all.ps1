@@ -119,6 +119,8 @@ try {
     # 海报里的文字全部转成路径（HarfBuzz 排版 + 字体轮廓），所以不依赖读者装字体
     python tools\poster_build.py
     if ($LASTEXITCODE -ne 0) { throw "tools/poster_build.py 失败" }
+    python tools\poster_terminal.py
+    if ($LASTEXITCODE -ne 0) { throw "tools/poster_terminal.py 失败" }
     if ($LASTEXITCODE -ne 0) { throw "tools/specimen.py 失败" }
 
     Write-Host "`n完成。fonts/ 是字体，docs/ 是样张与校验证据。" -ForegroundColor Green

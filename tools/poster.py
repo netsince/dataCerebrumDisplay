@@ -46,10 +46,18 @@ def load(weight):
 def shape(weight, text, size, tracking=0.0, features=None):
     """返回 (字形的 SVG 路径列表, 总宽)。tracking 单位 = em 的千分比。"""
     f = load(weight)
+    if not text:
+        return [], 0.0
     buf = hb.Buffer()
     buf.add_str(text)
-    buf.guess_segment_properties()
+    # 纯符号串（制表符、方块）推不出 script，会让 shape 直接失败；
+    # 海报里全是拉丁排印，显式指定方向与 script 最可预测
+    buf.direction = "ltr"
+    buf.script = "Latn"
+    buf.language = "en"
     hb.shape(f["hb"], buf, features or {"kern": True, "liga": True})
+    if buf.glyph_infos is None:
+        raise RuntimeError("HarfBuzz 整形失败: %r" % text[:40])
     scale = size / f["upem"]
     pen_paths = []
     x = 0.0

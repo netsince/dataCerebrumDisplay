@@ -32,6 +32,7 @@ verify:
 specimen:
 	$(PY) tools/specimen.py
 	$(PY) tools/poster_build.py
+	$(PY) tools/poster_terminal.py
 
 coverage:
 	$(PY) tools/coverage.py

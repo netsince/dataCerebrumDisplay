@@ -293,7 +293,9 @@ file renders identically on a machine that has never seen the font. Numbers on i
 (codepoints, kern pairs, block composition, cap/x-height) are read from
 `fonts/metrics.json` at build time, so the poster cannot drift from the binaries.
 
-`make specimen` regenerates it alongside the specimen.
+`docs/poster-terminal.svg` is the second piece: a landscape "terminal edition" whose
+frame, leaders and dividers are drawn with the font's own box-drawing characters —
+it only lines up because of gate H. Both regenerate with `make specimen`.
 
 ## Verification
 

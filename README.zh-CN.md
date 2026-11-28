@@ -236,7 +236,8 @@ advance 的卡尺，控制符画成带标记的方框。它存在的理由很简
 因此即使读者机器上没装这套字，打开也一样。上面的数字（码位数、kern 对数、区块构成、
 cap/x-height）在构建时从 `fonts/metrics.json` 读取，海报不会和字体脱节。
 
-`make specimen` 会连同样张一起重出。
+`docs/poster-terminal.svg` 是第二张：横版「终端版」，边框、引导线、分隔线全部由字体自己的
+制表符拼成——它能对齐，靠的正是闸门 H。两张都随 `make specimen` 重出。
 
 ## 校验
 
