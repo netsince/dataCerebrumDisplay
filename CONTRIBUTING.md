@@ -35,7 +35,7 @@ What is planned (and which codepoints are still missing) is in [TODO.md](TODO.md
 - **Never hand-edit `fonts/` or `fonts/metrics.json`.** They are generated. Change the
   source or the generator, then rebuild. CI rebuilds and runs
   `git diff --exit-code fonts/`; a hand-edited binary fails the build.
-- **Commit the regenerated artifacts** (`fonts/`, and `docs/specimen.png` etc.) in the
+- **Commit the regenerated artifacts** (`fonts/`, `docs/specimen.svg`, the posters etc.) in the
   same commit as the source change. Reviewers read the diff of the font, not just code.
 - **A verification gate may only be loosened with evidence.** If a threshold moves,
   the commit message should say which measurement justified it. Adding a *stricter*

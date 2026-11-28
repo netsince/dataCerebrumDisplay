@@ -3,7 +3,8 @@
 #   make fonts      build Thin/Regular/Bold (ttf + woff2 + metrics-<weight>.json)
 #   make import     extract a data sheet from sources/design-sheets/basic-latin.svg
 #   make verify     run the verification suite for all three weights
-#   make specimen   render docs/specimen.png, docs/specimen.html and docs/poster.svg
+#   make specimen   render docs/specimen.svg, specimen.html, weights.svg, posters,
+#                   and refresh the generated status sections in both READMEs
 #   make coverage   report coverage per Unicode block
 #   make all        fonts + verify + specimen
 #   make clean      drop Python caches
@@ -34,6 +35,7 @@ specimen:
 	$(PY) tools/poster_build.py
 	$(PY) tools/poster_terminal.py
 	$(PY) tools/poster_swiss.py
+	$(PY) tools/readme_status.py
 
 coverage:
 	$(PY) tools/coverage.py

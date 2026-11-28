@@ -16,7 +16,7 @@ UNITS/EM    1000   cap 680   x-height 480
 SPACING     proportional, optical side bearings + computed kerning
 ```
 
-![Specimen](docs/specimen.png)
+![Specimen](docs/specimen.svg)
 
 Coverage today: Basic Latin, Latin-1 Supplement, Latin Extended-A, General
 Punctuation, Currency Symbols, Letterlike Symbols and the terminal set (Arrows,
@@ -28,6 +28,62 @@ capitals, degree/ohm/angstrom signs). What comes next (Latin Extended-A, the
 monospaced terminal set) and the codepoint-by-codepoint checklist live in
 [TODO.md](TODO.md); `python tools/coverage.py` reports what the binaries
 actually contain.
+
+<!-- status:begin -->
+
+## Character sets
+
+Coverage is measured against **assigned** codepoints — unassigned slots are not a gap in the work, they are empty in Unicode. Figures below are generated from `fonts/metrics.json`; run `python tools/coverage.py` to reproduce them.
+
+| Block | Range | Assigned | Covered | Status |
+| --- | --- | --- | --- | --- |
+| Basic Latin | `U+0020–U+007E` | 95 | 95 | delivered |
+| Latin-1 Supplement | `U+00A0–U+00FF` | 96 | 96 | delivered |
+| Latin Extended-A | `U+0100–U+017F` | 128 | 128 | delivered |
+| General Punctuation | `U+2000–U+206F` · 1 unassigned | 111 | 109 | delivered · 2 assigned but not encoded |
+| Currency Symbols | `U+20A0–U+20CF` · 15 unassigned | 33 | 33 | delivered |
+| Letterlike Symbols | `U+2100–U+214F` | 80 | 80 | delivered |
+| Arrows | `U+2190–U+21FF` | 112 | 112 | delivered |
+| Box Drawing | `U+2500–U+257F` | 128 | 128 | delivered |
+| Block Elements | `U+2580–U+259F` | 32 | 0 | planned |
+| Geometric Shapes | `U+25A0–U+25FF` | 96 | 96 | delivered |
+| Greek and Coptic | `U+0370–U+03FF` · 9 unassigned | 135 | 0 | out of scope |
+| Cyrillic | `U+0400–U+04FF` | 256 | 0 | out of scope |
+| **Total (delivered blocks)** | — | 879 | 877 | |
+
+Beyond the block table: **38** invisible codepoints (spaces and format controls) are encoded without outlines, **1** codepoint is an alias (no-break space → space), and **7** codepoints are deliberately not encoded — U+2028/U+2029 are line/paragraph separators and U+2065, U+20C1–U+20C4 are unassigned.
+
+## Font files
+
+Every file below is built from the same sheets; sizes and counts are read from the binaries themselves.
+
+| File | Family / style | Codepoints | Glyphs | Size | What it is for |
+| --- | --- | --- | --- | --- | --- |
+| `dataCerebrumDisplay-Bold.ttf` | dataCerebrum Display Bold (700) | 877 | 852 | 87.4 KB | Bold (700), derived by a +0.7 design-unit outline offset |
+| `dataCerebrumDisplay-Bold.woff2` | — | — | — | 25.0 KB | the same font for the web (WOFF2); ships next to every weight |
+| `dataCerebrumDisplay-Regular.ttf` | dataCerebrum Display Regular (400) | 877 | 852 | 90.0 KB | the master. All other weights are derived from this file, and every spacing figure in this README comes from its metrics |
+| `dataCerebrumDisplay-Regular.woff2` | — | — | — | 24.5 KB | the same font for the web (WOFF2); ships next to every weight |
+| `dataCerebrumDisplay-Thin.ttf` | dataCerebrum Display Thin (300) | 877 | 852 | 85.4 KB | Thin (300), derived from the master by a −0.5 design-unit outline offset |
+| `dataCerebrumDisplay-Thin.woff2` | — | — | — | 25.0 KB | the same font for the web (WOFF2); ships next to every weight |
+| `dataCerebrumDisplayDebug-Regular.ttf` | dataCerebrum Display Debug Regular (400) | 38 | 38 | 6.0 KB | Debug companion. Contains only the 38 invisible codepoints, drawn as calipers and boxes so you can see them; switch a run of text to this family to inspect a document's invisible characters. Not for setting text |
+| `dataCerebrumDisplayDebug-Regular.woff2` | — | — | — | 2.2 KB | the same font for the web (WOFF2); ships next to every weight |
+
+`fonts/metrics*.json` are not fonts: they are the build manifests (per-glyph metrics, kerning classes, source hashes) that verification and the posters read from.
+
+## Roadmap
+
+What is done, what is next and what is deliberately out of scope. The codepoint-by-codepoint checklist lives in [TODO.md](TODO.md).
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Latin, punctuation, currency, letterlike, terminal blocks | done | 877 codepoints in 9 blocks, three weights plus the debug family |
+| Block Elements `U+2580–259F` | next | 32 codepoints — `█ ▓ ▒ ░` and the eighth-block bars; the last terminal block. Needs the same cell lock as Box Drawing |
+| Class-based kerning | done | 7501 pairs compressed into the GPOS class table |
+| Variable font (`wght`) | next | needs two point-compatible masters; derived outlines are not, so the three weights ship as static files |
+| Greek / Cyrillic | out of scope | changes the design brief, not the coverage |
+| CJK / Hangul / Emoji | out of scope | tens of thousands of glyphs |
+
+<!-- status:end -->
 
 ## Install / use
 
@@ -56,7 +112,8 @@ sources/design-sheets/*.svg      the original presentation sheets (reference onl
 tools/import_sheet.py            presentation sheet -> data sheet
 tools/build_font.py              sheets -> TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             structural / geometric / kerning verification
-tools/specimen.py                renders docs/specimen.png and docs/specimen.html
+tools/specimen.py                renders docs/specimen.svg (vector), docs/specimen.html, docs/weights.svg
+tools/readme_status.py           writes the generated character-set / font-file / roadmap sections
 tools/probe_browser.py           proves the browser actually applies the kerning
 tools/svgfont.py                 shared geometry: SVG parsing, matrices, outlines
 tools/coverage.py                per-block coverage report (what is in the font today)

@@ -17,13 +17,69 @@
 字距        比例字距，光学边距 + 计算得出的 kerning
 ```
 
-![样张](docs/specimen.png)
+![样张](docs/specimen.svg)
 
 目前覆盖 Basic Latin、Latin-1 Supplement、Latin Extended-A、General Punctuation、
 Currency Symbols 与 Letterlike Symbols——541 个码位，包含欧洲语言排版需要的整套重音字母、
 排版引号与破折号、全部已分配的货币符号（`€ £ ¥ ₹ ₽ ₿ ₺ ₴`…）、不可见的间距/格式字符，以及技术排版用的字母类符号（`™ ℃ № ℂ ℊ ℓ`、双线大写、Å/Ω/K 那批）。接下来要加哪些区块
 （Latin Extended-A、等宽终端字符集）以及逐码位清单都在 [TODO.md](TODO.md)；
 当前二进制里到底有什么，跑 `python tools/coverage.py` 看。
+
+<!-- status:begin -->
+
+## 字符集与支持情况
+
+覆盖率按**已分配码位**计算——未分配的槽位不是工作缺口，它们在 Unicode 里本来就是空的。下表由 `fonts/metrics.json` 现场生成，跑 `python tools/coverage.py` 可复现。
+
+| 区块 | 范围 | 已分配 | 已覆盖 | 状态 |
+| --- | --- | --- | --- | --- |
+| Basic Latin | `U+0020–U+007E` | 95 | 95 | 已交付 |
+| Latin-1 Supplement | `U+00A0–U+00FF` | 96 | 96 | 已交付 |
+| Latin Extended-A | `U+0100–U+017F` | 128 | 128 | 已交付 |
+| General Punctuation | `U+2000–U+206F` · 1 未分配 | 111 | 109 | 已交付 · 2 已分配但未编码 |
+| Currency Symbols | `U+20A0–U+20CF` · 15 未分配 | 33 | 33 | 已交付 |
+| Letterlike Symbols | `U+2100–U+214F` | 80 | 80 | 已交付 |
+| Arrows | `U+2190–U+21FF` | 112 | 112 | 已交付 |
+| Box Drawing | `U+2500–U+257F` | 128 | 128 | 已交付 |
+| Block Elements | `U+2580–U+259F` | 32 | 0 | 计划中 |
+| Geometric Shapes | `U+25A0–U+25FF` | 96 | 96 | 已交付 |
+| Greek and Coptic | `U+0370–U+03FF` · 9 未分配 | 135 | 0 | 明确不做 |
+| Cyrillic | `U+0400–U+04FF` | 256 | 0 | 明确不做 |
+| **合计（已交付区块）** | — | 879 | 877 | |
+
+上表之外：**38** 个不可见码位（空格与格式控制符）已编码但没有轮廓，**1** 个码位是别名（不换行空格 → 空格），**7** 个码位明确不编码——U+2028/U+2029 是行/段分隔符，U+2065、U+20C1–U+20C4 未分配。
+
+## 字体文件的用途
+
+下面每个文件都由同一批数据表构建；体积与数量直接从二进制读取。
+
+| 文件 | 字族 / 字重 | 码位 | 字形 | 体积 | 用途 |
+| --- | --- | --- | --- | --- | --- |
+| `dataCerebrumDisplay-Bold.ttf` | dataCerebrum Display Bold (700) | 877 | 852 | 87.4 KB | Bold（700），由母版按 +0.7 设计单位均匀向外偏移派生 |
+| `dataCerebrumDisplay-Bold.woff2` | — | — | — | 25.0 KB | 同一款字体的 Web 版本（WOFF2），与每个字重并列发布 |
+| `dataCerebrumDisplay-Regular.ttf` | dataCerebrum Display Regular (400) | 877 | 852 | 90.0 KB | 母版。其余字重都由它派生，本文件里所有字距数字都出自它的 metrics |
+| `dataCerebrumDisplay-Regular.woff2` | — | — | — | 24.5 KB | 同一款字体的 Web 版本（WOFF2），与每个字重并列发布 |
+| `dataCerebrumDisplay-Thin.ttf` | dataCerebrum Display Thin (300) | 877 | 852 | 85.4 KB | Thin（300），由母版按 −0.5 设计单位均匀向内偏移派生 |
+| `dataCerebrumDisplay-Thin.woff2` | — | — | — | 25.0 KB | 同一款字体的 Web 版本（WOFF2），与每个字重并列发布 |
+| `dataCerebrumDisplayDebug-Regular.ttf` | dataCerebrum Display Debug Regular (400) | 38 | 38 | 6.0 KB | Debug 对照字体。只含那 38 个不可见码位，把它们画成卡尺与方框；把一段文字切成这款字体就能看清里面有哪些不可见字符。不要用它排版正文 |
+| `dataCerebrumDisplayDebug-Regular.woff2` | — | — | — | 2.2 KB | 同一款字体的 Web 版本（WOFF2），与每个字重并列发布 |
+
+`fonts/metrics*.json` 不是字体：它们是构建清单（逐字形度量、kerning 类表、源文件哈希），校验器与海报都从这里取数。
+
+## 后续规划
+
+已完成、下一步、以及明确不做的范围。逐码位清单在 [TODO.md](TODO.md)。
+
+| 项目 | 状态 | 说明 |
+| --- | --- | --- |
+| 拉丁、标点、货币、letterlike、终端区块 | 已完成 | 877 个码位、9 个区块，三档字重加一款 debug 字体 |
+| Block Elements `U+2580–259F` | 下一步 | 32 个码位——`█ ▓ ▒ ░` 与八分块，终端区块的最后一块；需要和制表符一样的格子锁定 |
+| 类压缩 kerning | 已完成 | 7501 个字对压缩进 GPOS 类表 |
+| 可变字体（`wght` 轴） | 下一步 | 需要两个控制点兼容的母版；偏移派生的轮廓不满足，所以三档以静态文件发布 |
+| 希腊文 / 西里尔 | 明确不做 | 那是改设计任务书，不是补覆盖率 |
+| CJK / 谚文 / Emoji | 明确不做 | 数万个字形 |
+
+<!-- status:end -->
 
 ## 安装与使用
 
@@ -52,7 +108,8 @@ sources/design-sheets/*.svg      原始设计样张（仅供参照，不参与�
 tools/import_sheet.py            样张 → 数据表
 tools/build_font.py              数据表 → TTF + WOFF2 + fonts/metrics.json
 tools/verify_font.py             结构 / 几何 / 字距校验
-tools/specimen.py                生成 docs/specimen.png 与 docs/specimen.html
+tools/specimen.py                生成矢量样张 docs/specimen.svg、活页面 docs/specimen.html、字重对照 docs/weights.svg
+tools/readme_status.py           把「字符集 / 字体文件用途 / 后续规划」三节写进 README（数字现场生成）
 tools/probe_browser.py           证明浏览器真的应用了 kerning
 tools/svgfont.py                 共享几何层：SVG 解析、矩阵、轮廓
 tools/coverage.py                按区块报告当前覆盖（字体里到底有什么）
