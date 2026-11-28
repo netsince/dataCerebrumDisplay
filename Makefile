@@ -33,6 +33,7 @@ specimen:
 	$(PY) tools/specimen.py
 	$(PY) tools/poster_build.py
 	$(PY) tools/poster_terminal.py
+	$(PY) tools/poster_swiss.py
 
 coverage:
 	$(PY) tools/coverage.py

@@ -237,7 +237,10 @@ advance 的卡尺，控制符画成带标记的方框。它存在的理由很简
 cap/x-height）在构建时从 `fonts/metrics.json` 读取，海报不会和字体脱节。
 
 `docs/poster-terminal.svg` 是第二张：横版「终端版」，边框、引导线、分隔线全部由字体自己的
-制表符拼成——它能对齐，靠的正是闸门 H。两张都随 `make specimen` 重出。
+制表符拼成——它能对齐，靠的正是闸门 H。
+
+`docs/poster-swiss.svg` 是第三张：白底黑字、12 栏网格、唯一一个红色强调的国际主义风格。
+三张都从 `fonts/metrics.json` 取数，随 `make specimen` 重出。
 
 ## 校验
 

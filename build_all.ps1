@@ -1,4 +1,4 @@
-﻿﻿#!/usr/bin/env pwsh
+﻿﻿﻿#!/usr/bin/env pwsh
 # build_all.ps1 — 从 sources/glyphs/*.svg 一条命令重跑全部产物，并且**必须**校验通过。
 #
 #   ./build_all.ps1                        # 用现有的数据表
@@ -121,6 +121,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "tools/poster_build.py 失败" }
     python tools\poster_terminal.py
     if ($LASTEXITCODE -ne 0) { throw "tools/poster_terminal.py 失败" }
+    python tools\poster_swiss.py
+    if ($LASTEXITCODE -ne 0) { throw "tools/poster_swiss.py 失败" }
     if ($LASTEXITCODE -ne 0) { throw "tools/specimen.py 失败" }
 
     Write-Host "`n完成。fonts/ 是字体，docs/ 是样张与校验证据。" -ForegroundColor Green

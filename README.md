@@ -295,7 +295,11 @@ file renders identically on a machine that has never seen the font. Numbers on i
 
 `docs/poster-terminal.svg` is the second piece: a landscape "terminal edition" whose
 frame, leaders and dividers are drawn with the font's own box-drawing characters —
-it only lines up because of gate H. Both regenerate with `make specimen`.
+it only lines up because of gate H.
+
+`docs/poster-swiss.svg` is the third: white paper, black type, a 12-column grid and a
+single red accent, in the International Typographic Style. All three are typeset from
+`fonts/metrics.json` and regenerate with `make specimen`.
 
 ## Verification
 
