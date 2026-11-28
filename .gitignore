@@ -9,6 +9,9 @@ venv/
 _probe/
 _patch_*.py
 
+# 临时调试图与脚本（从不在仓库里长期存在）
+_*
+
 # OS noise
 .DS_Store
 Thumbs.db
