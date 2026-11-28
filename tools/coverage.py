@@ -58,7 +58,7 @@ def show(chars):
     print("字体 : %s %s" % (font["family"], font["style"]))
     print("覆盖 : %d 个码位  U+%04X..U+%04X" % (len(cps), min(cps), max(cps)))
     print("字距 : %s / %s，kern %d 对"
-          % (font["spacing"], font["bearings"], len(m["kerning"]["pairs"])))
+          % (font["spacing"], font["bearings"], m["kerning"].get("pair_count", 0)))
     print()
 
     header = "%-24s %-14s %8s %8s %5s  %s" % ("区块", "范围", "已覆盖/已分配", "区块码位", "占比", "计划")

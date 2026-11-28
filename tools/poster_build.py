@@ -46,7 +46,7 @@ def covered(weight, s):
 
 
 m = json.loads((ROOT / "fonts" / "metrics.json").read_text(encoding="utf-8"))
-cov, kern = m["coverage"]["codepoints"], len(m["kerning"]["pairs"])
+cov, kern = m["coverage"]["codepoints"], m["kerning"].get("pair_count", 0)
 glyphs = len(P.load("regular")["order"]) - 1
 cap_em = m["font"]["cap_height"] / m["font"]["units_per_em"]
 x_em = m["font"]["x_height"] / m["font"]["units_per_em"]

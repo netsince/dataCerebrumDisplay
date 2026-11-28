@@ -10,7 +10,7 @@ C2 浏览器   : PASS  独立渲染器重叠率 最低 0.881 平均 0.981（粗�
 D 回归      : PASS  整串墨量 128121
 G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
-note: 没有 kern 表（--kern off 构建）
+E 字距      : PASS  7501 个 kern 对，1669 类对压缩（左 91 / 右 79 类）；HarfBuzz 实测最大偏差 10 单位（容差 15）；收紧后最小余隙 119.0 单位（下限 40）
 note: C1b/C2 参考图：basic-latin, currency-symbols, general-punctuation, latin-1-supplement, latin-extended-a, letterlike-symbols
 
 全部通过
@@ -27,7 +27,7 @@ C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
 D 回归      : PASS  整串墨量 187942
 G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
-note: 没有 kern 表（--kern off 构建）
+E 字距      : PASS  7173 个 kern 对，1688 类对压缩（左 90 / 右 77 类）；HarfBuzz 实测最大偏差 10 单位（容差 15）；收紧后最小余隙 111.0 单位（下限 40）
 note: C1b/C2 参考图：basic-latin, currency-symbols, general-punctuation, latin-1-supplement, latin-extended-a, letterlike-symbols
 note: B/C1/C1b 对照的是「bold 字重应有的几何」（母版偏移 +0.70）
 
@@ -45,7 +45,7 @@ C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
 D 回归      : PASS  整串墨量 95682
 G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
-note: 没有 kern 表（--kern off 构建）
+E 字距      : PASS  8049 个 kern 对，1575 类对压缩（左 80 / 右 72 类）；HarfBuzz 实测最大偏差 10 单位（容差 15）；收紧后最小余隙 121.1 单位（下限 40）
 note: C1b/C2 参考图：basic-latin, currency-symbols, general-punctuation, latin-1-supplement, latin-extended-a, letterlike-symbols
 note: B/C1/C1b 对照的是「thin 字重应有的几何」（母版偏移 -0.50）
 
@@ -62,7 +62,7 @@ C2 浏览器   : PASS  独立渲染器重叠率 最低 0.911 平均 0.977（粗�
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
 D 回归      : PASS  整串墨量 1237
 F 不可见    : PASS  38 个码位：可见方框，宽度按表
-note: 没有 kern 表（--kern off 构建）
+note: 没有 kerning（--kern off 或等宽模式）
 note: C1b/C2 参考图：gp-invisible
 
 全部通过

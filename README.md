@@ -136,8 +136,8 @@ sources/glyphs/extra.svg` copies the geometry verbatim into a data sheet.
 5. **Spacing** — per-side optical bearings measured from how much ink each edge
    carries (flat stem 80, round ≈ 68, diagonal ≈ 47), then kerning computed from
    the actual nearest-ink distance. See below.
-6. **Assemble** — `FontBuilder` writes `head/hhea/hmtx/maxp/cmap/name/OS-2/post/glyf`,
-   plus a legacy `kern` table *and* a `GPOS` `kern` feature.
+6. **Assemble** — `FontBuilder` writes `head/hhea/hmtx/maxp/cmap/name/OS-2/post/glyf`
+   plus a `GPOS` `kern` feature (class-based, see below).
 
 ## Spacing and kerning
 
@@ -159,11 +159,29 @@ inside words like `minimum`.
   Anything under 15 units — 1.5% of the em, imperceptible —
   is dropped. `HH`/`nn`/`oo` need nothing and get nothing. That keeps the table at
   a few thousand pairs instead of tens of thousands.
-- **Two tables**: legacy `kern` (old desktop software) and `GPOS` `kern` (modern
-  engines). Chromium ignores the legacy table, so both are written and checked for
-  equality; the legacy one is skipped automatically if the pairs would overflow its
-  16-bit length field (GPOS then carries all of them); `probe_browser.py` measures DOM width with and without kerning in Edge
-  to prove it lands.
+
+- **Class compression**: with all of Latin Extended-A in, the model produces ~7500
+  pairs, which is a lot of bytes for GPOS. Glyphs whose kern behaviour is identical
+  across every partner within a tolerance are merged into classes, and the class
+  value is the rounded mean of its members. Measured on the current binaries:
+
+  | tolerance | classes (L×R) | GPOS | font | max error | spill |
+  | --- | --- | --- | --- | --- | --- |
+  | 4 | 130 × 113 | 31 KB | 82 KB | 0 | 0 |
+  | 12 (default) | 91 × 79 | 16 KB | 67 KB | 10 units (1% em) | 0 |
+  | 16 | 49 × 45 | 6 KB | 57 KB | 15 units | 6208 pairs |
+  | pair by pair | — | 22 KB | 73 KB | 0 | 0 |
+
+  Tolerance 12 is the last setting with **zero spill** (no pair the model left alone
+  receives kerning); 16 halves the table again but hands ~9% of unmeasured pairs up
+  to 20 units, which is a design change rather than a compression. The build refuses
+  to ship anything whose worst error exceeds `KERN_CLASS_MAX_ERR`, and verification
+  re-derives the model from the same geometry and then *shapes the binary with
+  HarfBuzz* to confirm what the font actually applies.
+- **One table**: `GPOS` only. A legacy `kern` table is written for small pair sets
+  (old desktop software) and skipped once the pairs overflow its 16-bit length
+  field — always the case since Latin Extended-A. `probe_browser.py` measures DOM
+  width with and without kerning in Edge to prove the GPOS feature lands.
 
 Other spacing models are one flag away:
 

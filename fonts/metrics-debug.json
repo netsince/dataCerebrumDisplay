@@ -102,9 +102,17 @@
   },
   "kerning": {
     "enabled": false,
-    "note": "光学边距之上再加的关键字对（手工定值，按实测墨迹间隙校准）",
+    "note": "光学边距之上再加的关键字对：按实测墨迹间隙算出，cap 在 −60",
+    "mode": "classes",
+    "groups": 1,
+    "pair_count": 0,
     "legacy_kern_table": false,
-    "pairs": {}
+    "stats": {},
+    "classes": {
+      "values": {},
+      "left": {},
+      "right": {}
+    }
   },
   "glyphs": {
     "2000": {

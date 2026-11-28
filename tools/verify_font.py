@@ -694,35 +694,77 @@ def gpos_kern_pairs(font):
     return pairs, None
 
 
+def hb_width_fn(ttf_path):
+    """返回一个「把字符串排出来量总宽（字体单位）」的函数。"""
+    import uharfbuzz as hb
+
+    blob = hb.Blob.from_file_path(str(ttf_path))
+    face = hb.Face(blob)
+    font = hb.Font(face)
+
+    def width(text):
+        buf = hb.Buffer()
+        buf.add_str(text)
+        buf.guess_segment_properties()
+        hb.shape(font, buf, {"kern": True})
+        return sum(pos.x_advance for pos in buf.glyph_positions)
+
+    return width
+
+
 def check_kerning(metrics):
-    """E. 字距：kern 表与 GPOS 都合法、彼此一致，且收紧后不许粘住。"""
+    """E. 字距：复算几何模型，再用 HarfBuzz 量字体**实际**应用的字距。
+
+    三件事分开验：
+      1. 几何模型是现场用同一套代码复算的（不是读构建的声明）
+      2. 字体经真实整形引擎排出来的字距，与模型一致（容差随模式：逐字对=0，类压缩=上限）
+      3. 收紧之后不许粘住；不可排印的字符之间不许有字距
+
+    不再依赖传统 kern 表：Latin Extended-A 之后它已超过 16 位长度上限，产物只有 GPOS。
+    """
+    import build_font as B
+
+    km = metrics.get("kerning") or {}
+    if not km.get("enabled"):
+        notes.append("没有 kerning（--kern off 或等宽模式）")
+        return None
+
+    scale = metrics["font"]["design_scale"]
+    gmetrics = {int(k, 16): {"lsb": v["lsb"], "rsb": v["rsb"],
+                             "ink_width": v["ink_width"], "advance": v["advance"]}
+                for k, v in metrics["glyphs"].items()}
+    entries = sorted(source_entries().values(), key=lambda g: g.codepoint)
+    model = B.compute_kerning(entries, gmetrics, scale)
+
+    tol = 0 if km.get("mode") == "pairs" else B.KERN_CLASS_MAX_ERR
+    width = hb_width_fn(TTF)
     font = TTFont(str(TTF))
-    if "kern" not in font:
-        notes.append("没有 kern 表（--kern off 构建）")
-        font.close()
-        return None
-    pairs = font["kern"].kernTables[0].kernTable
-    order = set(font.getGlyphOrder())
-    missing = [k for k in pairs if k[0] not in order or k[1] not in order]
-    if missing:
-        fail("E: kern 表引用了不存在的字形 %s" % missing[:3])
-        font.close()
-        return None
-    bad = [(k, v) for k, v in pairs.items() if v > 0 or v < -100]
-    if bad:
-        fail("E: kern 值越界 %s" % bad[:3])
+    cmap, hmtx = font.getBestCmap(), font["hmtx"].metrics
 
-    gpos, why = gpos_kern_pairs(font)
-    if gpos is None:
-        fail("E: %s" % why)
-    elif set(gpos) != set(pairs) or any(gpos[k] != pairs[k] for k in pairs):
-        fail("E: kern 表与 GPOS 不一致（只kern %s / 只GPOS %s / 值不同 %s）"
-             % (list(set(pairs) - set(gpos))[:3], list(set(gpos) - set(pairs))[:3],
-                [(k, pairs[k], gpos[k]) for k in pairs if k in gpos and gpos[k] != pairs[k]][:3]))
+    worst_pair, worst_err = None, 0
+    for (left, right), want in model.items():
+        lname, rname = cmap.get(ord(left)), cmap.get(ord(right))
+        if not lname or not rname:
+            continue
+        got = width(left + right) - (hmtx[lname][0] + hmtx[rname][0])
+        err = abs(got - want)
+        if err > worst_err:
+            worst_pair, worst_err = (left, right, want, got), err
+    if worst_err > tol:
+        fail("E: %s%s 实测字距 %d，模型 %d（差 %d > 容差 %d）"
+             % (worst_pair[0], worst_pair[1], worst_pair[3], worst_pair[2],
+                worst_err, tol))
 
+    # 不可排印的字符之间不许有字距（符号区不该被字母类 kerning 波及）
+    symbols = [ch for ch in "€₹₽₿™℃℉§¶©®°±×÷" if ord(ch) in cmap]
+    cross = abs(width(symbols[0] + symbols[1]) -
+                (hmtx[cmap[ord(symbols[0])]][0] + hmtx[cmap[ord(symbols[1])]][0])) if len(symbols) >= 2 else 0
+    if cross:
+        fail("E: 符号对 %s%s 被加上了 %d 单位字距" % (symbols[0], symbols[1], cross))
+
+    # 收紧后不许粘住：用模型字对量最近墨距
     gs = font.getGlyphSet()
-    hmtx = font["hmtx"].metrics
-    used = {n for k in pairs for n in k}
+    used = {n for pair in model for n in (cmap.get(ord(pair[0])), cmap.get(ord(pair[1]))) if n}
     pts = {}
     for name in used:
         rec = RecordingPen()
@@ -730,39 +772,22 @@ def check_kerning(metrics):
         pts[name] = G.sample_outline(G.contours_from_recording(rec.value), step=4.0)
     trees = {n: cKDTree(p) for n, p in pts.items() if len(p)}
 
-    worst, worst_pair = float("inf"), None
-    for (left, right), value in pairs.items():
-        if left not in trees or right not in trees:
+    worst, worst_clear = float("inf"), None
+    for (left, right), value in model.items():
+        ln, rn = cmap.get(ord(left)), cmap.get(ord(right))
+        if ln not in trees or rn not in trees:
             continue
-        shift = np.array([hmtx[left][0] + value, 0.0])
-        d = float(trees[right].query(pts[left] - shift, k=1)[0].min())
+        d = float(trees[rn].query(pts[ln] - np.array([hmtx[ln][0] + value, 0.0]), k=1)[0].min())
         if d < worst:
-            worst, worst_pair = d, (left, right)
-
-    # --- 真实排版引擎有没有真的吃下这张表：用 HarfBuzz（Pillow 的 Raqm）排一串出来量宽度
-    shaped_err = None
-    if features.check("raqm"):
-        cmap = font.getBestCmap()
-        sample = "AVATAR WAVE To Yo AVA LT"
-        want = 0.0
-        for i, ch in enumerate(sample):
-            name = cmap.get(ord(ch))
-            want += hmtx[name][0]
-            if i + 1 < len(sample):
-                nxt = cmap.get(ord(sample[i + 1]))
-                want += pairs.get((name, nxt), 0)
-        pil = ImageFont.truetype(str(TTF), 100)
-        got = pil.getlength(sample) * (font["head"].unitsPerEm / 100.0)
-        shaped_err = abs(got - want)
-        if shaped_err > 20:
-            fail("E: HarfBuzz 排出的宽度 %.0f 与「advance+kern」预测 %.0f 不符" % (got, want))
-    else:
-        notes.append("Pillow 没有 Raqm，跳过「引擎是否应用 kern」这一项")
+            worst, worst_clear = d, (left, right)
     font.close()
     if worst < 40:
-        fail("E: %s%s 收紧后余隙只有 %.1f 单位" % (worst_pair[0], worst_pair[1], worst))
-    return {"pairs": len(pairs), "min_clearance": worst, "worst_pair": worst_pair,
-            "gpos": gpos is not None, "shaped_err": shaped_err}
+        fail("E: %s%s 收紧后余隙只有 %.1f 单位" % (worst_clear[0], worst_clear[1], worst))
+
+    return {"pairs": len(model), "mode": km.get("mode"), "tol": tol,
+            "hb_err": worst_err, "worst_pair": worst_pair,
+            "min_clearance": worst, "clear_pair": worst_clear,
+            "class_stats": km.get("stats")}
 
 
 def make_compare_sheet(rows, out_path, cols=4):
@@ -889,12 +914,14 @@ def main(argv=None):
                               "可见方框，宽度按表" if PROFILE == "debug"
                               else "无轮廓，宽度按表（零宽项 advance=0）"))
     if kern:
-        extra = ""
-        if kern.get("shaped_err") is not None:
-            extra = "，HarfBuzz 实测宽度偏差 %.0f 单位" % kern["shaped_err"]
+        st = kern.get("class_stats") or {}
+        how = ("%d 类对压缩（左 %d / 右 %d 类）" % (st["class_pairs"], st["left_classes"],
+                                                    st["right_classes"])
+               if st else "逐字对")
         print("E 字距      :", mark("E"),
-              " %d 个 kern 对（kern 与 GPOS 一致），收紧后最小余隙 %.1f 单位（下限 40）%s"
-              % (kern["pairs"], kern["min_clearance"], extra))
+              " %d 个 kern 对，%s；HarfBuzz 实测最大偏差 %.0f 单位（容差 %d）；"
+              "收紧后最小余隙 %.1f 单位（下限 40）"
+              % (kern["pairs"], how, kern["hb_err"], kern["tol"], kern["min_clearance"]))
     for n in notes:
         print("note:", n)
     if failures:

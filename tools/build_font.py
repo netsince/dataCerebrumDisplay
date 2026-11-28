@@ -309,6 +309,7 @@ def safe_weight_delta(entry, target, overrides=None):
 
 
 WEIGHT_NAME = "regular"
+_CLASS_LEFT, _CLASS_RIGHT, _CLASS_TABLE = {}, {}, {}
 
 
 def apply_weight(entries, weight):
@@ -348,6 +349,90 @@ def apply_weight(entries, weight):
         out.append(G.SheetGlyph(entry.codepoint, shapes, entry.placement, entry.sheet))
     return out, {"name": weight, "delta": target,
                  "bearing": spec["bearing"], "reduced": reduced}
+
+
+# 类压缩：容差 = 同一类内两个字形在任何字对上允许的最大差异（字体单位）
+KERN_CLASS_TOL = 12
+KERN_CLASS_MAX_ERR = 15      # 类表与几何模型的允许最大偏差；超了构建直接失败
+KERN_CLASS_MIN_MEMBERS = 1   # 类对至少要有几个已测字对（1 = 保留单字对，否则误差会到 60）
+
+
+def _cluster(vectors, tol):
+    """贪心聚类：把一个字形与"向量处处相差 ≤ tol"的代表归为一类。"""
+    idx = list(range(len(vectors)))
+    classes = []
+    while idx:
+        seed = vectors[idx[0]]
+        group = [j for j in idx
+                 if max(abs(a - b) for a, b in zip(seed, vectors[j])) <= tol]
+        classes.append(group)
+        taken = set(group)
+        idx = [j for j in idx if j not in taken]
+    return classes
+
+
+def kern_classes(pairs, tol=KERN_CLASS_TOL):
+    """{(左, 右): 值} → (左类, 右类, 类对值, 统计)。
+
+    返回的类映射是 {字符: 类号}，类对值 {(左类号, 右类号): 值}。
+    """
+    lefts = sorted({l for l, _ in pairs})
+    rights = sorted({r for _, r in pairs})
+    li = {c: i for i, c in enumerate(lefts)}
+    ri = {c: i for i, c in enumerate(rights)}
+    grid = [[0] * len(rights) for _ in lefts]
+    for (l, r), v in pairs.items():
+        grid[li[l]][ri[r]] = v
+
+    lclasses = _cluster(grid, tol)
+    columns = [[grid[i][j] for i in range(len(lefts))] for j in range(len(rights))]
+    rclasses = _cluster(columns, tol)
+    lc = {i: k for k, g in enumerate(lclasses) for i in g}
+    rc = {j: k for k, g in enumerate(rclasses) for j in g}
+
+    members = {}
+    for (l, r), v in pairs.items():
+        members.setdefault((lc[li[l]], rc[ri[r]]), []).append(v)
+
+    values = {}
+    for key, vs in members.items():
+        if len(vs) < KERN_CLASS_MIN_MEMBERS:
+            continue                       # 单个字对不足以代表整类
+        values[key] = otRound(sum(vs) / len(vs) / KERN_STEP) * KERN_STEP
+
+    # 校验 1：类表对已测字对的偏差
+    worst, errs = 0, []
+    for (l, r), v in pairs.items():
+        got = values.get((lc[li[l]], rc[ri[r]]), 0)
+        errs.append(abs(got - v))
+        worst = max(worst, abs(got - v))
+    # 校验 2：膨胀（本来不 kern 的字对会被类对波及），只记录不拦截
+    spill = strong = 0
+    for (cl, cr), v in values.items():
+        if not v:
+            continue
+        for i in lclasses[cl]:
+            for j in rclasses[cr]:
+                if grid[i][j] == 0:
+                    spill += 1
+                    if abs(v) >= 20:
+                        strong += 1
+
+    stats = {
+        "tol": tol,
+        "left_classes": len(lclasses),
+        "right_classes": len(rclasses),
+        "class_pairs": len(values),
+        "matrix": len(lclasses) * len(rclasses),
+        "pairs": len(pairs),
+        "max_error": worst,
+        "mean_error": (sum(errs) / len(errs)) if errs else 0.0,
+        "spill_pairs": spill,
+        "spill_strong": strong,
+    }
+    left_of = {c: lc[li[c]] for c in lefts}
+    right_of = {c: rc[ri[c]] for c in rights}
+    return left_of, right_of, values, stats
 
 
 def compute_kerning(entries, metrics, scale):
@@ -409,6 +494,48 @@ def add_gpos_kerning(font, kern_chars):
     lines = ["languagesystem DFLT dflt;", "", "feature kern {"]
     for (left, right), value in sorted(kern_chars.items()):
         lines.append("    pos %s %s %d;" % (glyph_name(ord(left)), glyph_name(ord(right)), value))
+    lines.append("} kern;")
+    addOpenTypeFeaturesFromString(font, "\n".join(lines))
+
+
+def add_gpos_kerning_classes(font, left_of, right_of, values, groups=8):
+    """类对写进 GPOS 的 kern 特性。
+
+    PairPos format 2 存的是 class1Count × class2Count 的**密集矩阵**。一次性发射
+    91×79 格会有大量零格，所以按左类分组、每组一个 lookup：每个 lookup 的 classDef
+    只覆盖它真正用到的右类，密集矩阵因此是"按需"的。
+    """
+    from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+
+    left_classes = sorted(set(left_of.values()))
+    right_classes = sorted(set(right_of.values()))
+
+    lines = []
+    for cl in left_classes:
+        members = [glyph_name(ord(ch)) for ch in sorted(left_of) if left_of[ch] == cl]
+        if members:
+            lines.append("@LC%d = [%s];" % (cl, " ".join(members)))
+    for cr in right_classes:
+        members = [glyph_name(ord(ch)) for ch in sorted(right_of) if right_of[ch] == cr]
+        if members:
+            lines.append("@RC%d = [%s];" % (cr, " ".join(members)))
+
+    by_left = {}
+    for (cl, cr), v in sorted(values.items()):
+        if v:
+            by_left.setdefault(cl, []).append((cr, v))
+
+    lines.append("languagesystem DFLT dflt;")
+    lines.append("feature kern {")
+    keys = sorted(by_left)
+    chunk = max(1, (len(keys) + groups - 1) // max(groups, 1))
+    for gi in range(0, len(keys), chunk):
+        lookup = "kern_%d" % (gi // chunk)
+        lines.append("  lookup %s {" % lookup)
+        for cl in keys[gi:gi + chunk]:
+            for cr, v in by_left[cl]:
+                lines.append("    pos @LC%d @RC%d %d;" % (cl, cr, v))
+        lines.append("  } %s;" % lookup)
     lines.append("} kern;")
     addOpenTypeFeaturesFromString(font, "\n".join(lines))
 
@@ -590,6 +717,31 @@ def save_replacing(fb, path):
         print(f"note: {aside.name} 仍被占用，稍后可手动删除")
 
 
+
+def kerning_manifest(pairs, mode, groups, stats, legacy_kern):
+    """kerning 记录：类模式存类表（小），逐字对模式存全部字对（大，做 A/B 用）。
+
+    校验不依赖这份数据来复算模型——它用同一份几何重新算一遍，再拿 HarfBuzz 实测字体，
+    所以这里存的是"构建声明"，不是"校验依据"。
+    """
+    out = {
+        "enabled": bool(pairs),
+        "note": "光学边距之上再加的关键字对：按实测墨迹间隙算出，cap 在 −60",
+        "mode": mode,
+        "groups": groups,
+        "pair_count": len(pairs),
+        "legacy_kern_table": legacy_kern,
+    }
+    if mode == "classes":
+        out["stats"] = stats
+        out["classes"] = {"values": {"%d,%d" % key: v for key, v in sorted(_CLASS_TABLE.items())},
+                          "left": {"%04X" % ord(ch): cl for ch, cl in sorted(_CLASS_LEFT.items())},
+                          "right": {"%04X" % ord(ch): cr for ch, cr in sorted(_CLASS_RIGHT.items())}}
+    else:
+        out["pairs"] = {"%s%s" % (l, r): v for (l, r), v in pairs.items()}
+    return out
+
+
 def repo_path(path, root):
     """Manifest 里只记仓库内的相对路径（正斜杠），否则换台机器构建结果就不一致。"""
     path, root = Path(path), Path(root)
@@ -623,6 +775,12 @@ def main(argv=None):
     ap.add_argument("--mono-cell", type=int, default=MONO_CELL, help="等宽模式的字格宽度")
     ap.add_argument("--kern", choices=("on", "off"), default="on",
                     help="比例模式下是否加关键字对 kerning")
+    ap.add_argument("--kern-mode", choices=("classes", "pairs"), default="classes",
+                    help="classes=按类压缩写 GPOS（默认）；pairs=逐字对（体积大，做 A/B 用）")
+    ap.add_argument("--kern-tol", type=int, default=KERN_CLASS_TOL,
+                    help="类内允许的最大差异（字体单位）；越小越准、表越大")
+    ap.add_argument("--kern-groups", type=int, default=1,
+                    help="类表分成几个 lookup（实测分组反而更大：classDef 按 lookup 重复；默认 1）")
     ap.add_argument("--space", type=int, default=SPACE_ADVANCE)
     ap.add_argument("--license-file", default=str(root / "LICENSE"),
                     help="许可证全文（写进 name ID 13）")
@@ -887,12 +1045,29 @@ def main(argv=None):
 
     kern_chars = {}
     legacy_kern = False
+    kern_stats = {}
     if args.kern == "on" and args.spacing == "proportional":
         kern_chars = compute_kerning(entries, metrics, scale)
+        if args.kern_mode == "classes":
+            left_of, right_of, class_values, kern_stats = kern_classes(kern_chars, args.kern_tol)
+            if kern_stats["max_error"] > KERN_CLASS_MAX_ERR:
+                raise SystemExit("类压缩误差 %d 单位超过上限 %d：调小 --kern-tol 或检查模型"
+                                 % (kern_stats["max_error"], KERN_CLASS_MAX_ERR))
+            global _CLASS_LEFT, _CLASS_RIGHT, _CLASS_TABLE
+            _CLASS_LEFT, _CLASS_RIGHT, _CLASS_TABLE = left_of, right_of, class_values
+            add_gpos_kerning_classes(fb.font, left_of, right_of, class_values, args.kern_groups)
+            print("kerning    : %d 字对 → %d 类对（左 %d / 右 %d 类，%d 个 lookup），"
+                  "最大误差 %d 平均 %.1f，膨胀 %d"
+                  % (kern_stats["pairs"], kern_stats["class_pairs"],
+                     kern_stats["left_classes"], kern_stats["right_classes"],
+                     args.kern_groups, kern_stats["max_error"], kern_stats["mean_error"],
+                     kern_stats["spill_pairs"]))
+        else:
+            add_gpos_kerning(fb.font, kern_chars)
+            print("kerning    : %d 字对（逐字对模式）" % len(kern_chars))
+        fb.font["OS/2"].usMaxContext = 2
         kern_by_name = {(glyph_name(ord(l)), glyph_name(ord(r))): v
                         for (l, r), v in kern_chars.items()}
-        add_gpos_kerning(fb.font, kern_chars)
-        fb.font["OS/2"].usMaxContext = 2
         # 传统 kern 表可选：装不下就只留 GPOS（现代引擎都读 GPOS）
         budget = len(kern_by_name) * 12 + 1024
         if budget <= LEGACY_KERN_BUDGET:
@@ -960,12 +1135,8 @@ def main(argv=None):
             "ttf_bytes": ttf_path.stat().st_size,
             "woff2_bytes": woff2_path.stat().st_size,
         },
-        "kerning": {
-            "enabled": bool(kern_chars),
-            "note": "光学边距之上再加的关键字对（手工定值，按实测墨迹间隙校准）",
-            "legacy_kern_table": legacy_kern,
-            "pairs": {"%s%s" % (l, r): v for (l, r), v in kern_chars.items()},
-        },
+        "kerning": kerning_manifest(kern_chars, args.kern_mode, args.kern_groups,
+                                    kern_stats, legacy_kern),
         "glyphs": {
             "%04X" % cp: {"char": chr(cp), "advance": m["advance"], "ink_width": m["ink_width"],
                           "lsb": m["lsb"], "rsb": m["rsb"],
@@ -988,7 +1159,7 @@ def main(argv=None):
 
     print(f"cap height : {otRound(cap_height)}   x-height: {otRound(x_height)}")
     print(f"asc/desc   : {ASCENDER}/-{DESCENDER}   ink: {ascender_ink:.0f}/{descender_ink:.0f}")
-    print(f"kerning    : {len(kern_chars)} 个字对" if kern_chars else "kerning    : 关闭")
+    # kerning 的明细已经在发射那一步打印过（字对 → 类对），这里不再重复
     print(f"wrote      : {ttf_path}  ({ttf_path.stat().st_size:,} B)")
     print(f"             {woff2_path}  ({woff2_path.stat().st_size:,} B)")
     print(f"             {metrics_path}")

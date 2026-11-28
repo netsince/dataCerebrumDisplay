@@ -174,7 +174,7 @@ def build_png(m):
     stats = (f"UPM {f['units_per_em']}   cap {f['cap_height']}   x-height {f['x_height']}   "
              f"ascender {f['ascender']}   descender {f['descender']}")
     spacing = (f"spacing {f['spacing']}/{f['bearings']}   base bearing {f['side_bearing']}   "
-               f"space {f['space_advance']}   kern pairs {len(m['kerning']['pairs'])}")
+               f"space {f['space_advance']}   kern pairs {m['kerning'].get('pair_count', 0)}")
     d.text((64, y), stats, font=meta, fill=DIM)
     d.text((64, y + 24), spacing, font=meta, fill=DIM)
     note = "built from sources/glyphs by build_font.py"
@@ -260,7 +260,7 @@ dozen liquor jugs.</div>
 <p class="meta">units/em {f['units_per_em']} · cap {f['cap_height']} · x-height {f['x_height']} ·
  ascender {f['ascender']} · descender {f['descender']} ·
  spacing {f['spacing']}/{f['bearings']} · base bearing {f['side_bearing']} ·
- space {f['space_advance']} · kern pairs {len(m['kerning']['pairs'])} ·
+ space {f['space_advance']} · kern pairs {m['kerning'].get('pair_count', 0)} ·
  quadratic error ≤ {f['quad_error']}</p>
 <table><tbody>
 {''.join(rows)}
