@@ -43,7 +43,14 @@ jobs:
           done
 
       - name: Package the release
-        run: python tools/make_dist.py --version "${GITHUB_REF_NAME#v}"
+        # notes 也由工具落盘（UTF-8/LF）：shell 重定向在 PowerShell 下会写成 UTF-16，
+        # gh 按 UTF-8 读，release 正文会变成乱码
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [ -z "$tag" ] || [ "$tag" = "main" ]; then
+            tag="${{ github.event.inputs.tag }}"
+          fi
+          python tools/make_dist.py --version "${tag#v}" --notes-out dist/notes.md
 
       - name: Upload the zip as a workflow artifact
         uses: actions/upload-artifact@v4
@@ -59,8 +66,13 @@ jobs:
           if [ -z "$tag" ] || [ "$tag" = "main" ]; then
             tag="${{ github.event.inputs.tag }}"
           fi
-          notes="$(python tools/make_dist.py --print-notes --version "${tag#v}")"
-          gh release create "$tag" dist/*.zip \
-            --title "dataCerebrum Display ${tag#v}" \
-            --notes "$notes" \
-            --verify-tag
+          # 幂等：release 可能已经手工建过、或 workflow 重跑过，此时只更新资产
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag already exists - uploading assets instead"
+            gh release upload "$tag" dist/*.zip --clobber
+          else
+            gh release create "$tag" dist/*.zip \
+              --title "dataCerebrum Display ${tag#v}" \
+              --notes-file dist/notes.md \
+              --verify-tag
+          fi
