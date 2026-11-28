@@ -2,9 +2,19 @@
   "generated_by": "dc-display-font/tools/build_font.py",
   "sources": [
     {
+      "path": "sources/glyphs/arrows.svg",
+      "glyphs": 112,
+      "sha256": "da9f74453c287302e85a3feeec862a8655450ed8c7c7d97440d9a8904c462db0"
+    },
+    {
       "path": "sources/glyphs/basic-latin.svg",
       "glyphs": 94,
       "sha256": "6ea835050247ba15bf2dd393e9fdef2db1077cdce9bfc4c49ced1145b612fd0b"
+    },
+    {
+      "path": "sources/glyphs/box-drawing.svg",
+      "glyphs": 128,
+      "sha256": "0711b695f7035e76f02c03c53871d37ff9a4aeae9cc4eb8db0f2d1000a29cbbe"
     },
     {
       "path": "sources/glyphs/currency-symbols.svg",
@@ -15,6 +25,11 @@
       "path": "sources/glyphs/general-punctuation.svg",
       "glyphs": 71,
       "sha256": "40de18e763c0ed7e4626cd140b474dd484db4689312d0b72017950672604cceb"
+    },
+    {
+      "path": "sources/glyphs/geometric-shapes.svg",
+      "glyphs": 96,
+      "sha256": "78fc830d09084010b938b1fca922d48ad47d3e35d4a99fc10814ac6e029c274f"
     },
     {
       "path": "sources/glyphs/latin-1-supplement.svg",
@@ -33,9 +48,9 @@
     }
   ],
   "coverage": {
-    "codepoints": 541,
+    "codepoints": 877,
     "first": 32,
-    "last": 8527
+    "last": 9727
   },
   "aliases": {
     "00A0": {
@@ -128,13 +143,13 @@
     "mono_cell": null,
     "space_advance": 300,
     "quad_error": 0.6,
-    "glyph_count": 517,
+    "glyph_count": 853,
     "codepoint_range": [
       32,
-      8527
+      9727
     ],
-    "ttf_bytes": 62624,
-    "woff2_bytes": 18716
+    "ttf_bytes": 87460,
+    "woff2_bytes": 25588
   },
   "kerning": {
     "enabled": true,
@@ -12771,6 +12786,7062 @@
       ],
       "contours": 4,
       "name": "uni214F"
+    },
+    "2190": {
+      "char": "←",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "arrowleft"
+    },
+    "2191": {
+      "char": "↑",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "arrowup"
+    },
+    "2192": {
+      "char": "→",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "arrowright"
+    },
+    "2193": {
+      "char": "↓",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "arrowdown"
+    },
+    "2194": {
+      "char": "↔",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "arrowboth"
+    },
+    "2195": {
+      "char": "↕",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "arrowupdn"
+    },
+    "2196": {
+      "char": "↖",
+      "advance": 640,
+      "ink_width": 446,
+      "lsb": 104,
+      "rsb": 90,
+      "design_bbox": [
+        5.2,
+        13.2,
+        27.5,
+        35.5
+      ],
+      "box_font": [
+        104,
+        90,
+        550,
+        536
+      ],
+      "contours": 1,
+      "name": "uni2196"
+    },
+    "2197": {
+      "char": "↗",
+      "advance": 640,
+      "ink_width": 446,
+      "lsb": 90,
+      "rsb": 104,
+      "design_bbox": [
+        4.5,
+        13.2,
+        26.8,
+        35.5
+      ],
+      "box_font": [
+        90,
+        90,
+        536,
+        536
+      ],
+      "contours": 1,
+      "name": "uni2197"
+    },
+    "2198": {
+      "char": "↘",
+      "advance": 640,
+      "ink_width": 446,
+      "lsb": 90,
+      "rsb": 104,
+      "design_bbox": [
+        4.5,
+        12.5,
+        26.8,
+        34.8
+      ],
+      "box_font": [
+        90,
+        104,
+        536,
+        550
+      ],
+      "contours": 1,
+      "name": "uni2198"
+    },
+    "2199": {
+      "char": "↙",
+      "advance": 640,
+      "ink_width": 446,
+      "lsb": 104,
+      "rsb": 90,
+      "design_bbox": [
+        5.2,
+        12.5,
+        27.5,
+        34.8
+      ],
+      "box_font": [
+        104,
+        104,
+        550,
+        550
+      ],
+      "contours": 1,
+      "name": "uni2199"
+    },
+    "219A": {
+      "char": "↚",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni219A"
+    },
+    "219B": {
+      "char": "↛",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni219B"
+    },
+    "219C": {
+      "char": "↜",
+      "advance": 640,
+      "ink_width": 617,
+      "lsb": 20,
+      "rsb": 3,
+      "design_bbox": [
+        1.0,
+        15.5,
+        31.862,
+        32.5
+      ],
+      "box_font": [
+        20,
+        150,
+        637,
+        490
+      ],
+      "contours": 1,
+      "name": "uni219C"
+    },
+    "219D": {
+      "char": "↝",
+      "advance": 640,
+      "ink_width": 617,
+      "lsb": 3,
+      "rsb": 20,
+      "design_bbox": [
+        0.138,
+        15.5,
+        31.0,
+        32.5
+      ],
+      "box_font": [
+        3,
+        150,
+        620,
+        490
+      ],
+      "contours": 1,
+      "name": "uni219D"
+    },
+    "219E": {
+      "char": "↞",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni219E"
+    },
+    "219F": {
+      "char": "↟",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "uni219F"
+    },
+    "21A0": {
+      "char": "↠",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21A0"
+    },
+    "21A1": {
+      "char": "↡",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21A1"
+    },
+    "21A2": {
+      "char": "↢",
+      "advance": 640,
+      "ink_width": 636,
+      "lsb": 20,
+      "rsb": -16,
+      "design_bbox": [
+        1.0,
+        14.5,
+        32.8,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        656,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21A2"
+    },
+    "21A3": {
+      "char": "↣",
+      "advance": 640,
+      "ink_width": 636,
+      "lsb": -16,
+      "rsb": 20,
+      "design_bbox": [
+        -0.8,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        -16,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21A3"
+    },
+    "21A4": {
+      "char": "↤",
+      "advance": 640,
+      "ink_width": 606,
+      "lsb": 20,
+      "rsb": 14,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.3,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        626,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21A4"
+    },
+    "21A5": {
+      "char": "↥",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.3
+      ],
+      "box_font": [
+        130,
+        14,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21A5"
+    },
+    "21A6": {
+      "char": "↦",
+      "advance": 640,
+      "ink_width": 606,
+      "lsb": 14,
+      "rsb": 20,
+      "design_bbox": [
+        0.7,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        14,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21A6"
+    },
+    "21A7": {
+      "char": "↧",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        8.7,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        626
+      ],
+      "contours": 1,
+      "name": "uni21A7"
+    },
+    "21A8": {
+      "char": "↨",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.3
+      ],
+      "box_font": [
+        130,
+        14,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "arrowupdnbse"
+    },
+    "21A9": {
+      "char": "↩",
+      "advance": 640,
+      "ink_width": 608,
+      "lsb": 20,
+      "rsb": 12,
+      "design_bbox": [
+        1.0,
+        14.6,
+        31.4,
+        34.5
+      ],
+      "box_font": [
+        20,
+        110,
+        628,
+        508
+      ],
+      "contours": 1,
+      "name": "uni21A9"
+    },
+    "21AA": {
+      "char": "↪",
+      "advance": 640,
+      "ink_width": 608,
+      "lsb": 12,
+      "rsb": 20,
+      "design_bbox": [
+        0.6,
+        14.6,
+        31.0,
+        34.5
+      ],
+      "box_font": [
+        12,
+        110,
+        620,
+        508
+      ],
+      "contours": 1,
+      "name": "uni21AA"
+    },
+    "21AB": {
+      "char": "↫",
+      "advance": 640,
+      "ink_width": 616,
+      "lsb": 20,
+      "rsb": 4,
+      "design_bbox": [
+        1.0,
+        16.5,
+        31.8,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        636,
+        470
+      ],
+      "contours": 2,
+      "name": "uni21AB"
+    },
+    "21AC": {
+      "char": "↬",
+      "advance": 640,
+      "ink_width": 616,
+      "lsb": 4,
+      "rsb": 20,
+      "design_bbox": [
+        0.2,
+        14.663,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        4,
+        130,
+        620,
+        507
+      ],
+      "contours": 3,
+      "name": "uni21AC"
+    },
+    "21AD": {
+      "char": "↭",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        16.5,
+        31.0,
+        31.5
+      ],
+      "box_font": [
+        20,
+        170,
+        620,
+        470
+      ],
+      "contours": 1,
+      "name": "uni21AD"
+    },
+    "21AE": {
+      "char": "↮",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21AE"
+    },
+    "21AF": {
+      "char": "↯",
+      "advance": 640,
+      "ink_width": 324,
+      "lsb": 136,
+      "rsb": 180,
+      "design_bbox": [
+        6.8,
+        8.0,
+        23.0,
+        39.5
+      ],
+      "box_font": [
+        136,
+        10,
+        460,
+        640
+      ],
+      "contours": 1,
+      "name": "uni21AF"
+    },
+    "21B0": {
+      "char": "↰",
+      "advance": 640,
+      "ink_width": 340,
+      "lsb": 140,
+      "rsb": 160,
+      "design_bbox": [
+        7.0,
+        6.5,
+        24.0,
+        39.0
+      ],
+      "box_font": [
+        140,
+        20,
+        480,
+        670
+      ],
+      "contours": 1,
+      "name": "uni21B0"
+    },
+    "21B1": {
+      "char": "↱",
+      "advance": 640,
+      "ink_width": 340,
+      "lsb": 160,
+      "rsb": 140,
+      "design_bbox": [
+        8.0,
+        6.5,
+        25.0,
+        39.0
+      ],
+      "box_font": [
+        160,
+        20,
+        500,
+        670
+      ],
+      "contours": 1,
+      "name": "uni21B1"
+    },
+    "21B2": {
+      "char": "↲",
+      "advance": 640,
+      "ink_width": 340,
+      "lsb": 140,
+      "rsb": 160,
+      "design_bbox": [
+        7.0,
+        9.0,
+        24.0,
+        41.5
+      ],
+      "box_font": [
+        140,
+        -30,
+        480,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21B2"
+    },
+    "21B3": {
+      "char": "↳",
+      "advance": 640,
+      "ink_width": 340,
+      "lsb": 160,
+      "rsb": 140,
+      "design_bbox": [
+        8.0,
+        9.0,
+        25.0,
+        41.5
+      ],
+      "box_font": [
+        160,
+        -30,
+        500,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21B3"
+    },
+    "21B4": {
+      "char": "↴",
+      "advance": 640,
+      "ink_width": 550,
+      "lsb": 60,
+      "rsb": 30,
+      "design_bbox": [
+        3.0,
+        11.0,
+        30.5,
+        39.0
+      ],
+      "box_font": [
+        60,
+        20,
+        610,
+        580
+      ],
+      "contours": 1,
+      "name": "uni21B4"
+    },
+    "21B5": {
+      "char": "↵",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        10.0,
+        28.0,
+        39.5
+      ],
+      "box_font": [
+        80,
+        10,
+        560,
+        600
+      ],
+      "contours": 1,
+      "name": "carriagereturn"
+    },
+    "21B6": {
+      "char": "↶",
+      "advance": 640,
+      "ink_width": 588,
+      "lsb": 0,
+      "rsb": 52,
+      "design_bbox": [
+        0.0,
+        14.885,
+        29.4,
+        29.5
+      ],
+      "box_font": [
+        0,
+        210,
+        588,
+        502
+      ],
+      "contours": 1,
+      "name": "uni21B6"
+    },
+    "21B7": {
+      "char": "↷",
+      "advance": 640,
+      "ink_width": 588,
+      "lsb": 52,
+      "rsb": 0,
+      "design_bbox": [
+        2.6,
+        14.885,
+        32.0,
+        29.5
+      ],
+      "box_font": [
+        52,
+        210,
+        640,
+        502
+      ],
+      "contours": 1,
+      "name": "uni21B7"
+    },
+    "21B8": {
+      "char": "↸",
+      "advance": 640,
+      "ink_width": 520,
+      "lsb": 40,
+      "rsb": 80,
+      "design_bbox": [
+        2.0,
+        9.5,
+        28.0,
+        36.5
+      ],
+      "box_font": [
+        40,
+        70,
+        560,
+        610
+      ],
+      "contours": 2,
+      "name": "uni21B8"
+    },
+    "21B9": {
+      "char": "↹",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.5,
+        32.0,
+        37.5
+      ],
+      "box_font": [
+        0,
+        50,
+        640,
+        590
+      ],
+      "contours": 4,
+      "name": "uni21B9"
+    },
+    "21BA": {
+      "char": "↺",
+      "advance": 640,
+      "ink_width": 503,
+      "lsb": 80,
+      "rsb": 57,
+      "design_bbox": [
+        4.0,
+        11.149,
+        29.175,
+        36.978
+      ],
+      "box_font": [
+        80,
+        60,
+        583,
+        577
+      ],
+      "contours": 1,
+      "name": "uni21BA"
+    },
+    "21BB": {
+      "char": "↻",
+      "advance": 640,
+      "ink_width": 503,
+      "lsb": 57,
+      "rsb": 80,
+      "design_bbox": [
+        2.825,
+        11.149,
+        28.0,
+        36.978
+      ],
+      "box_font": [
+        57,
+        60,
+        560,
+        577
+      ],
+      "contours": 1,
+      "name": "uni21BB"
+    },
+    "21BC": {
+      "char": "↼",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        22.6,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        348
+      ],
+      "contours": 1,
+      "name": "uni21BC"
+    },
+    "21BD": {
+      "char": "↽",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        25.4
+      ],
+      "box_font": [
+        20,
+        292,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21BD"
+    },
+    "21BE": {
+      "char": "↾",
+      "advance": 640,
+      "ink_width": 218,
+      "lsb": 292,
+      "rsb": 130,
+      "design_bbox": [
+        14.6,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        292,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21BE"
+    },
+    "21BF": {
+      "char": "↿",
+      "advance": 640,
+      "ink_width": 218,
+      "lsb": 130,
+      "rsb": 292,
+      "design_bbox": [
+        6.5,
+        9.0,
+        17.4,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        348,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21BF"
+    },
+    "21C0": {
+      "char": "⇀",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        25.4
+      ],
+      "box_font": [
+        20,
+        292,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21C0"
+    },
+    "21C1": {
+      "char": "⇁",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        22.6,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        348
+      ],
+      "contours": 1,
+      "name": "uni21C1"
+    },
+    "21C2": {
+      "char": "⇂",
+      "advance": 640,
+      "ink_width": 218,
+      "lsb": 292,
+      "rsb": 130,
+      "design_bbox": [
+        14.6,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        292,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21C2"
+    },
+    "21C3": {
+      "char": "⇃",
+      "advance": 640,
+      "ink_width": 218,
+      "lsb": 130,
+      "rsb": 292,
+      "design_bbox": [
+        6.5,
+        9.0,
+        17.4,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        348,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21C3"
+    },
+    "21C4": {
+      "char": "⇄",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        9.5,
+        31.0,
+        38.5
+      ],
+      "box_font": [
+        20,
+        30,
+        620,
+        610
+      ],
+      "contours": 2,
+      "name": "uni21C4"
+    },
+    "21C5": {
+      "char": "⇅",
+      "advance": 640,
+      "ink_width": 580,
+      "lsb": 30,
+      "rsb": 30,
+      "design_bbox": [
+        1.5,
+        9.0,
+        30.5,
+        39.0
+      ],
+      "box_font": [
+        30,
+        20,
+        610,
+        620
+      ],
+      "contours": 2,
+      "name": "uni21C5"
+    },
+    "21C6": {
+      "char": "⇆",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        9.5,
+        31.0,
+        38.5
+      ],
+      "box_font": [
+        20,
+        30,
+        620,
+        610
+      ],
+      "contours": 2,
+      "name": "uni21C6"
+    },
+    "21C7": {
+      "char": "⇇",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        9.5,
+        31.0,
+        38.5
+      ],
+      "box_font": [
+        20,
+        30,
+        620,
+        610
+      ],
+      "contours": 1,
+      "name": "uni21C7"
+    },
+    "21C8": {
+      "char": "⇈",
+      "advance": 640,
+      "ink_width": 580,
+      "lsb": 30,
+      "rsb": 30,
+      "design_bbox": [
+        1.5,
+        9.0,
+        30.5,
+        39.0
+      ],
+      "box_font": [
+        30,
+        20,
+        610,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21C8"
+    },
+    "21C9": {
+      "char": "⇉",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        9.5,
+        31.0,
+        38.5
+      ],
+      "box_font": [
+        20,
+        30,
+        620,
+        610
+      ],
+      "contours": 1,
+      "name": "uni21C9"
+    },
+    "21CA": {
+      "char": "⇊",
+      "advance": 640,
+      "ink_width": 580,
+      "lsb": 30,
+      "rsb": 30,
+      "design_bbox": [
+        1.5,
+        9.0,
+        30.5,
+        39.0
+      ],
+      "box_font": [
+        30,
+        20,
+        610,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21CA"
+    },
+    "21CB": {
+      "char": "⇋",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        8.5,
+        31.0,
+        39.5
+      ],
+      "box_font": [
+        20,
+        10,
+        620,
+        630
+      ],
+      "contours": 2,
+      "name": "uni21CB"
+    },
+    "21CC": {
+      "char": "⇌",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        8.5,
+        31.0,
+        39.5
+      ],
+      "box_font": [
+        20,
+        10,
+        620,
+        630
+      ],
+      "contours": 2,
+      "name": "uni21CC"
+    },
+    "21CD": {
+      "char": "⇍",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 2,
+      "name": "uni21CD"
+    },
+    "21CE": {
+      "char": "⇎",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 3,
+      "name": "uni21CE"
+    },
+    "21CF": {
+      "char": "⇏",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 2,
+      "name": "uni21CF"
+    },
+    "21D0": {
+      "char": "⇐",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 1,
+      "name": "arrowdblleft"
+    },
+    "21D1": {
+      "char": "⇑",
+      "advance": 640,
+      "ink_width": 460,
+      "lsb": 90,
+      "rsb": 90,
+      "design_bbox": [
+        4.5,
+        9.0,
+        27.5,
+        39.0
+      ],
+      "box_font": [
+        90,
+        20,
+        550,
+        620
+      ],
+      "contours": 1,
+      "name": "arrowdblup"
+    },
+    "21D2": {
+      "char": "⇒",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 1,
+      "name": "arrowdblright"
+    },
+    "21D3": {
+      "char": "⇓",
+      "advance": 640,
+      "ink_width": 460,
+      "lsb": 90,
+      "rsb": 90,
+      "design_bbox": [
+        4.5,
+        9.0,
+        27.5,
+        39.0
+      ],
+      "box_font": [
+        90,
+        20,
+        550,
+        620
+      ],
+      "contours": 1,
+      "name": "arrowdbldown"
+    },
+    "21D4": {
+      "char": "⇔",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 2,
+      "name": "arrowdblboth"
+    },
+    "21D5": {
+      "char": "⇕",
+      "advance": 640,
+      "ink_width": 460,
+      "lsb": 90,
+      "rsb": 90,
+      "design_bbox": [
+        4.5,
+        9.0,
+        27.5,
+        39.0
+      ],
+      "box_font": [
+        90,
+        20,
+        550,
+        620
+      ],
+      "contours": 2,
+      "name": "uni21D5"
+    },
+    "21D6": {
+      "char": "⇖",
+      "advance": 640,
+      "ink_width": 458,
+      "lsb": 78,
+      "rsb": 104,
+      "design_bbox": [
+        3.9,
+        13.5,
+        26.8,
+        36.4
+      ],
+      "box_font": [
+        78,
+        72,
+        536,
+        530
+      ],
+      "contours": 1,
+      "name": "uni21D6"
+    },
+    "21D7": {
+      "char": "⇗",
+      "advance": 640,
+      "ink_width": 458,
+      "lsb": 104,
+      "rsb": 78,
+      "design_bbox": [
+        5.2,
+        13.5,
+        28.1,
+        36.4
+      ],
+      "box_font": [
+        104,
+        72,
+        562,
+        530
+      ],
+      "contours": 1,
+      "name": "uni21D7"
+    },
+    "21D8": {
+      "char": "⇘",
+      "advance": 640,
+      "ink_width": 458,
+      "lsb": 104,
+      "rsb": 78,
+      "design_bbox": [
+        5.2,
+        11.6,
+        28.1,
+        34.5
+      ],
+      "box_font": [
+        104,
+        110,
+        562,
+        568
+      ],
+      "contours": 1,
+      "name": "uni21D8"
+    },
+    "21D9": {
+      "char": "⇙",
+      "advance": 640,
+      "ink_width": 458,
+      "lsb": 78,
+      "rsb": 104,
+      "design_bbox": [
+        3.9,
+        11.6,
+        26.8,
+        34.5
+      ],
+      "box_font": [
+        78,
+        110,
+        536,
+        568
+      ],
+      "contours": 1,
+      "name": "uni21D9"
+    },
+    "21DA": {
+      "char": "⇚",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 2,
+      "name": "uni21DA"
+    },
+    "21DB": {
+      "char": "⇛",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.5,
+        31.0,
+        35.5
+      ],
+      "box_font": [
+        20,
+        90,
+        620,
+        550
+      ],
+      "contours": 2,
+      "name": "uni21DB"
+    },
+    "21DC": {
+      "char": "⇜",
+      "advance": 640,
+      "ink_width": 595,
+      "lsb": 20,
+      "rsb": 25,
+      "design_bbox": [
+        1.0,
+        16.5,
+        30.772,
+        31.5
+      ],
+      "box_font": [
+        20,
+        170,
+        615,
+        470
+      ],
+      "contours": 1,
+      "name": "uni21DC"
+    },
+    "21DD": {
+      "char": "⇝",
+      "advance": 640,
+      "ink_width": 595,
+      "lsb": 25,
+      "rsb": 20,
+      "design_bbox": [
+        1.228,
+        16.5,
+        31.0,
+        31.5
+      ],
+      "box_font": [
+        25,
+        170,
+        620,
+        470
+      ],
+      "contours": 1,
+      "name": "uni21DD"
+    },
+    "21DE": {
+      "char": "⇞",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21DE"
+    },
+    "21DF": {
+      "char": "⇟",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 1,
+      "name": "uni21DF"
+    },
+    "21E0": {
+      "char": "⇠",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 3,
+      "name": "uni21E0"
+    },
+    "21E1": {
+      "char": "⇡",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 3,
+      "name": "uni21E1"
+    },
+    "21E2": {
+      "char": "⇢",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 3,
+      "name": "uni21E2"
+    },
+    "21E3": {
+      "char": "⇣",
+      "advance": 640,
+      "ink_width": 380,
+      "lsb": 130,
+      "rsb": 130,
+      "design_bbox": [
+        6.5,
+        9.0,
+        25.5,
+        39.0
+      ],
+      "box_font": [
+        130,
+        20,
+        510,
+        620
+      ],
+      "contours": 3,
+      "name": "uni21E3"
+    },
+    "21E4": {
+      "char": "⇤",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 2,
+      "name": "uni21E4"
+    },
+    "21E5": {
+      "char": "⇥",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 2,
+      "name": "uni21E5"
+    },
+    "21E6": {
+      "char": "⇦",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.0,
+        31.0,
+        36.0
+      ],
+      "box_font": [
+        20,
+        80,
+        620,
+        560
+      ],
+      "contours": 2,
+      "name": "uni21E6"
+    },
+    "21E7": {
+      "char": "⇧",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        9.0,
+        28.0,
+        39.0
+      ],
+      "box_font": [
+        80,
+        20,
+        560,
+        620
+      ],
+      "contours": 2,
+      "name": "uni21E7"
+    },
+    "21E8": {
+      "char": "⇨",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.0,
+        31.0,
+        36.0
+      ],
+      "box_font": [
+        20,
+        80,
+        620,
+        560
+      ],
+      "contours": 2,
+      "name": "uni21E8"
+    },
+    "21E9": {
+      "char": "⇩",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        9.0,
+        28.0,
+        39.0
+      ],
+      "box_font": [
+        80,
+        20,
+        560,
+        620
+      ],
+      "contours": 2,
+      "name": "uni21E9"
+    },
+    "21EA": {
+      "char": "⇪",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        8.0,
+        28.0,
+        40.0
+      ],
+      "box_font": [
+        80,
+        0,
+        560,
+        640
+      ],
+      "contours": 4,
+      "name": "uni21EA"
+    },
+    "21EB": {
+      "char": "⇫",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        8.0,
+        28.0,
+        40.0
+      ],
+      "box_font": [
+        80,
+        0,
+        560,
+        640
+      ],
+      "contours": 2,
+      "name": "uni21EB"
+    },
+    "21EC": {
+      "char": "⇬",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        8.0,
+        28.0,
+        40.0
+      ],
+      "box_font": [
+        80,
+        0,
+        560,
+        640
+      ],
+      "contours": 3,
+      "name": "uni21EC"
+    },
+    "21ED": {
+      "char": "⇭",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        8.0,
+        28.0,
+        40.0
+      ],
+      "box_font": [
+        80,
+        0,
+        560,
+        640
+      ],
+      "contours": 2,
+      "name": "uni21ED"
+    },
+    "21EE": {
+      "char": "⇮",
+      "advance": 640,
+      "ink_width": 440,
+      "lsb": 100,
+      "rsb": 100,
+      "design_bbox": [
+        5.0,
+        6.0,
+        27.0,
+        40.0
+      ],
+      "box_font": [
+        100,
+        0,
+        540,
+        680
+      ],
+      "contours": 2,
+      "name": "uni21EE"
+    },
+    "21EF": {
+      "char": "⇯",
+      "advance": 640,
+      "ink_width": 440,
+      "lsb": 100,
+      "rsb": 100,
+      "design_bbox": [
+        5.0,
+        6.0,
+        27.0,
+        40.0
+      ],
+      "box_font": [
+        100,
+        0,
+        540,
+        680
+      ],
+      "contours": 2,
+      "name": "uni21EF"
+    },
+    "21F0": {
+      "char": "⇰",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        12.0,
+        31.0,
+        36.0
+      ],
+      "box_font": [
+        20,
+        80,
+        620,
+        560
+      ],
+      "contours": 3,
+      "name": "uni21F0"
+    },
+    "21F1": {
+      "char": "⇱",
+      "advance": 640,
+      "ink_width": 510,
+      "lsb": 60,
+      "rsb": 70,
+      "design_bbox": [
+        3.0,
+        10.0,
+        28.5,
+        35.5
+      ],
+      "box_font": [
+        60,
+        90,
+        570,
+        600
+      ],
+      "contours": 2,
+      "name": "uni21F1"
+    },
+    "21F2": {
+      "char": "⇲",
+      "advance": 640,
+      "ink_width": 510,
+      "lsb": 70,
+      "rsb": 60,
+      "design_bbox": [
+        3.5,
+        12.5,
+        29.0,
+        38.0
+      ],
+      "box_font": [
+        70,
+        40,
+        580,
+        550
+      ],
+      "contours": 2,
+      "name": "uni21F2"
+    },
+    "21F3": {
+      "char": "⇳",
+      "advance": 640,
+      "ink_width": 400,
+      "lsb": 120,
+      "rsb": 120,
+      "design_bbox": [
+        6.0,
+        6.0,
+        26.0,
+        42.0
+      ],
+      "box_font": [
+        120,
+        -40,
+        520,
+        680
+      ],
+      "contours": 2,
+      "name": "uni21F3"
+    },
+    "21F4": {
+      "char": "⇴",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21F4"
+    },
+    "21F5": {
+      "char": "⇵",
+      "advance": 640,
+      "ink_width": 580,
+      "lsb": 30,
+      "rsb": 30,
+      "design_bbox": [
+        1.5,
+        9.0,
+        30.5,
+        39.0
+      ],
+      "box_font": [
+        30,
+        20,
+        610,
+        620
+      ],
+      "contours": 2,
+      "name": "uni21F5"
+    },
+    "21F6": {
+      "char": "⇶",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        4.025,
+        31.0,
+        36.775
+      ],
+      "box_font": [
+        20,
+        64,
+        620,
+        719
+      ],
+      "contours": 1,
+      "name": "uni21F6"
+    },
+    "21F7": {
+      "char": "⇷",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21F7"
+    },
+    "21F8": {
+      "char": "⇸",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21F8"
+    },
+    "21F9": {
+      "char": "⇹",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21F9"
+    },
+    "21FA": {
+      "char": "⇺",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21FA"
+    },
+    "21FB": {
+      "char": "⇻",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 1,
+      "name": "uni21FB"
+    },
+    "21FC": {
+      "char": "⇼",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        14.5,
+        31.0,
+        33.5
+      ],
+      "box_font": [
+        20,
+        130,
+        620,
+        510
+      ],
+      "contours": 5,
+      "name": "uni21FC"
+    },
+    "21FD": {
+      "char": "⇽",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        15.0,
+        31.0,
+        33.0
+      ],
+      "box_font": [
+        20,
+        140,
+        620,
+        500
+      ],
+      "contours": 2,
+      "name": "uni21FD"
+    },
+    "21FE": {
+      "char": "⇾",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        15.0,
+        31.0,
+        33.0
+      ],
+      "box_font": [
+        20,
+        140,
+        620,
+        500
+      ],
+      "contours": 2,
+      "name": "uni21FE"
+    },
+    "21FF": {
+      "char": "⇿",
+      "advance": 640,
+      "ink_width": 600,
+      "lsb": 20,
+      "rsb": 20,
+      "design_bbox": [
+        1.0,
+        15.0,
+        31.0,
+        33.0
+      ],
+      "box_font": [
+        20,
+        140,
+        620,
+        500
+      ],
+      "contours": 3,
+      "name": "uni21FF"
+    },
+    "2500": {
+      "char": "─",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        22.8,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "SF100000"
+    },
+    "2501": {
+      "char": "━",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni2501"
+    },
+    "2502": {
+      "char": "│",
+      "advance": 640,
+      "ink_width": 48,
+      "lsb": 296,
+      "rsb": 296,
+      "design_bbox": [
+        14.8,
+        4.0,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "SF110000"
+    },
+    "2503": {
+      "char": "┃",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2503"
+    },
+    "2504": {
+      "char": "┄",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        22.8,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        640,
+        344
+      ],
+      "contours": 3,
+      "name": "uni2504"
+    },
+    "2505": {
+      "char": "┅",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        368
+      ],
+      "contours": 3,
+      "name": "uni2505"
+    },
+    "2506": {
+      "char": "┆",
+      "advance": 640,
+      "ink_width": 48,
+      "lsb": 296,
+      "rsb": 296,
+      "design_bbox": [
+        14.8,
+        4.0,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        344,
+        720
+      ],
+      "contours": 3,
+      "name": "uni2506"
+    },
+    "2507": {
+      "char": "┇",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        368,
+        720
+      ],
+      "contours": 3,
+      "name": "uni2507"
+    },
+    "2508": {
+      "char": "┈",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        22.8,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        640,
+        344
+      ],
+      "contours": 4,
+      "name": "uni2508"
+    },
+    "2509": {
+      "char": "┉",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        368
+      ],
+      "contours": 4,
+      "name": "uni2509"
+    },
+    "250A": {
+      "char": "┊",
+      "advance": 640,
+      "ink_width": 48,
+      "lsb": 296,
+      "rsb": 296,
+      "design_bbox": [
+        14.8,
+        4.0,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        344,
+        720
+      ],
+      "contours": 4,
+      "name": "uni250A"
+    },
+    "250B": {
+      "char": "┋",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        368,
+        720
+      ],
+      "contours": 4,
+      "name": "uni250B"
+    },
+    "250C": {
+      "char": "┌",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        22.8,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "SF010000"
+    },
+    "250D": {
+      "char": "┍",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni250D"
+    },
+    "250E": {
+      "char": "┎",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        22.8,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "uni250E"
+    },
+    "250F": {
+      "char": "┏",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni250F"
+    },
+    "2510": {
+      "char": "┐",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        22.8,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        344,
+        344
+      ],
+      "contours": 1,
+      "name": "SF030000"
+    },
+    "2511": {
+      "char": "┑",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        21.6,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        344,
+        368
+      ],
+      "contours": 1,
+      "name": "uni2511"
+    },
+    "2512": {
+      "char": "┒",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        22.8,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        344
+      ],
+      "contours": 1,
+      "name": "uni2512"
+    },
+    "2513": {
+      "char": "┓",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        21.6,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        368
+      ],
+      "contours": 1,
+      "name": "uni2513"
+    },
+    "2514": {
+      "char": "└",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        4.0,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        296,
+        296,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF020000"
+    },
+    "2515": {
+      "char": "┕",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        296,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2515"
+    },
+    "2516": {
+      "char": "┖",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        272,
+        296,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2516"
+    },
+    "2517": {
+      "char": "┗",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        272,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2517"
+    },
+    "2518": {
+      "char": "┘",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        4.0,
+        17.2,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "SF040000"
+    },
+    "2519": {
+      "char": "┙",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        4.0,
+        17.2,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2519"
+    },
+    "251A": {
+      "char": "┚",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni251A"
+    },
+    "251B": {
+      "char": "┛",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni251B"
+    },
+    "251C": {
+      "char": "├",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF080000"
+    },
+    "251D": {
+      "char": "┝",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni251D"
+    },
+    "251E": {
+      "char": "┞",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni251E"
+    },
+    "251F": {
+      "char": "┟",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni251F"
+    },
+    "2520": {
+      "char": "┠",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2520"
+    },
+    "2521": {
+      "char": "┡",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2521"
+    },
+    "2522": {
+      "char": "┢",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2522"
+    },
+    "2523": {
+      "char": "┣",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2523"
+    },
+    "2524": {
+      "char": "┤",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        4.0,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "SF090000"
+    },
+    "2525": {
+      "char": "┥",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        4.0,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2525"
+    },
+    "2526": {
+      "char": "┦",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2526"
+    },
+    "2527": {
+      "char": "┧",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2527"
+    },
+    "2528": {
+      "char": "┨",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2528"
+    },
+    "2529": {
+      "char": "┩",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2529"
+    },
+    "252A": {
+      "char": "┪",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni252A"
+    },
+    "252B": {
+      "char": "┫",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni252B"
+    },
+    "252C": {
+      "char": "┬",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        22.8,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "SF060000"
+    },
+    "252D": {
+      "char": "┭",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni252D"
+    },
+    "252E": {
+      "char": "┮",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni252E"
+    },
+    "252F": {
+      "char": "┯",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni252F"
+    },
+    "2530": {
+      "char": "┰",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        22.8,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "uni2530"
+    },
+    "2531": {
+      "char": "┱",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni2531"
+    },
+    "2532": {
+      "char": "┲",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni2532"
+    },
+    "2533": {
+      "char": "┳",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni2533"
+    },
+    "2534": {
+      "char": "┴",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF070000"
+    },
+    "2535": {
+      "char": "┵",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2535"
+    },
+    "2536": {
+      "char": "┶",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2536"
+    },
+    "2537": {
+      "char": "┷",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2537"
+    },
+    "2538": {
+      "char": "┸",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2538"
+    },
+    "2539": {
+      "char": "┹",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2539"
+    },
+    "253A": {
+      "char": "┺",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni253A"
+    },
+    "253B": {
+      "char": "┻",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni253B"
+    },
+    "253C": {
+      "char": "┼",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF050000"
+    },
+    "253D": {
+      "char": "┽",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni253D"
+    },
+    "253E": {
+      "char": "┾",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni253E"
+    },
+    "253F": {
+      "char": "┿",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni253F"
+    },
+    "2540": {
+      "char": "╀",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2540"
+    },
+    "2541": {
+      "char": "╁",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2541"
+    },
+    "2542": {
+      "char": "╂",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2542"
+    },
+    "2543": {
+      "char": "╃",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2543"
+    },
+    "2544": {
+      "char": "╄",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2544"
+    },
+    "2545": {
+      "char": "╅",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2545"
+    },
+    "2546": {
+      "char": "╆",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2546"
+    },
+    "2547": {
+      "char": "╇",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2547"
+    },
+    "2548": {
+      "char": "╈",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2548"
+    },
+    "2549": {
+      "char": "╉",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2549"
+    },
+    "254A": {
+      "char": "╊",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni254A"
+    },
+    "254B": {
+      "char": "╋",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni254B"
+    },
+    "254C": {
+      "char": "╌",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        22.8,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        640,
+        344
+      ],
+      "contours": 2,
+      "name": "uni254C"
+    },
+    "254D": {
+      "char": "╍",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        368
+      ],
+      "contours": 2,
+      "name": "uni254D"
+    },
+    "254E": {
+      "char": "╎",
+      "advance": 640,
+      "ink_width": 48,
+      "lsb": 296,
+      "rsb": 296,
+      "design_bbox": [
+        14.8,
+        4.0,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        344,
+        720
+      ],
+      "contours": 2,
+      "name": "uni254E"
+    },
+    "254F": {
+      "char": "╏",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        368,
+        720
+      ],
+      "contours": 2,
+      "name": "uni254F"
+    },
+    "2550": {
+      "char": "═",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        20.2,
+        32.0,
+        27.8
+      ],
+      "box_font": [
+        0,
+        244,
+        640,
+        396
+      ],
+      "contours": 2,
+      "name": "SF430000"
+    },
+    "2551": {
+      "char": "║",
+      "advance": 640,
+      "ink_width": 152,
+      "lsb": 244,
+      "rsb": 244,
+      "design_bbox": [
+        12.2,
+        4.0,
+        19.8,
+        44.0
+      ],
+      "box_font": [
+        244,
+        -80,
+        396,
+        720
+      ],
+      "contours": 2,
+      "name": "SF240000"
+    },
+    "2552": {
+      "char": "╒",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        20.2,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        640,
+        396
+      ],
+      "contours": 1,
+      "name": "SF510000"
+    },
+    "2553": {
+      "char": "╓",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 244,
+      "rsb": 0,
+      "design_bbox": [
+        12.2,
+        22.8,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        244,
+        -80,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "SF520000"
+    },
+    "2554": {
+      "char": "╔",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 244,
+      "rsb": 0,
+      "design_bbox": [
+        12.2,
+        20.2,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        244,
+        -80,
+        640,
+        396
+      ],
+      "contours": 2,
+      "name": "SF390000"
+    },
+    "2555": {
+      "char": "╕",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        20.2,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        344,
+        396
+      ],
+      "contours": 1,
+      "name": "SF220000"
+    },
+    "2556": {
+      "char": "╖",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 0,
+      "rsb": 244,
+      "design_bbox": [
+        0.0,
+        22.8,
+        19.8,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        396,
+        344
+      ],
+      "contours": 1,
+      "name": "SF210000"
+    },
+    "2557": {
+      "char": "╗",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 0,
+      "rsb": 244,
+      "design_bbox": [
+        0.0,
+        20.2,
+        19.8,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        396,
+        396
+      ],
+      "contours": 2,
+      "name": "SF250000"
+    },
+    "2558": {
+      "char": "╘",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        4.0,
+        32.0,
+        27.8
+      ],
+      "box_font": [
+        296,
+        244,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF500000"
+    },
+    "2559": {
+      "char": "╙",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 244,
+      "rsb": 0,
+      "design_bbox": [
+        12.2,
+        4.0,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        244,
+        296,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF490000"
+    },
+    "255A": {
+      "char": "╚",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 244,
+      "rsb": 0,
+      "design_bbox": [
+        12.2,
+        4.0,
+        32.0,
+        27.8
+      ],
+      "box_font": [
+        244,
+        244,
+        640,
+        720
+      ],
+      "contours": 2,
+      "name": "SF380000"
+    },
+    "255B": {
+      "char": "╛",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        4.0,
+        17.2,
+        27.8
+      ],
+      "box_font": [
+        0,
+        244,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "SF280000"
+    },
+    "255C": {
+      "char": "╜",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 0,
+      "rsb": 244,
+      "design_bbox": [
+        0.0,
+        4.0,
+        19.8,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        396,
+        720
+      ],
+      "contours": 1,
+      "name": "SF270000"
+    },
+    "255D": {
+      "char": "╝",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 0,
+      "rsb": 244,
+      "design_bbox": [
+        0.0,
+        4.0,
+        19.8,
+        27.8
+      ],
+      "box_font": [
+        0,
+        244,
+        396,
+        720
+      ],
+      "contours": 2,
+      "name": "SF260000"
+    },
+    "255E": {
+      "char": "╞",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF360000"
+    },
+    "255F": {
+      "char": "╟",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 244,
+      "rsb": 0,
+      "design_bbox": [
+        12.2,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        244,
+        -80,
+        640,
+        720
+      ],
+      "contours": 2,
+      "name": "SF370000"
+    },
+    "2560": {
+      "char": "╠",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 244,
+      "rsb": 0,
+      "design_bbox": [
+        12.2,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        244,
+        -80,
+        640,
+        720
+      ],
+      "contours": 3,
+      "name": "SF420000"
+    },
+    "2561": {
+      "char": "╡",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        4.0,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "SF190000"
+    },
+    "2562": {
+      "char": "╢",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 0,
+      "rsb": 244,
+      "design_bbox": [
+        0.0,
+        4.0,
+        19.8,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        396,
+        720
+      ],
+      "contours": 2,
+      "name": "SF200000"
+    },
+    "2563": {
+      "char": "╣",
+      "advance": 640,
+      "ink_width": 396,
+      "lsb": 0,
+      "rsb": 244,
+      "design_bbox": [
+        0.0,
+        4.0,
+        19.8,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        396,
+        720
+      ],
+      "contours": 3,
+      "name": "SF230000"
+    },
+    "2564": {
+      "char": "╤",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        20.2,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        396
+      ],
+      "contours": 2,
+      "name": "SF470000"
+    },
+    "2565": {
+      "char": "╥",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        22.8,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "SF480000"
+    },
+    "2566": {
+      "char": "╦",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        20.2,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        396
+      ],
+      "contours": 3,
+      "name": "SF410000"
+    },
+    "2567": {
+      "char": "╧",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        27.8
+      ],
+      "box_font": [
+        0,
+        244,
+        640,
+        720
+      ],
+      "contours": 2,
+      "name": "SF450000"
+    },
+    "2568": {
+      "char": "╨",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF460000"
+    },
+    "2569": {
+      "char": "╩",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        27.8
+      ],
+      "box_font": [
+        0,
+        244,
+        640,
+        720
+      ],
+      "contours": 3,
+      "name": "SF400000"
+    },
+    "256A": {
+      "char": "╪",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF540000"
+    },
+    "256B": {
+      "char": "╫",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "SF530000"
+    },
+    "256C": {
+      "char": "╬",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 4,
+      "name": "SF440000"
+    },
+    "256D": {
+      "char": "╭",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        22.8,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "uni256D"
+    },
+    "256E": {
+      "char": "╮",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        22.8,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        344,
+        344
+      ],
+      "contours": 1,
+      "name": "uni256E"
+    },
+    "256F": {
+      "char": "╯",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        4.0,
+        17.2,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "uni256F"
+    },
+    "2570": {
+      "char": "╰",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        4.0,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        296,
+        296,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2570"
+    },
+    "2571": {
+      "char": "╱",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2571"
+    },
+    "2572": {
+      "char": "╲",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2572"
+    },
+    "2573": {
+      "char": "╳",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        4.0,
+        32.0,
+        44.0
+      ],
+      "box_font": [
+        0,
+        -80,
+        640,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2573"
+    },
+    "2574": {
+      "char": "╴",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 0,
+      "rsb": 296,
+      "design_bbox": [
+        0.0,
+        22.8,
+        17.2,
+        25.2
+      ],
+      "box_font": [
+        0,
+        296,
+        344,
+        344
+      ],
+      "contours": 1,
+      "name": "uni2574"
+    },
+    "2575": {
+      "char": "╵",
+      "advance": 640,
+      "ink_width": 48,
+      "lsb": 296,
+      "rsb": 296,
+      "design_bbox": [
+        14.8,
+        4.0,
+        17.2,
+        25.2
+      ],
+      "box_font": [
+        296,
+        296,
+        344,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2575"
+    },
+    "2576": {
+      "char": "╶",
+      "advance": 640,
+      "ink_width": 344,
+      "lsb": 296,
+      "rsb": 0,
+      "design_bbox": [
+        14.8,
+        22.8,
+        32.0,
+        25.2
+      ],
+      "box_font": [
+        296,
+        296,
+        640,
+        344
+      ],
+      "contours": 1,
+      "name": "uni2576"
+    },
+    "2577": {
+      "char": "╷",
+      "advance": 640,
+      "ink_width": 48,
+      "lsb": 296,
+      "rsb": 296,
+      "design_bbox": [
+        14.8,
+        22.8,
+        17.2,
+        44.0
+      ],
+      "box_font": [
+        296,
+        -80,
+        344,
+        344
+      ],
+      "contours": 1,
+      "name": "uni2577"
+    },
+    "2578": {
+      "char": "╸",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 0,
+      "rsb": 272,
+      "design_bbox": [
+        0.0,
+        21.6,
+        18.4,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        368,
+        368
+      ],
+      "contours": 1,
+      "name": "uni2578"
+    },
+    "2579": {
+      "char": "╹",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        4.0,
+        18.4,
+        26.4
+      ],
+      "box_font": [
+        272,
+        272,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni2579"
+    },
+    "257A": {
+      "char": "╺",
+      "advance": 640,
+      "ink_width": 368,
+      "lsb": 272,
+      "rsb": 0,
+      "design_bbox": [
+        13.6,
+        21.6,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        272,
+        272,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni257A"
+    },
+    "257B": {
+      "char": "╻",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        21.6,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        368,
+        368
+      ],
+      "contours": 1,
+      "name": "uni257B"
+    },
+    "257C": {
+      "char": "╼",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni257C"
+    },
+    "257D": {
+      "char": "╽",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni257D"
+    },
+    "257E": {
+      "char": "╾",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        21.6,
+        32.0,
+        26.4
+      ],
+      "box_font": [
+        0,
+        272,
+        640,
+        368
+      ],
+      "contours": 1,
+      "name": "uni257E"
+    },
+    "257F": {
+      "char": "╿",
+      "advance": 640,
+      "ink_width": 96,
+      "lsb": 272,
+      "rsb": 272,
+      "design_bbox": [
+        13.6,
+        4.0,
+        18.4,
+        44.0
+      ],
+      "box_font": [
+        272,
+        -80,
+        368,
+        720
+      ],
+      "contours": 1,
+      "name": "uni257F"
+    },
+    "25A0": {
+      "char": "■",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "filledbox"
+    },
+    "25A1": {
+      "char": "□",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "H22073"
+    },
+    "25A2": {
+      "char": "▢",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25A2"
+    },
+    "25A3": {
+      "char": "▣",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25A3"
+    },
+    "25A4": {
+      "char": "▤",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 5,
+      "name": "uni25A4"
+    },
+    "25A5": {
+      "char": "▥",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 5,
+      "name": "uni25A5"
+    },
+    "25A6": {
+      "char": "▦",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 17,
+      "name": "uni25A6"
+    },
+    "25A7": {
+      "char": "▧",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 7,
+      "name": "uni25A7"
+    },
+    "25A8": {
+      "char": "▨",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 7,
+      "name": "uni25A8"
+    },
+    "25A9": {
+      "char": "▩",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 25,
+      "name": "uni25A9"
+    },
+    "25AA": {
+      "char": "▪",
+      "advance": 640,
+      "ink_width": 280,
+      "lsb": 180,
+      "rsb": 180,
+      "design_bbox": [
+        9.0,
+        17.0,
+        23.0,
+        31.0
+      ],
+      "box_font": [
+        180,
+        180,
+        460,
+        460
+      ],
+      "contours": 1,
+      "name": "H18543"
+    },
+    "25AB": {
+      "char": "▫",
+      "advance": 640,
+      "ink_width": 280,
+      "lsb": 180,
+      "rsb": 180,
+      "design_bbox": [
+        9.0,
+        17.0,
+        23.0,
+        31.0
+      ],
+      "box_font": [
+        180,
+        180,
+        460,
+        460
+      ],
+      "contours": 2,
+      "name": "H18551"
+    },
+    "25AC": {
+      "char": "▬",
+      "advance": 640,
+      "ink_width": 680,
+      "lsb": -20,
+      "rsb": -20,
+      "design_bbox": [
+        -1.0,
+        15.0,
+        33.0,
+        33.0
+      ],
+      "box_font": [
+        -20,
+        140,
+        660,
+        500
+      ],
+      "contours": 1,
+      "name": "filledrect"
+    },
+    "25AD": {
+      "char": "▭",
+      "advance": 640,
+      "ink_width": 680,
+      "lsb": -20,
+      "rsb": -20,
+      "design_bbox": [
+        -1.0,
+        15.0,
+        33.0,
+        33.0
+      ],
+      "box_font": [
+        -20,
+        140,
+        660,
+        500
+      ],
+      "contours": 2,
+      "name": "uni25AD"
+    },
+    "25AE": {
+      "char": "▮",
+      "advance": 640,
+      "ink_width": 360,
+      "lsb": 140,
+      "rsb": 140,
+      "design_bbox": [
+        7.0,
+        7.0,
+        25.0,
+        41.0
+      ],
+      "box_font": [
+        140,
+        -20,
+        500,
+        660
+      ],
+      "contours": 1,
+      "name": "uni25AE"
+    },
+    "25AF": {
+      "char": "▯",
+      "advance": 640,
+      "ink_width": 360,
+      "lsb": 140,
+      "rsb": 140,
+      "design_bbox": [
+        7.0,
+        7.0,
+        25.0,
+        41.0
+      ],
+      "box_font": [
+        140,
+        -20,
+        500,
+        660
+      ],
+      "contours": 2,
+      "name": "uni25AF"
+    },
+    "25B0": {
+      "char": "▰",
+      "advance": 640,
+      "ink_width": 720,
+      "lsb": -40,
+      "rsb": -40,
+      "design_bbox": [
+        -2.0,
+        15.0,
+        34.0,
+        33.0
+      ],
+      "box_font": [
+        -40,
+        140,
+        680,
+        500
+      ],
+      "contours": 1,
+      "name": "uni25B0"
+    },
+    "25B1": {
+      "char": "▱",
+      "advance": 640,
+      "ink_width": 720,
+      "lsb": -40,
+      "rsb": -40,
+      "design_bbox": [
+        -2.0,
+        15.0,
+        34.0,
+        33.0
+      ],
+      "box_font": [
+        -40,
+        140,
+        680,
+        500
+      ],
+      "contours": 2,
+      "name": "uni25B1"
+    },
+    "25B2": {
+      "char": "▲",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.0,
+        32.0,
+        38.0
+      ],
+      "box_font": [
+        0,
+        40,
+        640,
+        600
+      ],
+      "contours": 1,
+      "name": "triagup"
+    },
+    "25B3": {
+      "char": "△",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.0,
+        32.0,
+        38.0
+      ],
+      "box_font": [
+        0,
+        40,
+        640,
+        600
+      ],
+      "contours": 2,
+      "name": "uni25B3"
+    },
+    "25B4": {
+      "char": "▴",
+      "advance": 640,
+      "ink_width": 360,
+      "lsb": 140,
+      "rsb": 140,
+      "design_bbox": [
+        7.0,
+        16.0,
+        25.0,
+        32.0
+      ],
+      "box_font": [
+        140,
+        160,
+        500,
+        480
+      ],
+      "contours": 1,
+      "name": "uni25B4"
+    },
+    "25B5": {
+      "char": "▵",
+      "advance": 640,
+      "ink_width": 360,
+      "lsb": 140,
+      "rsb": 140,
+      "design_bbox": [
+        7.0,
+        16.0,
+        25.0,
+        32.0
+      ],
+      "box_font": [
+        140,
+        160,
+        500,
+        480
+      ],
+      "contours": 2,
+      "name": "uni25B5"
+    },
+    "25B6": {
+      "char": "▶",
+      "advance": 640,
+      "ink_width": 560,
+      "lsb": 40,
+      "rsb": 40,
+      "design_bbox": [
+        2.0,
+        8.0,
+        30.0,
+        40.0
+      ],
+      "box_font": [
+        40,
+        0,
+        600,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25B6"
+    },
+    "25B7": {
+      "char": "▷",
+      "advance": 640,
+      "ink_width": 560,
+      "lsb": 40,
+      "rsb": 40,
+      "design_bbox": [
+        2.0,
+        8.0,
+        30.0,
+        40.0
+      ],
+      "box_font": [
+        40,
+        0,
+        600,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25B7"
+    },
+    "25B8": {
+      "char": "▸",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 180,
+      "rsb": 140,
+      "design_bbox": [
+        9.0,
+        15.0,
+        25.0,
+        33.0
+      ],
+      "box_font": [
+        180,
+        140,
+        500,
+        500
+      ],
+      "contours": 1,
+      "name": "uni25B8"
+    },
+    "25B9": {
+      "char": "▹",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 180,
+      "rsb": 140,
+      "design_bbox": [
+        9.0,
+        15.0,
+        25.0,
+        33.0
+      ],
+      "box_font": [
+        180,
+        140,
+        500,
+        500
+      ],
+      "contours": 2,
+      "name": "uni25B9"
+    },
+    "25BA": {
+      "char": "►",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        13.0,
+        32.0,
+        35.0
+      ],
+      "box_font": [
+        0,
+        100,
+        640,
+        540
+      ],
+      "contours": 1,
+      "name": "triagrt"
+    },
+    "25BB": {
+      "char": "▻",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        13.0,
+        32.0,
+        35.0
+      ],
+      "box_font": [
+        0,
+        100,
+        640,
+        540
+      ],
+      "contours": 2,
+      "name": "uni25BB"
+    },
+    "25BC": {
+      "char": "▼",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.0,
+        32.0,
+        38.0
+      ],
+      "box_font": [
+        0,
+        40,
+        640,
+        600
+      ],
+      "contours": 1,
+      "name": "triagdn"
+    },
+    "25BD": {
+      "char": "▽",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.0,
+        32.0,
+        38.0
+      ],
+      "box_font": [
+        0,
+        40,
+        640,
+        600
+      ],
+      "contours": 2,
+      "name": "uni25BD"
+    },
+    "25BE": {
+      "char": "▾",
+      "advance": 640,
+      "ink_width": 360,
+      "lsb": 140,
+      "rsb": 140,
+      "design_bbox": [
+        7.0,
+        16.0,
+        25.0,
+        32.0
+      ],
+      "box_font": [
+        140,
+        160,
+        500,
+        480
+      ],
+      "contours": 1,
+      "name": "uni25BE"
+    },
+    "25BF": {
+      "char": "▿",
+      "advance": 640,
+      "ink_width": 360,
+      "lsb": 140,
+      "rsb": 140,
+      "design_bbox": [
+        7.0,
+        16.0,
+        25.0,
+        32.0
+      ],
+      "box_font": [
+        140,
+        160,
+        500,
+        480
+      ],
+      "contours": 2,
+      "name": "uni25BF"
+    },
+    "25C0": {
+      "char": "◀",
+      "advance": 640,
+      "ink_width": 560,
+      "lsb": 40,
+      "rsb": 40,
+      "design_bbox": [
+        2.0,
+        8.0,
+        30.0,
+        40.0
+      ],
+      "box_font": [
+        40,
+        0,
+        600,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25C0"
+    },
+    "25C1": {
+      "char": "◁",
+      "advance": 640,
+      "ink_width": 560,
+      "lsb": 40,
+      "rsb": 40,
+      "design_bbox": [
+        2.0,
+        8.0,
+        30.0,
+        40.0
+      ],
+      "box_font": [
+        40,
+        0,
+        600,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25C1"
+    },
+    "25C2": {
+      "char": "◂",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 140,
+      "rsb": 180,
+      "design_bbox": [
+        7.0,
+        15.0,
+        23.0,
+        33.0
+      ],
+      "box_font": [
+        140,
+        140,
+        460,
+        500
+      ],
+      "contours": 1,
+      "name": "uni25C2"
+    },
+    "25C3": {
+      "char": "◃",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 140,
+      "rsb": 180,
+      "design_bbox": [
+        7.0,
+        15.0,
+        23.0,
+        33.0
+      ],
+      "box_font": [
+        140,
+        140,
+        460,
+        500
+      ],
+      "contours": 2,
+      "name": "uni25C3"
+    },
+    "25C4": {
+      "char": "◄",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        13.0,
+        32.0,
+        35.0
+      ],
+      "box_font": [
+        0,
+        100,
+        640,
+        540
+      ],
+      "contours": 1,
+      "name": "triaglf"
+    },
+    "25C5": {
+      "char": "◅",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        13.0,
+        32.0,
+        35.0
+      ],
+      "box_font": [
+        0,
+        100,
+        640,
+        540
+      ],
+      "contours": 2,
+      "name": "uni25C5"
+    },
+    "25C6": {
+      "char": "◆",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25C6"
+    },
+    "25C7": {
+      "char": "◇",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25C7"
+    },
+    "25C8": {
+      "char": "◈",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25C8"
+    },
+    "25C9": {
+      "char": "◉",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25C9"
+    },
+    "25CA": {
+      "char": "◊",
+      "advance": 640,
+      "ink_width": 440,
+      "lsb": 100,
+      "rsb": 100,
+      "design_bbox": [
+        5.0,
+        6.0,
+        27.0,
+        42.0
+      ],
+      "box_font": [
+        100,
+        -40,
+        540,
+        680
+      ],
+      "contours": 2,
+      "name": "lozenge"
+    },
+    "25CB": {
+      "char": "○",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "circle"
+    },
+    "25CC": {
+      "char": "◌",
+      "advance": 640,
+      "ink_width": 636,
+      "lsb": 2,
+      "rsb": 2,
+      "design_bbox": [
+        0.1,
+        8.107,
+        31.897,
+        39.899
+      ],
+      "box_font": [
+        2,
+        2,
+        638,
+        638
+      ],
+      "contours": 12,
+      "name": "uni25CC"
+    },
+    "25CD": {
+      "char": "◍",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 5,
+      "name": "uni25CD"
+    },
+    "25CE": {
+      "char": "◎",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 4,
+      "name": "uni25CE"
+    },
+    "25CF": {
+      "char": "●",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "H18533"
+    },
+    "25D0": {
+      "char": "◐",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25D0"
+    },
+    "25D1": {
+      "char": "◑",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25D1"
+    },
+    "25D2": {
+      "char": "◒",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25D2"
+    },
+    "25D3": {
+      "char": "◓",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25D3"
+    },
+    "25D4": {
+      "char": "◔",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25D4"
+    },
+    "25D5": {
+      "char": "◕",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25D5"
+    },
+    "25D6": {
+      "char": "◖",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 0,
+      "rsb": 320,
+      "design_bbox": [
+        0.0,
+        8.0,
+        16.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        320,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25D6"
+    },
+    "25D7": {
+      "char": "◗",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 320,
+      "rsb": 0,
+      "design_bbox": [
+        16.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        320,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25D7"
+    },
+    "25D8": {
+      "char": "◘",
+      "advance": 640,
+      "ink_width": 520,
+      "lsb": 60,
+      "rsb": 60,
+      "design_bbox": [
+        3.0,
+        6.0,
+        29.0,
+        42.0
+      ],
+      "box_font": [
+        60,
+        -40,
+        580,
+        680
+      ],
+      "contours": 2,
+      "name": "invbullet"
+    },
+    "25D9": {
+      "char": "◙",
+      "advance": 640,
+      "ink_width": 520,
+      "lsb": 60,
+      "rsb": 60,
+      "design_bbox": [
+        3.0,
+        6.0,
+        29.0,
+        42.0
+      ],
+      "box_font": [
+        60,
+        -40,
+        580,
+        680
+      ],
+      "contours": 3,
+      "name": "invcircle"
+    },
+    "25DA": {
+      "char": "◚",
+      "advance": 640,
+      "ink_width": 520,
+      "lsb": 60,
+      "rsb": 60,
+      "design_bbox": [
+        3.0,
+        6.0,
+        29.0,
+        24.0
+      ],
+      "box_font": [
+        60,
+        320,
+        580,
+        680
+      ],
+      "contours": 1,
+      "name": "uni25DA"
+    },
+    "25DB": {
+      "char": "◛",
+      "advance": 640,
+      "ink_width": 520,
+      "lsb": 60,
+      "rsb": 60,
+      "design_bbox": [
+        3.0,
+        24.0,
+        29.0,
+        42.0
+      ],
+      "box_font": [
+        60,
+        -40,
+        580,
+        320
+      ],
+      "contours": 1,
+      "name": "uni25DB"
+    },
+    "25DC": {
+      "char": "◜",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 0,
+      "rsb": 320,
+      "design_bbox": [
+        0.0,
+        8.0,
+        16.0,
+        24.0
+      ],
+      "box_font": [
+        0,
+        320,
+        320,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25DC"
+    },
+    "25DD": {
+      "char": "◝",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 320,
+      "rsb": 0,
+      "design_bbox": [
+        16.0,
+        8.0,
+        32.0,
+        24.0
+      ],
+      "box_font": [
+        320,
+        320,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25DD"
+    },
+    "25DE": {
+      "char": "◞",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 320,
+      "rsb": 0,
+      "design_bbox": [
+        16.0,
+        24.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        320,
+        0,
+        640,
+        320
+      ],
+      "contours": 1,
+      "name": "uni25DE"
+    },
+    "25DF": {
+      "char": "◟",
+      "advance": 640,
+      "ink_width": 320,
+      "lsb": 0,
+      "rsb": 320,
+      "design_bbox": [
+        0.0,
+        24.0,
+        16.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "contours": 1,
+      "name": "uni25DF"
+    },
+    "25E0": {
+      "char": "◠",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "box_font": [
+        0,
+        160,
+        640,
+        480
+      ],
+      "contours": 1,
+      "name": "uni25E0"
+    },
+    "25E1": {
+      "char": "◡",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "box_font": [
+        0,
+        160,
+        640,
+        480
+      ],
+      "contours": 1,
+      "name": "uni25E1"
+    },
+    "25E2": {
+      "char": "◢",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25E2"
+    },
+    "25E3": {
+      "char": "◣",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25E3"
+    },
+    "25E4": {
+      "char": "◤",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25E4"
+    },
+    "25E5": {
+      "char": "◥",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 1,
+      "name": "uni25E5"
+    },
+    "25E6": {
+      "char": "◦",
+      "advance": 640,
+      "ink_width": 280,
+      "lsb": 180,
+      "rsb": 180,
+      "design_bbox": [
+        9.0,
+        17.0,
+        23.0,
+        31.0
+      ],
+      "box_font": [
+        180,
+        180,
+        460,
+        460
+      ],
+      "contours": 2,
+      "name": "openbullet"
+    },
+    "25E7": {
+      "char": "◧",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25E7"
+    },
+    "25E8": {
+      "char": "◨",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25E8"
+    },
+    "25E9": {
+      "char": "◩",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25E9"
+    },
+    "25EA": {
+      "char": "◪",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25EA"
+    },
+    "25EB": {
+      "char": "◫",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25EB"
+    },
+    "25EC": {
+      "char": "◬",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.0,
+        32.0,
+        38.0
+      ],
+      "box_font": [
+        0,
+        40,
+        640,
+        600
+      ],
+      "contours": 3,
+      "name": "uni25EC"
+    },
+    "25ED": {
+      "char": "◭",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.0,
+        32.0,
+        38.0
+      ],
+      "box_font": [
+        0,
+        40,
+        640,
+        600
+      ],
+      "contours": 2,
+      "name": "uni25ED"
+    },
+    "25EE": {
+      "char": "◮",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        10.0,
+        32.0,
+        38.0
+      ],
+      "box_font": [
+        0,
+        40,
+        640,
+        600
+      ],
+      "contours": 2,
+      "name": "uni25EE"
+    },
+    "25EF": {
+      "char": "◯",
+      "advance": 640,
+      "ink_width": 780,
+      "lsb": -70,
+      "rsb": -70,
+      "design_bbox": [
+        -3.5,
+        4.5,
+        35.5,
+        43.5
+      ],
+      "box_font": [
+        -70,
+        -70,
+        710,
+        710
+      ],
+      "contours": 2,
+      "name": "uni25EF"
+    },
+    "25F0": {
+      "char": "◰",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F0"
+    },
+    "25F1": {
+      "char": "◱",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F1"
+    },
+    "25F2": {
+      "char": "◲",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F2"
+    },
+    "25F3": {
+      "char": "◳",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F3"
+    },
+    "25F4": {
+      "char": "◴",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F4"
+    },
+    "25F5": {
+      "char": "◵",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F5"
+    },
+    "25F6": {
+      "char": "◶",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F6"
+    },
+    "25F7": {
+      "char": "◷",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 3,
+      "name": "uni25F7"
+    },
+    "25F8": {
+      "char": "◸",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25F8"
+    },
+    "25F9": {
+      "char": "◹",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25F9"
+    },
+    "25FA": {
+      "char": "◺",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25FA"
+    },
+    "25FB": {
+      "char": "◻",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        12.0,
+        28.0,
+        36.0
+      ],
+      "box_font": [
+        80,
+        80,
+        560,
+        560
+      ],
+      "contours": 2,
+      "name": "uni25FB"
+    },
+    "25FC": {
+      "char": "◼",
+      "advance": 640,
+      "ink_width": 480,
+      "lsb": 80,
+      "rsb": 80,
+      "design_bbox": [
+        4.0,
+        12.0,
+        28.0,
+        36.0
+      ],
+      "box_font": [
+        80,
+        80,
+        560,
+        560
+      ],
+      "contours": 1,
+      "name": "uni25FC"
+    },
+    "25FD": {
+      "char": "◽",
+      "advance": 640,
+      "ink_width": 400,
+      "lsb": 120,
+      "rsb": 120,
+      "design_bbox": [
+        6.0,
+        14.0,
+        26.0,
+        34.0
+      ],
+      "box_font": [
+        120,
+        120,
+        520,
+        520
+      ],
+      "contours": 2,
+      "name": "uni25FD"
+    },
+    "25FE": {
+      "char": "◾",
+      "advance": 640,
+      "ink_width": 400,
+      "lsb": 120,
+      "rsb": 120,
+      "design_bbox": [
+        6.0,
+        14.0,
+        26.0,
+        34.0
+      ],
+      "box_font": [
+        120,
+        120,
+        520,
+        520
+      ],
+      "contours": 1,
+      "name": "uni25FE"
+    },
+    "25FF": {
+      "char": "◿",
+      "advance": 640,
+      "ink_width": 640,
+      "lsb": 0,
+      "rsb": 0,
+      "design_bbox": [
+        0.0,
+        8.0,
+        32.0,
+        40.0
+      ],
+      "box_font": [
+        0,
+        0,
+        640,
+        640
+      ],
+      "contours": 2,
+      "name": "uni25FF"
     }
   }
 }

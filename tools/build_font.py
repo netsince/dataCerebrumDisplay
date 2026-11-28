@@ -55,6 +55,27 @@ VERSION = "Version 1.000"
 ASCENDER = 800        # 字体坐标下的上伸
 DESCENDER = 200       # 字体坐标下的下伸（正值，写出时为负）
 
+# ------------------------------------------------- 格子锁定的码位（终端图形）
+#
+# 制表符、箭头、几何图形都画在 32 × 40 设计单位的格子里（横线居中 y=24、竖线居中
+# x=16）。它们**不能走光学边距**：边距会把墨迹往中间推，相邻格子的线就接不上了。
+# 所以整段用固定 advance、墨迹保持绝对设计坐标，格子宽就是设计稿的 32 单位。
+MONO_CELL_DESIGN = 32.0
+MONO_RANGES = (
+    (0x2190, 0x21FF),      # Arrows
+    (0x2500, 0x257F),      # Box Drawing
+    (0x25A0, 0x25FF),      # Geometric Shapes
+)
+
+
+def is_mono_cell(cp):
+    return any(lo <= cp <= hi for lo, hi in MONO_RANGES)
+
+
+def mono_cell_advance(scale):
+    return otRound(MONO_CELL_DESIGN * scale)
+
+
 # ------------------------------------------------------------------ 字重
 #
 # Regular 是唯一的母版；Thin / Bold 由**均匀偏移**派生（见 svgfont.offset_shapes）：
@@ -339,15 +360,23 @@ def apply_weight(entries, weight):
                 overrides[cp] = value
 
     out, reduced = [], {}
+    grid_locked = 0
     for entry in entries:
-        delta, shrunk = safe_weight_delta(entry, target, overrides)
+        if is_mono_cell(entry.codepoint):
+            # 终端图形不参与字重偏移：制表线本身用 2.4/4.8 两档编码 light/heavy，
+            # 再按字体字重加粗会把两档混为一谈；而且 Thin 会把 1.2 单位的箭头
+            # 侵蚀到 0.2 单位，Bold 又会让对角线端点伸出格子。三档一致才对。
+            grid_locked += 1
+            delta, shrunk = 0.0, False
+        else:
+            delta, shrunk = safe_weight_delta(entry, target, overrides)
         if shrunk:
             reduced["%04X" % entry.codepoint] = round(delta, 3)
         shapes = G.offset_shapes(entry.shapes, delta)
         if not shapes:
             raise SystemExit("U+%04X 在 %s 字重下偏移为空" % (entry.codepoint, weight))
         out.append(G.SheetGlyph(entry.codepoint, shapes, entry.placement, entry.sheet))
-    return out, {"name": weight, "delta": target,
+    return out, {"name": weight, "delta": target, "grid_locked": grid_locked,
                  "bearing": spec["bearing"], "reduced": reduced}
 
 
@@ -815,9 +844,9 @@ def main(argv=None):
     entries, weight_info = apply_weight(entries, args.weight)
     if weight_info["delta"]:
         reduced = weight_info["reduced"]
-        print("weight : %s (delta %+.2f，基准边距 %d，%d 个字形按几何收敛: %s)"
+        print("weight : %s (delta %+.2f，基准边距 %d，%d 个字形收敛，%d 个终端图形不参与偏移)"
               % (args.weight, weight_info["delta"], base_bearing, len(reduced),
-                 ", ".join("U+%s=%.2f" % kv for kv in list(reduced.items())[:8]) or "无"))
+                 weight_info.get("grid_locked", 0)))
     print(f"spacing: {args.spacing} / bearings {args.bearings} / base {base_bearing}")
 
     # 字形页里每个字形都只是「平移 + 等比缩放」摆放；顺序或非等比都会让设计坐标失真
@@ -846,7 +875,10 @@ def main(argv=None):
             raise SystemExit("glyph U+%04X has no outline" % entry.codepoint)
         ink_font = otRound((box[2] - box[0]) * scale)
 
-        if args.spacing == "mono":
+        if is_mono_cell(entry.codepoint):
+            # 绝对坐标：墨迹不动，原点不推
+            lsb = otRound(box[0] * scale)
+        elif args.spacing == "mono":
             cell = args.mono_cell
             if ink_font > cell - 16:
                 raise SystemExit("U+%04X ink %d > mono cell %d" % (entry.codepoint, ink_font, cell))
@@ -859,7 +891,10 @@ def main(argv=None):
         glyph, info = build_glyph(entry, scale, lsb)
         if info is None:
             raise SystemExit("glyph U+%04X has no outline" % entry.codepoint)
-        if args.spacing == "mono":
+        if is_mono_cell(entry.codepoint):
+            advance = mono_cell_advance(scale)
+            rsb = advance - lsb - info["ink_width"]
+        elif args.spacing == "mono":
             rsb = args.mono_cell - lsb - info["ink_width"]
             advance = args.mono_cell
         else:

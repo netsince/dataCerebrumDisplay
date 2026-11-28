@@ -17,10 +17,10 @@ Punctuation**、**Currency Symbols**、**Letterlike Symbols** —— 541 个码�
 | Currency Symbols | `U+20A0–20CF` | 48（已分配 33） | 33 | ✅ 已分配的全有 | `currency-symbols.svg` |
 | Letterlike Symbols | `U+2100–214F` | 80 | 80 | ✅ | `letterlike-symbols.svg` |
 | Latin Extended-A | `U+0100–017F` | 128 | 128 | ✅ | `latin-extended-a.svg` |
-| Box Drawing | `U+2500–257F` | 128 | 0 | ⬜ 需等宽变体 | — |
+| Box Drawing | `U+2500–257F` | 128 | 128 | ✅ 并入主字体（格子锁定） | `box-drawing.svg` |
 | Block Elements | `U+2580–259F` | 32 | 0 | ⬜ 需等宽变体 | — |
-| Geometric Shapes | `U+25A0–25FF` | 96 | 0 | ⬜ 挑常用 | — |
-| Arrows | `U+2190–21FF` | 112 | 0 | ⬜ 挑常用 | — |
+| Geometric Shapes | `U+25A0–25FF` | 96 | 96 | ✅ | `geometric-shapes.svg` |
+| Arrows | `U+2190–21FF` | 112 | 112 | ✅ | `arrows.svg` |
 | Greek / Cyrillic | `U+0370–04FF` | ~400 | 0 | ⛔ | — |
 | CJK / Hangul / Emoji | — | 2 万+ | 0 | ⛔ | — |
 
@@ -148,15 +148,20 @@ acute / cedilla / stroke）、`Ĳ ĳ Œ œ Ŀ ŀ ŉ Ŋ ŋ ſ ı` 等无法合成
 
 - [ ] 先做组件，再扫一遍 128 个码位看有多少能拼出来（预计 ~110 个）
 
-## 5. 下一步：T3 等宽变体（另发 `DataCerebrum Display Mono`）
+## 5. T3 终端区块（✅ 已交付，并入主字体）
 
-前提：**必须等宽**，否则方块拼不上。`--spacing mono --mono-cell 680` 引擎已有。
+原计划是另发一款 Mono 字体，实际没这个必要：设计稿把这三块画在同一套 **32 × 40 设计
+单位的格子**上（细线 2.4 单位、重线 4.8、横线居中 y=24、竖线居中 x=16），所以只需要
+把**这些码位**的 advance 锁死在一格，而不是把整个字体改成等宽。
 
-- [ ] Box Drawing `U+2500–257F`（128）—— 线要落在字格中线/边缘，不能有半像素缝
-- [ ] Block Elements `U+2580–259F`（32）—— `█ ▓ ▒ ░` 必须满格无缝
-- [ ] Geometric Shapes `U+25A0–25FF`（挑常用约 40）—— `■ ▲ ● ◆ ○ ◇ □ △`
-- [ ] Arrows `U+2190–21FF`（挑常用约 30）—— `← → ↑ ↓ ↔ ↕`
-- [ ] 等宽变体配套：改族名（`dataCerebrum Display Mono`）、样张出两份、`name` 表区分
+- [x] **格子锁定**：advance = 32 × scale = 640 单位（所有字重一致），墨迹保持绝对坐标，
+      不走光学边距——边距会把墨迹往中间推，相邻格子就接不上了
+- [x] **对格校验（闸门 H）**：advance 必须等于格子宽；制表符伸到边上的墨迹（端口）必须
+      落在该边中线上、每段笔画粗细在范围内；三条对角线 `╱╲╳` 必须角到角横跨整格
+- [x] `▬ ▭ ▰ ▱ ◯` 五个符号按设计画得比格子宽（34–39 单位），它们不参与拼接，
+      校验把它们作为 note 报出而不是判失败
+- [x] **虚线描边**：`◌`（U+25CC DOTTED CIRCLE）本体就是虚线圆，所以去掉了原先"带
+      dasharray 的描边按装饰跳过"的权宜规则——虚线是几何，不是标记
 
 ## 6. 字重的后续（T4 二期）
 

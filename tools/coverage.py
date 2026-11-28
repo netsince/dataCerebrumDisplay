@@ -28,10 +28,10 @@ BLOCKS = [
     ("General Punctuation", 0x2000, 0x206F, "已交付"),
     ("Currency Symbols", 0x20A0, 0x20CF, "已交付"),
     ("Letterlike Symbols", 0x2100, 0x214F, "已交付"),
-    ("Arrows", 0x2190, 0x21FF, "T3 等宽"),
-    ("Box Drawing", 0x2500, 0x257F, "T3 等宽"),
+    ("Arrows", 0x2190, 0x21FF, "已交付"),
+    ("Box Drawing", 0x2500, 0x257F, "已交付"),
     ("Block Elements", 0x2580, 0x259F, "T3 等宽"),
-    ("Geometric Shapes", 0x25A0, 0x25FF, "T3 等宽"),
+    ("Geometric Shapes", 0x25A0, 0x25FF, "已交付"),
 ]
 
 

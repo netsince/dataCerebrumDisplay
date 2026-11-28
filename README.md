@@ -8,7 +8,7 @@ Not ASCII art. The sheets under `sources/glyphs/` hold the vector glyphs, and
 into the OS, load in a browser, or feed to a subtitle renderer.
 
 ```text
-CHARACTERS  U+0020 .. U+214F     541 code points
+CHARACTERS  U+0020 .. U+25FF     877 code points
 FAMILY      dataCerebrum Display (+ " Display Debug")
 WEIGHTS     Thin / Regular / Bold
 FORMATS     TrueType (.ttf), WOFF2 (.woff2)
@@ -19,8 +19,9 @@ SPACING     proportional, optical side bearings + computed kerning
 ![Specimen](docs/specimen.png)
 
 Coverage today: Basic Latin, Latin-1 Supplement, Latin Extended-A, General
-Punctuation, Currency Symbols and Letterlike Symbols — 541 code points, including
-all of the Latin accents a European text needs,
+Punctuation, Currency Symbols, Letterlike Symbols and the terminal set (Arrows,
+Box Drawing, Geometric Shapes) — 877 code points, including all of the Latin
+accents a European text needs, and box-drawing that tiles on a fixed cell,
 typographic quotes and dashes, the full assigned currency set (`€ £ ¥ ₹ ₽ ₿ ₺ ₴`
 …), the invisible spacing/format characters, and the technical letterlike set (`™ ℃ № ™ ℂ ℊ ℓ № ⅓`-style symbols, double-struck
 capitals, degree/ohm/angstrom signs). What comes next (Latin Extended-A, the
@@ -265,6 +266,23 @@ Its widths come from the same table, with one deliberate exception: the 25 zero-
 controls are given their inked width in the debug font, otherwise their boxes would
 paint over the neighbouring characters. That exception is for display only — in the
 text font they are 0.
+
+## Terminal blocks
+
+Arrows (U+2190–21FF), Box Drawing (U+2500–257F) and Geometric Shapes (U+25A0–25FF)
+are drawn on one **32 × 40 design-unit cell** (a light line is 2.4 units, heavy 4.8,
+horizontal strokes sit on the cell's midline at y=24 and vertical ones at x=16). They
+are not spaced by the optical-bearing model — that model pushes ink toward the middle
+of the glyph, and adjacent cells would stop meeting. Instead the whole range is
+**cell-locked**: the advance is exactly `32 × design_scale` (640 units) in every
+weight, and the outlines keep their absolute position in the cell.
+
+Gate H enforces it: advance equals the cell everywhere, box-drawing ports (the ink
+that reaches an edge) must sit on that edge's midline with per-stroke thickness in
+range — which is what makes `┌┬┐├┼┤└┴┘` join seamlessly — and the three diagonals
+`╱╲╳` must span the cell corner to corner. Five symbols are deliberately drawn wider
+than the cell (`▬ ▭ ▰ ▱ ◯`, 34–39 units); they are standalone marks rather than
+tiles, so verification reports them as a note instead of failing.
 
 ## Poster
 

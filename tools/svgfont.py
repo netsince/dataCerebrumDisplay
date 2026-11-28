@@ -286,8 +286,16 @@ def _centerline_d(tag, el):
     raise ValueError("描边只支持 path/line/rect/circle/ellipse，遇到 <%s>" % tag)
 
 
-def stroke_to_contours(d, width, cap="butt", join="miter", miter_limit=4.0):
-    """路径 → 描边轮廓。开路径保持开放（用 parse_path，尊重 Z）。"""
+def parse_dasharray(value):
+    """SVG 的 stroke-dasharray → [float] 或 None。"""
+    if not value or value.strip().lower() == "none":
+        return None
+    return [float(v) for v in _NUMBERS.findall(value)]
+
+
+def stroke_to_contours(d, width, cap="butt", join="miter", miter_limit=4.0,
+                       dash_array=None, dash_offset=0.0):
+    """路径 → 描边轮廓。开路径保持开放（用 parse_path，尊重 Z），虚线按 dasharray 断。"""
     import pathops
 
     center = pathops.Path()
@@ -295,7 +303,8 @@ def stroke_to_contours(d, width, cap="butt", join="miter", miter_limit=4.0):
     cap_enum = getattr(pathops.LineCap, _STROKE_CAPS.get((cap or "butt").strip(), "BUTT_CAP"))
     join_enum = getattr(pathops.LineJoin, _STROKE_JOINS.get((join or "miter").strip(), "MITER_JOIN"))
     center.convertConicsToQuads()
-    center.stroke(float(width), cap_enum, join_enum, float(miter_limit))
+    center.stroke(float(width), cap_enum, join_enum, float(miter_limit),
+                  dash_array or None, float(dash_offset))
     center.convertConicsToQuads()
     rec = RecordingPen()
     center.draw(rec)
@@ -349,7 +358,7 @@ def localname(tag):
     return tag.rsplit("}", 1)[-1]
 
 
-def collect_shapes(el, m, out, resolver=None, depth=0):
+def collect_shapes(el, m, out, resolver=None, depth=0, dashed=None):
     """把一棵 SVG 子树摊平成 [(contours, evenodd)]，坐标为调用方给的空间。
 
     resolver 是 {id: element}，用于解析 <use href="#...">——设计稿常把基础字母和
@@ -359,7 +368,7 @@ def collect_shapes(el, m, out, resolver=None, depth=0):
     m2 = mat_mul(m, parse_transform(el.get("transform")))
     if tag in ("g", "a", "switch", "symbol"):
         for child in el:
-            collect_shapes(child, m2, out, resolver, depth)
+            collect_shapes(child, m2, out, resolver, depth, dashed)
         return
     if tag == "use":
         if resolver is None or depth > 16:
@@ -371,7 +380,8 @@ def collect_shapes(el, m, out, resolver=None, depth=0):
         x = float(el.get("x") or 0.0)
         y = float(el.get("y") or 0.0)
         # SVG 语义：被引用内容先按 x/y 平移，再受 use 自身 transform 影响
-        collect_shapes(target, mat_mul(m2, (1.0, 0.0, 0.0, 1.0, x, y)), out, resolver, depth + 1)
+        collect_shapes(target, mat_mul(m2, (1.0, 0.0, 0.0, 1.0, x, y)), out, resolver,
+                   depth + 1, dashed)
         return
     if tag in ("text", "title", "desc", "style", "defs", "metadata"):
         return  # 字面无贡献（<line> 不在此列：它只有描边，交给下面的描边分支）
@@ -380,17 +390,18 @@ def collect_shapes(el, m, out, resolver=None, depth=0):
         stroke = (el.get("stroke") or "").strip()
         if not stroke or stroke.lower() == "none":
             return  # 既无填充也无描边：表格线、辅助框之类，不是字形
-        if (el.get("stroke-dasharray") or "").strip():
-            # 虚线框是占位/装饰标记（控制符稿里用它示意"这里有个不可见字符"），
-            # 虚线在字形里没有意义，直接跳过——否则它会变成一圈碎块进字体
-            return
         width = float(el.get("stroke-width") or 1.0)
         cap = el.get("stroke-linecap") or "butt"
         join = el.get("stroke-linejoin") or "miter"
         d = _centerline_d(tag, el)
         if not d:
             return
-        stroked = stroke_to_contours(d, width, cap, join)
+        dashes = parse_dasharray(el.get("stroke-dasharray"))
+        if dashes and dashed is not None:
+            dashed.add(True)              # 这个字形含虚线：像素比对不适用
+        stroked = stroke_to_contours(
+            d, width, cap, join, dash_array=dashes,
+            dash_offset=float(el.get("stroke-dashoffset") or 0.0))
         stroked = [c for c in stroked if len(c.segs) >= 2]
         if stroked:
             out.append((transform_all(stroked, m2), False))
@@ -437,13 +448,14 @@ GLYPH_ID = re.compile(r"^u([0-9A-Fa-f]{4})$")
 class SheetGlyph:
     """字形表里的一个格子。shapes 的坐标 = 该字形自己的设计坐标（未受版面摆放影响）。"""
 
-    __slots__ = ("codepoint", "shapes", "placement", "sheet")
+    __slots__ = ("codepoint", "shapes", "placement", "sheet", "dashed")
 
-    def __init__(self, codepoint, shapes, placement, sheet=""):
+    def __init__(self, codepoint, shapes, placement, sheet="", dashed=False):
         self.codepoint = codepoint
         self.shapes = shapes          # [(contours, evenodd)]
         self.placement = placement    # 字形页里的 translate/scale，仅用于说明
         self.sheet = sheet            # 来自哪张表（多表合并时用于报错定位）
+        self.dashed = dashed          # 含虚线描边：相位由渲染器决定，像素比对不适用
 
     def contours(self):
         return [c for cs, _ in self.shapes for c in cs]
@@ -481,9 +493,11 @@ def load_sheet(svg_path, sheet_id=None):
             raise ValueError("%s: duplicate glyph U+%04X" % (svg_path, cp))
         seen.add(cp)
         shapes = []
+        dashed = set()
         for sub in el:
-            collect_shapes(sub, IDENTITY, shapes, resolver)
-        glyphs.append(SheetGlyph(cp, shapes, el.get("transform") or "", str(svg_path)))
+            collect_shapes(sub, IDENTITY, shapes, resolver, dashed=dashed)
+        glyphs.append(SheetGlyph(cp, shapes, el.get("transform") or "", str(svg_path),
+                                 dashed=bool(dashed)))
     glyphs.sort(key=lambda g: g.codepoint)
     return glyphs
 

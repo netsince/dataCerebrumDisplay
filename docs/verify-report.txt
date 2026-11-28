@@ -2,16 +2,20 @@
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
-B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），501 字形
-C1 轮廓     : PASS  与源字形的最大偏差 0.80 单位（上限 2.00），IoU 最低 0.9793
-C2 浏览器   : PASS  独立渲染器重叠率 最低 0.881 平均 0.981（粗粒度交叉校验）
+B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），837 字形
+C1 轮廓     : PASS  与源字形的最大偏差 0.80 单位（上限 2.00），IoU 最低 0.9269
+C2 浏览器   : PASS  独立渲染器重叠率 最低 0.881 平均 0.981（501 个字形，粗粒度交叉校验）
    偏差最大  : 'į' 0.80, 'ę' 0.80, 'Į' 0.80, 'ą' 0.80
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
-D 回归      : PASS  整串墨量 128121
+D 回归      : PASS  整串墨量 199394
 G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
+H 对格      : PASS  336 个终端图形，格子 640 单位，全部对格
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
 E 字距      : PASS  7501 个 kern 对，1669 类对压缩（左 91 / 右 79 类）；HarfBuzz 实测最大偏差 10 单位（容差 15）；收紧后最小余隙 119.0 单位（下限 40）
-note: C1b/C2 参考图：basic-latin, currency-symbols, general-punctuation, latin-1-supplement, latin-extended-a, letterlike-symbols
+note: H: 5 个符号按设计画得比格子宽（U+25AC 溢出 40, U+25AD 溢出 40, U+25B0 溢出 80, U+25B1 溢出 80, U+25EF 溢出 140），它们是独立符号、不参与拼接
+note: C1b/C2 参考图：arrows, basic-latin, box-drawing, currency-symbols, general-punctuation, geometric-shapes, latin-1-supplement, latin-extended-a, letterlike-symbols
+note: C2 跳过 1 个含虚线的字形（U+25CC）：虚线相位由渲染器决定，像素重叠率不可比，几何仍由 C1/C1b 覆盖
+note: C2 跳过 336 个终端细线字形（制表符/箭头/几何图形）：像素重叠率对 2.4 单位的线没有分辨力，它们的对格由闸门 H 负责
 
 全部通过
 
@@ -19,16 +23,20 @@ note: C1b/C2 参考图：basic-latin, currency-symbols, general-punctuation, lat
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
-B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），501 字形
-C1 轮廓     : PASS  与源字形的最大偏差 0.71 单位（上限 2.00），IoU 最低 0.9718
+B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），837 字形
+C1 轮廓     : PASS  与源字形的最大偏差 0.71 单位（上限 2.00），IoU 最低 0.9269
 C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
    偏差最大  : '©' 0.71, '®' 0.71, '‱' 0.70, 'ℑ' 0.70
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
-D 回归      : PASS  整串墨量 187942
+D 回归      : PASS  整串墨量 259207
 G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
+H 对格      : PASS  336 个终端图形，格子 640 单位，全部对格
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
 E 字距      : PASS  7173 个 kern 对，1688 类对压缩（左 90 / 右 77 类）；HarfBuzz 实测最大偏差 10 单位（容差 15）；收紧后最小余隙 111.0 单位（下限 40）
-note: C1b/C2 参考图：basic-latin, currency-symbols, general-punctuation, latin-1-supplement, latin-extended-a, letterlike-symbols
+note: H: 5 个符号按设计画得比格子宽（U+25AC 溢出 40, U+25AD 溢出 40, U+25B0 溢出 80, U+25B1 溢出 80, U+25EF 溢出 140），它们是独立符号、不参与拼接
+note: C1b/C2 参考图：arrows, basic-latin, box-drawing, currency-symbols, general-punctuation, geometric-shapes, latin-1-supplement, latin-extended-a, letterlike-symbols
+note: C2 跳过 1 个含虚线的字形（U+25CC）：虚线相位由渲染器决定，像素重叠率不可比，几何仍由 C1/C1b 覆盖
+note: C2 跳过 336 个终端细线字形（制表符/箭头/几何图形）：像素重叠率对 2.4 单位的线没有分辨力，它们的对格由闸门 H 负责
 note: B/C1/C1b 对照的是「bold 字重应有的几何」（母版偏移 +0.70）
 
 全部通过
@@ -37,16 +45,20 @@ note: B/C1/C1b 对照的是「bold 字重应有的几何」（母版偏移 +0.70
 ==========================================================================
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
-B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），501 字形
-C1 轮廓     : PASS  与源字形的最大偏差 0.70 单位（上限 2.00），IoU 最低 0.9714
+B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），837 字形
+C1 轮廓     : PASS  与源字形的最大偏差 0.70 单位（上限 2.00），IoU 最低 0.9269
 C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染
-   偏差最大  : 'ℂ' 0.70, 'ℚ' 0.70, 'ℭ' 0.68, 'ℬ' 0.67
+   偏差最大  : 'ℂ' 0.70, 'ℚ' 0.70, '↜' 0.69, 'ℭ' 0.68
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
-D 回归      : PASS  整串墨量 95682
+D 回归      : PASS  整串墨量 166966
 G 规范等价  : PASS  2 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）
+H 对格      : PASS  336 个终端图形，格子 640 单位，全部对格
 F 不可见    : PASS  38 个码位：无轮廓，宽度按表（零宽项 advance=0）
 E 字距      : PASS  8049 个 kern 对，1575 类对压缩（左 80 / 右 72 类）；HarfBuzz 实测最大偏差 10 单位（容差 15）；收紧后最小余隙 121.1 单位（下限 40）
-note: C1b/C2 参考图：basic-latin, currency-symbols, general-punctuation, latin-1-supplement, latin-extended-a, letterlike-symbols
+note: H: 5 个符号按设计画得比格子宽（U+25AC 溢出 40, U+25AD 溢出 40, U+25B0 溢出 80, U+25B1 溢出 80, U+25EF 溢出 140），它们是独立符号、不参与拼接
+note: C1b/C2 参考图：arrows, basic-latin, box-drawing, currency-symbols, general-punctuation, geometric-shapes, latin-1-supplement, latin-extended-a, letterlike-symbols
+note: C2 跳过 1 个含虚线的字形（U+25CC）：虚线相位由渲染器决定，像素重叠率不可比，几何仍由 C1/C1b 覆盖
+note: C2 跳过 336 个终端细线字形（制表符/箭头/几何图形）：像素重叠率对 2.4 单位的线没有分辨力，它们的对格由闸门 H 负责
 note: B/C1/C1b 对照的是「thin 字重应有的几何」（母版偏移 -0.50）
 
 全部通过
@@ -56,13 +68,14 @@ note: B/C1/C1b 对照的是「thin 字重应有的几何」（母版偏移 -0.50
 S 光栅器    : PASS  解析图形自检（填充规则 / 绕数 / 面积）
 A 结构      : PASS
 B 映射      : PASS  包围盒 = 设计包围盒×scale + 边距（±2 单位），38 字形
-C1 轮廓     : PASS  与源字形的最大偏差 0.50 单位（上限 2.00），IoU 最低 0.9684
-C2 浏览器   : PASS  独立渲染器重叠率 最低 0.911 平均 0.977（粗粒度交叉校验）
-   偏差最大  : '\u2062' 0.50, '\u2006' 0.47, '\u206c' 0.47, '\u206d' 0.47
+C1 轮廓     : PASS  与源字形的最大偏差 0.47 单位（上限 2.00），IoU 最低 0.9684
+C2 浏览器   : PASS  独立渲染器重叠率 最低 0.911 平均 0.978（34 个字形，粗粒度交叉校验）
+   偏差最大  : '\u2006' 0.47, '\u206c' 0.47, '\u206d' 0.47, '\u206f' 0.43
    对照图    : G:\shorturl\dc-display-font\docs\compare.png
 D 回归      : PASS  整串墨量 1237
 F 不可见    : PASS  38 个码位：可见方框，宽度按表
 note: 没有 kerning（--kern off 或等宽模式）
 note: C1b/C2 参考图：gp-invisible
+note: C2 跳过 4 个含虚线的字形（U+2061, U+2062, U+2063, U+2064）：虚线相位由渲染器决定，像素重叠率不可比，几何仍由 C1/C1b 覆盖
 
 全部通过

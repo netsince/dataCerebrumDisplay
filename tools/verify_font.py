@@ -104,13 +104,17 @@ def source_entries():
         return base
     m = json.loads(METRICS.read_text(encoding="utf-8"))
     target = m.get("font", {}).get("weight_delta") or 0.0
+    import build_font as B
+
     reduced = m["font"].get("weight_reduced") or {}
     out = {}
     for cp, g in base.items():
-        delta = reduced.get("%04X" % cp, target)
+        # 终端图形（制表符/箭头/几何图形）在构建时不参与字重偏移——判据与构建同源
+        delta = 0.0 if B.is_mono_cell(cp) else reduced.get("%04X" % cp, target)
         # 与构建同一条规则：总是解算（delta 可以是 0），见 build_font.apply_weight 的注释
         shapes = G.offset_shapes(g.shapes, delta)
-        out[cp] = G.SheetGlyph(cp, shapes, g.placement, g.sheet)
+        out[cp] = G.SheetGlyph(cp, shapes, g.placement, g.sheet,
+                               dashed=getattr(g, "dashed", False))
     return out
 
 
@@ -133,6 +137,121 @@ def expected_codepoints(metrics=None):
         want |= set(alias_targets(metrics))
         want |= {int(k, 16) for k in metrics.get("invisible", {})}
     return want
+
+
+def check_grid(metrics):
+    """H. 终端图形必须精确对格。
+
+    判据看**接口**而不是包围盒：字形伸到格子某条边的部分（端口）必须落在该边的中线上，
+    且粗细在容差内——这一条同时覆盖"横线接得上""竖线对得齐"，而 `┬` 这类半高字形的
+    包围盒中心本来就不在中线，不能拿 bbox 判。
+
+    advance 必须处处等于格子宽；墨迹可以因加粗向外溢出半个笔画，但不能改变原点。
+    """
+    import build_font as B
+
+    scale = metrics["font"]["design_scale"]
+    cell = B.mono_cell_advance(scale)
+    mid_x, mid_y = cell / 2.0, (metrics["font"]["design_baseline"] - 24.0) * scale
+    half_band = 20.0 * scale          # 设计 band 高 40 单位 → 上下各 20
+    band_lo, band_hi = mid_y - half_band, mid_y + half_band
+    max_thick = 130.0         # 端口粗细上限：重线 4.8 设计单位 = 96，加粗再加两侧半个笔画
+
+    font = TTFont(str(TTF))
+    cmap, hmtx, glyf = font.getBestCmap(), font["hmtx"].metrics, font["glyf"]
+    gs = font.getGlyphSet()
+    seen = bad = 0
+    wide = []
+
+    def port_ok(mask, axis, edge, want, label, cp, name):
+        """检查一条边上的墨迹：整体对称于中线，且每一段笔画都不超过重线太多。
+
+        双线字形（═ ║）在这条边上是两段平行笔画，所以厚度要按段量、中心按整体量。
+        """
+        line = mask[:, edge] if axis == "v" else mask[edge, :]
+        idx = np.where(line)[0]
+        if not len(idx):
+            return 0                                   # 这一侧没有端口，正常
+        runs, start_i = [], idx[0]
+        for a, b in zip(idx, idx[1:]):
+            if b != a + 1:
+                runs.append((start_i, a))
+                start_i = b
+        runs.append((start_i, idx[-1]))
+        if len(runs) > 2:
+            fail("H: U+%04X(%s) %s端口有 %d 段墨迹" % (cp, name, label, len(runs)))
+            return 1
+        bad = 0
+        for lo, hi in runs:
+            if hi - lo + 1 > max_thick:
+                fail("H: U+%04X(%s) %s端口有一段厚 %d 单位" % (cp, name, label, hi - lo + 1))
+                bad += 1
+        center = (idx.min() + idx.max()) / 2.0
+        if abs(center - want) > 14:
+            fail("H: U+%04X(%s) %s端口中心 %.0f，应为 %.0f" % (cp, name, label, center, want))
+            bad += 1
+        return bad
+
+    for cp in sorted(cp for cp in cmap if B.is_mono_cell(cp)):
+        name = cmap[cp]
+        if name not in glyf or glyf[name].numberOfContours <= 0:
+            continue
+        seen += 1
+        g = glyf[name]
+        adv = hmtx[name][0]
+        bleed = max(0, -g.xMin) + max(0, g.xMax - cell)
+        if adv != cell:
+            fail("H: U+%04X(%s) advance=%d，格子应为 %d" % (cp, name, adv, cell))
+            bad += 1
+            continue
+        # 制表符必须贴格（否则拼不上）；箭头与几何图形里有些是"大号"符号
+        # （▬ ▭ ▰ ▱ ◯ 的设计宽度 34/36/39 单位 > 格子 32），允许溢出但记下来
+        if 0x2571 <= cp <= 0x2573:
+            limit = 80          # 对角线端点落在格子角上，加粗后 miter 会伸出去
+        elif 0x2500 <= cp <= 0x257F:
+            limit = 30          # 制表符必须贴格
+        else:
+            limit = 200         # 符号：允许设计上的溢出
+        if bleed > limit:
+            fail("H: U+%04X(%s) 墨迹溢出格子 %d 单位（上限 %d）" % (cp, name, bleed, limit))
+            bad += 1
+        elif bleed > 30:
+            wide.append((cp, bleed))
+
+        # 把字形光栅化到「格子坐标系」：x 0..cell，y 0..2*half_band（y 向上）
+        rec = RecordingPen()
+        gs[name].draw(rec)
+        contours = G.contours_from_recording(rec.value)
+        if not contours:
+            continue
+        cols, rows = int(cell), int(2 * half_band)
+        win = (0.0, band_lo, float(cell), band_hi)
+        cov = np.array(G.coverage([(contours, False)], win, cols, rows, ss=2))
+        mask = cov > 0.5
+        if not mask.any():
+            continue
+        # 端口判据只对制表符成立：只有它们需要和相邻格子拼接。
+        # 箭头与几何图形落在格子里即可，本来就不接边（↑ 的箭头尖会碰到上边缘，但那不是端口）。
+        if cp in (0x2571, 0x2572, 0x2573):
+            # 对角线：墨迹要基本横跨整格。用覆盖率判而不是"精确贴角"——加粗会让
+            # miter 端点外伸、变细会让端点内缩，两者都改变 bbox，但都仍是角到角
+            cov_w = (g.xMax - g.xMin) / float(cell)
+            cov_h = (g.yMax - g.yMin) / float(band_hi - band_lo)
+            if cov_w < 0.85 or cov_h < 0.85:
+                fail("H: U+%04X(%s) 对角线只覆盖格子 %.0f%% × %.0f%%"
+                     % (cp, name, cov_w * 100, cov_h * 100))
+                bad += 1
+        elif 0x2500 <= cp <= 0x257F:
+            y_mid_row = (rows - 1) / 2.0
+            bad += port_ok(mask, "v", 0, y_mid_row, "左", cp, name)
+            bad += port_ok(mask, "v", cols - 1, y_mid_row, "右", cp, name)
+            bad += port_ok(mask, "h", 0, mid_x, "下", cp, name)
+            bad += port_ok(mask, "h", rows - 1, mid_x, "上", cp, name)
+    font.close()
+    if wide:
+        notes.append("H: %d 个符号按设计画得比格子宽（%s），它们是独立符号、不参与拼接"
+                     % (len(wide), ", ".join("U+%04X 溢出 %d" % w for w in wide)))
+    return {"glyphs": seen, "cell": cell, "bad": bad, "wide": len(wide)}
 
 
 def check_canonical(metrics):
@@ -532,12 +651,23 @@ def compare_glyph(cp, entry, placement, arr, metrics, ctx):
     font_cov_ref = np.array(G.coverage([(G.transform_all(contours_f, m), False)],
                                        window, cols, nrows, ss=4))
     c1 = iou_masks(svg_cov > 0.5, font_cov > 0.5)
-    if c1 < 0.95:
-        fail("C1b: U+%04X(%r) 与源几何 IoU=%.4f 过低" % (cp, chr(cp), c1))
+    # 终端图形是刻意画成细线的（制表线 2.4 设计单位），整数坐标取整在 1.2 单位的笔画上
+    # 就是 ±40% 的相对误差；它们的几何精度由闸门 H 负责
+    thin = False
+    try:
+        import build_font as _B
+        thin = _B.is_mono_cell(cp)
+    except Exception:                                            # noqa: BLE001
+        pass
+    gate = 0.92 if thin else 0.95
+    if c1 < gate:
+        fail("C1b: U+%04X(%r) 与源几何 IoU=%.4f 过低（阈值 %.2f）" % (cp, chr(cp), c1, gate))
 
     # --- C2：与浏览器渲染比。参考渲染是母版设计稿的截图，派生字重没有对应参考，
     #     所以这一项对 thin/bold 不适用（不是"通过"，是"不适用"）。
-    if WEIGHT != "regular":
+    #     终端细线字形也不适用：见下方 notes 的说明，几何精度由闸门 H 负责。
+    dashed = bool(getattr(entry, "dashed", False))
+    if WEIGHT != "regular" or thin or dashed:
         return {"cp": cp, "char": chr(cp), "deviation": dev, "svg_iou": c1,
                 "browser_iou": float("nan"), "phase": (0, 0),
                 "font_units": (round(gbox[2] - gbox[0], 1), round(gbox[3] - gbox[1], 1)),
@@ -618,6 +748,20 @@ def check_sizes_and_shapes(metrics):
     font.close()
     if used:
         notes.append("C1b/C2 参考图：%s" % ", ".join(sorted(used)))
+    try:
+        import build_font as _B
+        mono = [cp for cp in source_entries() if _B.is_mono_cell(cp)]
+    except Exception:                                            # noqa: BLE001
+        mono = []
+    dashed_glyphs = [e.codepoint for e in source_entries().values()
+                     if getattr(e, "dashed", False)]
+    if dashed_glyphs:
+        notes.append("C2 跳过 %d 个含虚线的字形（%s）：虚线相位由渲染器决定，"
+                     "像素重叠率不可比，几何仍由 C1/C1b 覆盖"
+                     % (len(dashed_glyphs), ", ".join("U+%04X" % c for c in dashed_glyphs[:6])))
+    if mono:
+        notes.append("C2 跳过 %d 个终端细线字形（制表符/箭头/几何图形）：像素重叠率对 2.4 "
+                     "单位的线没有分辨力，它们的对格由闸门 H 负责" % len(mono))
     if WEIGHT != "regular":
         delta = metrics["font"].get("weight_delta")
         notes.append("B/C1/C1b 对照的是「%s 字重应有的几何」（母版偏移 %+.2f）"
@@ -869,6 +1013,7 @@ def main(argv=None):
     check_rasterizer()
     check_structure(metrics)
     invisible_count = check_invisible(metrics)
+    grid = check_grid(metrics)
     canonical_count = check_canonical(metrics)
     ink = check_roundtrip(metrics)
     kern = check_kerning(metrics)
@@ -895,10 +1040,13 @@ def main(argv=None):
         print("C1 轮廓     :", mark("C1", "C1b"),
               " 与源字形的最大偏差 %.2f 单位（上限 2.00），IoU 最低 %.4f"
               % (max(devs), min(svg_iou)))
-        if WEIGHT == "regular":
+        finite = [v for v in br_iou if v == v]        # 跳过项是 nan
+        if finite and WEIGHT == "regular":
             print("C2 浏览器   :", mark("C2"),
-                  " 独立渲染器重叠率 最低 %.3f 平均 %.3f（粗粒度交叉校验）"
-                  % (min(br_iou), sum(br_iou) / len(br_iou)))
+                  " 独立渲染器重叠率 最低 %.3f 平均 %.3f（%d 个字形，粗粒度交叉校验）"
+                  % (min(finite), sum(finite) / len(finite), len(finite)))
+        elif WEIGHT == "regular":
+            print("C2 浏览器   :", mark("C2"), " 全部字形都不适用（见 note）")
         else:
             print("C2 浏览器   : SKIP  派生字重没有对应的浏览器参考渲染")
         worst = sorted(rows, key=lambda r: -r["deviation"])[:4]
@@ -909,6 +1057,10 @@ def main(argv=None):
     if canonical_count:
         print("G 规范等价  :", mark("G"),
               " %d 组同名异码字形一致（Å/ANGSTROM、K/KELVIN）" % canonical_count)
+    if grid and grid["glyphs"]:
+        print("H 对格      :", mark("H"),
+              " %d 个终端图形，格子 %d 单位，全部对格%s"
+              % (grid["glyphs"], grid["cell"], "" if not grid["bad"] else "（%d 项异常）" % grid["bad"]))
     print("F 不可见    :", mark("F"),
           " %d 个码位：%s" % (invisible_count,
                               "可见方框，宽度按表" if PROFILE == "debug"
