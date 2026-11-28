@@ -138,7 +138,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", default="1.000")
     ap.add_argument("--print-notes", action="store_true", help="只打印 release notes")
+    ap.add_argument("--notes-out", default=None,
+                    help="把 release notes 写成 UTF-8 文件（不要用 shell 重定向："
+                         "PowerShell 的 > 会写 UTF-16，gh 读出来是乱码）")
     args = ap.parse_args()
+    if args.notes_out:
+        path = Path(args.notes_out)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(notes(args.version), encoding="utf-8", newline="\n")
+        print(path)
+        return
     if args.print_notes:
         print(notes(args.version))
         return
