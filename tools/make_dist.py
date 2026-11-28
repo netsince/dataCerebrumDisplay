@@ -142,18 +142,18 @@ def main():
                     help="把 release notes 写成 UTF-8 文件（不要用 shell 重定向："
                          "PowerShell 的 > 会写 UTF-16，gh 读出来是乱码）")
     args = ap.parse_args()
+    # --notes-out 是副作用，不是模式：写了 notes 仍然要打包
     if args.notes_out:
         path = Path(args.notes_out)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(notes(args.version), encoding="utf-8", newline="\n")
         print(path)
-        return
     if args.print_notes:
         print(notes(args.version))
         return
-    path = build(args.version)
-    print(path)
-    print("%.1f KB" % (path.stat().st_size / 1024))
+    zip_path = build(args.version)
+    print(zip_path)
+    print("%.1f KB" % (zip_path.stat().st_size / 1024))
 
 
 if __name__ == "__main__":
