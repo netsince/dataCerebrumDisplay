@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿#!/usr/bin/env pwsh
+﻿﻿﻿﻿﻿﻿﻿﻿#!/usr/bin/env pwsh
 # build_all.ps1 — 从 sources/glyphs/*.svg 一条命令重跑全部产物，并且**必须**校验通过。
 #
 #   ./build_all.ps1                        # 用现有的数据表
@@ -135,6 +135,9 @@ try {
     # GitHub Pages 从 /docs 发布，站点根不含 ../fonts —— 复制一份并保持同步
     python tools\sync_site_fonts.py
     if ($LASTEXITCODE -ne 0) { throw "tools/sync_site_fonts.py 失败" }
+    # 实拍风：把字形铣进拉丝铝板（离屏渲染，不依赖 3D 软件）
+    python tools\poster_plate.py
+    if ($LASTEXITCODE -ne 0) { throw "tools/poster_plate.py 失败" }
     if ($LASTEXITCODE -ne 0) { throw "tools/specimen.py 失败" }
 
     Write-Host "`n完成。fonts/ 是字体，docs/ 是样张与校验证据。" -ForegroundColor Green

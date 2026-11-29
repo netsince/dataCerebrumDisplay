@@ -122,6 +122,7 @@ What is done, what is next and what is deliberately out of scope. The codepoint-
 | [Swiss poster](docs/poster-swiss.svg) | white paper, 12-column grid, one red accent |
 | [Terminal poster](docs/poster-terminal.svg) | framed with the font's own box-drawing characters |
 | [Specimen poster](docs/poster.svg) | dark A-series sheet with a metric diagram |
+| [Engraved plate](docs/poster-plate.jpg) | the wordmark milled into brushed aluminium — rendered offline, no 3D software |
 | [License as a document](docs/license.html) | fnSPPL 1.0, typeset in the font it covers |
 
 <details>

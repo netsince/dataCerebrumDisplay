@@ -40,6 +40,7 @@ specimen:
 	$(PY) tools/license_page.py
 	$(PY) tools/hero.py
 	$(PY) tools/sync_site_fonts.py
+	$(PY) tools/poster_plate.py
 
 coverage:
 	$(PY) tools/coverage.py

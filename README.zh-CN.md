@@ -119,6 +119,7 @@ h1 { font-family: "dataCerebrum Display", ui-monospace, monospace; }
 | [瑞士风海报](docs/poster-swiss.svg) | 白纸、12 栏网格、单点红 |
 | [终端版海报](docs/poster-terminal.svg) | 边框由字体自己的制表符拼成 |
 | [规格海报](docs/poster.svg) | 深色 A 系列，含度量工程图 |
+| [刻字铝板](docs/poster-plate.jpg) | 字形“铣”进拉丝铝板；离屏渲染，不依赖 3D 软件 |
 | [许可文档](docs/license.html) | fnSPPL 1.0，用它所覆盖的字体排版 |
 
 <details>
